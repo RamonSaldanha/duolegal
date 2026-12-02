@@ -63,6 +63,17 @@ return [
         'retake' => 5,
     ],
 
+    // Fichamento (a bolinha paralela de cada etapa): custa 1 por passo (o resumo e as 2
+    // anotações), cobrado no fim junto com o prêmio, que vem só na primeira conclusão. O prêmio
+    // incentiva a fazer a bolinha: fica +2 por fichamento. Para a pilha de quem já passou não virar
+    // energia sem fim, só os `reward_daily` primeiros do dia (o de Brasília) rendem; depois disso o
+    // fichamento custa e dá só o XP. Não passa da barra cheia
+    'fichamento' => [
+        'cost' => 3,
+        'reward' => 5,
+        'reward_daily' => 5,
+    ],
+
     // Anúncio assistido até o fim (pouco, para o anúncio não virar energia sem fim): no máximo
     // `ad_daily` por dia (o dia de Brasília). O do Google e o nosso (o vídeo do Premium em
     // `ad_video`) se revezam; o do Google conta `ad_google_seconds` antes de dar a energia.

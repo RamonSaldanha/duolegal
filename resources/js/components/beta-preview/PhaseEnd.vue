@@ -19,7 +19,9 @@ const props = defineProps<{
     xp: number;
     // A parte do XP que veio do combo de quem assina, mostrada à parte
     comboXp?: number;
-    accuracy: number;
+    accuracy?: number;
+    // A energia que o fim rende (o fichamento)
+    energy?: number;
     premium: boolean;
     // A estrela que a fase deu (chega com o fim da fase), se deu
     levelUp?: DisciplineLevelUp | null;
@@ -82,6 +84,7 @@ function afterAchievement() {
                 :xp="xp"
                 :combo-xp="comboXp ?? 0"
                 :accuracy="accuracy"
+                :energy="energy"
                 @continue="next"
             />
         </div>

@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\V1\SubscriptionController;
 use App\Http\Controllers\Api\V1\TrailChallengeController;
 use App\Http\Controllers\Api\V1\TrailController;
 use App\Http\Controllers\Api\V1\TrailExamController;
+use App\Http\Controllers\Api\V1\TrailFichamentoController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -81,6 +82,9 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'throttle:120,1'])->group(funct
         Route::post('/challenges/{checkpoint}/summary', [TrailChallengeController::class, 'summary'])->whereUuid('checkpoint');
         Route::post('/challenges/{checkpoint}/answer', [TrailChallengeController::class, 'answer'])->whereUuid('checkpoint');
 
+        Route::get('/fichamentos/{fichamento}', [TrailFichamentoController::class, 'fichamento'])->whereUuid('fichamento');
+        Route::post('/fichamentos/{fichamento}', [TrailFichamentoController::class, 'finish'])->whereUuid('fichamento');
+
         Route::get('/exams/{exam}', [TrailExamController::class, 'exam'])->whereUuid('exam');
         Route::post('/exams/{exam}/start', [TrailExamController::class, 'start'])->whereUuid('exam');
         Route::post('/exams/{exam}/answer', [TrailExamController::class, 'answer'])->whereUuid('exam');
@@ -135,4 +139,7 @@ Route::prefix('v1/admin/study-materials')
         Route::get('/status', [StudyMaterialController::class, 'status']);
         Route::post('/', [StudyMaterialController::class, 'store']);
         Route::post('/skip', [StudyMaterialController::class, 'skip']);
+        // Fichamentos: o resumo curto de cada fase de lei seca (a bolinha paralela da etapa)
+        Route::get('/fichamentos/next', [StudyMaterialController::class, 'nextFichamentos']);
+        Route::post('/fichamentos', [StudyMaterialController::class, 'storeFichamentos']);
     });

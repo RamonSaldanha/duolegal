@@ -3,9 +3,11 @@
 use App\Http\Controllers\BetaCheckpointController;
 use App\Http\Controllers\BetaExamController;
 use App\Http\Controllers\BetaPlayController;
+use App\Http\Controllers\FichamentoController;
 use App\Http\Controllers\LegislationEditorController;
 use App\Http\Controllers\LegislationPlayController;
 use App\Http\Controllers\PlayController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -33,6 +35,10 @@ Route::middleware(['auth'])->prefix('play')->group(function () {
     Route::post('prova/{exam}/answer', [BetaExamController::class, 'answer'])->whereUuid('exam')->name('beta.play.exam.answer');
     Route::post('prova/{exam}/finish', [BetaExamController::class, 'finish'])->whereUuid('exam')->name('beta.play.exam.finish');
 
+    // Fichamento: a bolinha paralela de cada etapa (o resumo curto de uma fase e 2 anotações)
+    Route::get('fichamento/{fichamento}', [FichamentoController::class, 'show'])->whereUuid('fichamento')->name('beta.play.fichamento');
+    Route::post('fichamento/{fichamento}', [FichamentoController::class, 'finish'])->whereUuid('fichamento')->name('beta.play.fichamento.finish');
+
     // As legislações que a pessoa estuda (aba "Leis")
     Route::get('preferences', [LegislationPlayController::class, 'preferences'])->name('play.preferences');
     Route::post('preferences', [LegislationPlayController::class, 'savePreferences'])->name('play.preferences.save');
@@ -40,6 +46,25 @@ Route::middleware(['auth'])->prefix('play')->group(function () {
 
 // Prévia das telas de fim de fase e do convite Premium (só administradores)
 Route::middleware(['auth', 'admin'])->get('play/previa/fim', fn () => Inertia::render('BetaPlay/PreviewEnd'))->name('beta.play.preview.end');
+
+// Conceito do fichamento na bolinha paralela de cada etapa (só administradores): o mapa de
+// verdade da pessoa, com fases a mais simuladas; as fases abrem uma fase fictícia de lei seca e a
+// bolinha abre o fichamento (resumo curto e 2 anotações). Nada é gravado no banco nem gasta energia.
+Route::middleware(['auth', 'admin'])->group(function () {
+    Route::get('play/previa/fichamento', [BetaPlayController::class, 'previewFichamentoMap'])->name('beta.play.preview.fichamento');
+    Route::get('play/previa/fichamento/fase', fn (Request $request) => Inertia::render('BetaPlay/PreviewFichamentoPhase', [
+        'mode' => 'phase',
+        // Fase nova (o passo atual do mapa): ao terminar, a prévia conclui mais uma fase e libera um fichamento
+        'releases' => $request->boolean('nova'),
+    ]))->name('beta.play.preview.fichamento.play');
+    Route::get('play/previa/fichamento/fichar', fn (Request $request) => Inertia::render('BetaPlay/PreviewFichamentoPhase', [
+        'mode' => 'fichamento',
+        'groupId' => $request->integer('quadrado'),
+        'section' => $request->integer('etapa'),
+        'groupNumber' => $request->integer('n'),
+        'phaseNumber' => $request->integer('fase'),
+    ]))->name('beta.play.preview.fichamento.write');
+});
 
 // Endereços antigos do mapa beta
 Route::middleware(['auth'])->get('beta/play/{path?}', fn (?string $path = null) => redirect('/play'.($path ? '/'.$path : '')))->where('path', '.*');

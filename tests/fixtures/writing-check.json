@@ -1,0 +1,112 @@
+[
+    {
+        "text": "no contrato aleatório a parte assume o risco de não receber nada e mesmo assim deve pagar o preço combinado",
+        "ok": true,
+        "message": ""
+    },
+    {
+        "text": "o contrato preliminar obriga as partes a celebrar o contrato definitivo e o juiz pode suprir a vontade de quem se recusar",
+        "ok": true,
+        "message": ""
+    },
+    {
+        "text": "quem compra a colheita futura paga mesmo que nada venha, porque o risco era o objeto do negócio",
+        "ok": true,
+        "message": ""
+    },
+    {
+        "text": "vc paga msm q n venha nada pq o risco faz parte do contrato que as partes fecharam",
+        "ok": true,
+        "message": ""
+    },
+    {
+        "text": "a promessa de compra e venda já precisa ter tudo o que importa no negócio, só a forma fica para depois",
+        "ok": true,
+        "message": ""
+    },
+    {
+        "text": "o vendedor só devolve o preço quando agiu com dolo ou culpa e escondeu do comprador o risco real",
+        "ok": true,
+        "message": ""
+    },
+    {
+        "text": "segundo o art. 458 do CC, o comprador assume o risco e o preço continua valendo mesmo sem a coisa",
+        "ok": true,
+        "message": ""
+    },
+    {
+        "text": "é um contrato em que uma das partes aceita correr um risco de propósito e por isso não pode reclamar depois",
+        "ok": true,
+        "message": ""
+    },
+    {
+        "text": "o risco é do comprador",
+        "ok": false,
+        "message": "Escreva pelo menos 12 palavras."
+    },
+    {
+        "text": "aprendi bastante coisa hoje",
+        "ok": false,
+        "message": "Escreva pelo menos 12 palavras."
+    },
+    {
+        "text": "",
+        "ok": false,
+        "message": "Escreva pelo menos 12 palavras."
+    },
+    {
+        "text": "asdf qwer contrato risco preço pagar coisa futura que a parte assume no negócio sempre",
+        "ok": false,
+        "message": "Isso parece digitação aleatória. Escreva com as suas palavras o que você entendeu."
+    },
+    {
+        "text": "o comprador paga o preço e o vendedor entrega a coisa mas qwerty não é uma palavra",
+        "ok": false,
+        "message": "Isso parece digitação aleatória. Escreva com as suas palavras o que você entendeu."
+    },
+    {
+        "text": "xkcd zzpt bfgh vvxq contrato risco preço paga a parte quando o negócio dá errado para ela",
+        "ok": false,
+        "message": "Algumas palavras não parecem português: “xkcd” e “zzpt”. Confira a digitação."
+    },
+    {
+        "text": "o comprador paga o preço e o vendedor entrega bzzt prwq tlkv mnbq a coisa combinada no fim",
+        "ok": false,
+        "message": "Algumas palavras não parecem português: “bzzt” e “prwq”. Confira a digitação."
+    },
+    {
+        "text": "risco risco risco risco risco é o que o comprador assume no contrato quando paga o preço",
+        "ok": false,
+        "message": "Você repetiu as mesmas palavras. Explique com frases diferentes."
+    },
+    {
+        "text": "o comprador paga o preço o comprador paga o preço o comprador paga o preço sempre",
+        "ok": false,
+        "message": "Você repetiu as mesmas palavras. Explique com frases diferentes."
+    },
+    {
+        "text": "contrato aleatório risco preço comprador vendedor coisa futura dolo culpa promessa definitivo forma",
+        "ok": false,
+        "message": "Parece uma lista de palavras soltas. Escreva uma frase, como se explicasse a um colega."
+    },
+    {
+        "text": "o risco da coisa futura e o preço do contrato com a promessa da outra parte no negócio",
+        "ok": false,
+        "message": "Falta dizer o que acontece. Use um verbo, como “o comprador paga” ou “o vendedor devolve”."
+    },
+    {
+        "text": "no contrato aleatório a parte assume o risco de não receber nada e mesmo assim deve pagar o preço combinado com a outra parte, porque o risco era justamente o que estava sendo vendido no negócio entre elas",
+        "ok": false,
+        "message": "Ficou longa: resuma um pouco."
+    },
+    {
+        "text": "  O COMPRADOR   assume o risco e paga o preço\nmesmo que a colheita não venha, porque aceitou a aposta  ",
+        "ok": true,
+        "message": ""
+    },
+    {
+        "text": "Ação, opção e condição são palavras que existem, e o juiz decide quando há dúvida sobre o negócio",
+        "ok": true,
+        "message": ""
+    }
+]

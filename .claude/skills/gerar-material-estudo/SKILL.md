@@ -1,11 +1,11 @@
 ---
 name: gerar-material-estudo
-description: Gera material de estudo (um resumo em markdown e até seis questões inéditas e difíceis no estilo Cebraspe, FGV, FCC ou Vunesp) para os dispositivos de uma lei do Memorize Direito e grava no site pelas rotas REST do admin. Use quando o usuário pedir, por exemplo, "faça questões e resumos para a CF88", "gere material de estudo para o Código Penal" ou "continue o material da Constituição". Não use para criar ou editar lacunas, blocos ou o texto das leis.
+description: Gera material de estudo (um resumo em markdown e até seis questões inéditas e difíceis no estilo Cebraspe, FGV, FCC ou Vunesp) para os dispositivos de uma lei do Memorize Direito, mais os fichamentos (o resumo curto de cada fase), e grava no site pelas rotas REST do admin. Use quando o usuário pedir, por exemplo, "faça questões e resumos para a CF88", "gere material de estudo para o Código Penal", "continue o material da Constituição" ou "complete os fichamentos do Código Civil". Não use para criar ou editar lacunas, blocos ou o texto das leis.
 ---
 
 # Gerar material de estudo
 
-Versão da skill: **3.1.0** (envie este valor em `skill_version`).
+Versão da skill: **4.0.0** (envie este valor em `skill_version`).
 
 Você vai ler os dispositivos de uma lei, um quadrado do mapa por vez (até 40 blocos), escrever
 para cada quadrado um resumo e até seis questões, e gravar tudo no site. No jogo, o material é o
@@ -16,6 +16,11 @@ prova). O que você grava entra **publicado** e aparece no mapa na hora, então 
 precisa estar pronto para o aluno.
 Se o usuário pedir para revisar antes de publicar, envie `"status": "draft"` em cada material. Você pode parar a qualquer momento: da próxima vez,
 o site devolve o ponto em que você parou.
+
+Cada quadrado tem também **4 fichamentos**, um por fase (10 blocos cada): um resumo curto, de 80
+a 120 palavras, que o aluno lê depois de concluir a fase e sobre o qual escreve duas anotações com
+as próprias palavras. Ficam numa bolinha ao lado do mapa. Escreva os 4 fichamentos logo depois de
+gravar o material do quadrado (seção "Fichamentos").
 
 ## Configuração
 
@@ -56,13 +61,27 @@ Accept: application/json
    decidir pular o trecho.
 7. **Conferir** cada gabarito contra o texto recebido.
 8. **Gravar:** `POST /` (material) ou `POST /skip` (trecho pulado).
-9. **Repetir** a partir do passo 4. Atualize de cabeça a contagem de bancas a cada material; a
+9. **Fichamentos do quadrado:** `GET /fichamentos/next?legislation={uuid}&block={last_block_id}`
+   devolve as fases do quadrado que ainda não têm fichamento. Escreva um para cada fase (seção
+   "Fichamentos") e grave todos de uma vez com `POST /fichamentos`. Quadrado pulado também tem
+   fases: pule-as em `POST /fichamentos` com `skip_reason`.
+10. **Repetir** a partir do passo 4. Atualize de cabeça a contagem de bancas a cada material; a
    cada 10 materiais, chame `GET /status` de novo.
+
+**Só os fichamentos.** Quando o usuário pedir para completar os fichamentos (por exemplo,
+"complete os fichamentos da CF88"), ou quando a lei já tem material e faltam fichamentos
+(`fichamentos.missing` em `GET /status`), não escreva material novo: repita
+`GET /fichamentos/next?legislation={uuid}&with_aula=1`, que devolve o próximo quadrado que já tem
+Aula (o material) e ainda tem fase sem fichamento, com o resumo da Aula em `aula.summary` como
+referência. Quando vier `"complete": true`, chame sem `with_aula` para completar o resto da lei.
+Não mexa na Aula, nas questões nem no progresso dos alunos: só os fichamentos são gravados.
 
 Trabalhe um trecho por vez: só busque o próximo depois que o atual foi gravado.
 
-Ao parar, por qualquer motivo, informe: quantos materiais foram gravados, quantos trechos foram
-pulados (com os motivos) e quantos blocos ainda faltam (`pending_blocks` da última resposta).
+Ao parar, por qualquer motivo, informe: quantos materiais e quantos fichamentos foram gravados,
+quantos trechos e fases foram pulados (com os motivos), quantos blocos ainda faltam
+(`pending_blocks` da última resposta) e quantas fases ainda estão sem fichamento
+(`fichamentos.missing`).
 
 ## O trecho é o quadrado
 
@@ -197,6 +216,37 @@ Um tema no padrão esperado (o trecho era o começo do Estatuto da Advocacia). U
 tom e a ordem, não para copiar frases.
 
 ```markdown
+## Fichamentos
+
+O fichamento é o resumo de **uma fase**: os 10 blocos entre o `first_block_id` e o
+`last_block_id` que `GET /fichamentos/next` devolve para ela. O aluno acabou de preencher as
+lacunas desses blocos, então já sabe a letra; o fichamento diz o que ela significa. Depois de ler,
+ele continua a frase "Sobre o conteúdo, eu aprendi que" com as próprias palavras, duas vezes. O
+resumo tem de dar assunto para essas duas anotações.
+
+- **Tamanho:** de 80 a 120 palavras (o site recusa menos de 50 e mais de 180).
+- **Forma:** a Aula em miniatura, em markdown:
+    1. o conceito central da fase em linguagem simples, com o termo-chave em **negrito**;
+    2. por que a regra existe (a razão de ser, em uma ou duas frases);
+    3. um caso curto em citação: `> **Caso.** Ana …`, com a resposta que decorre dos blocos.
+- **Duas ideias, no máximo.** Se a fase tem vários assuntos, escolha os dois que mais importam e
+  deixe o resto. Não é para cobrir dispositivo por dispositivo.
+- **Com as suas palavras:** nunca copie a lei nem liste incisos. Sem tabela, sem título (`#`), sem
+  lista longa. Sem "—", "–" nem " - ".
+- **Só os blocos da fase.** Não fale de dispositivo de fora dela. Se `aula.summary` vier, use-o
+  como referência para não contradizer a Aula, mas não copie trechos dele.
+- **Título** (`title`): curto, o assunto da fase ("Contrato aleatório e contrato preliminar").
+- **Pule a fase** (`skip_reason`) só quando os 10 blocos não tiverem matéria: só revogados,
+  vetados ou o cabeçalho da lei.
+
+Exemplo de `summary` (86 palavras):
+
+```markdown
+**Contrato aleatório é aquele em que uma das partes aceita, de propósito, correr um risco**: paga sem saber se vai receber alguma coisa, ou quanto. Se vier pouco ou nada, o preço continua valendo, porque o risco era o que estava à venda. Só não vale se quem vendeu agiu com **dolo ou culpa**.
+
+> **Caso.** Ana paga R$ 500 a um pescador por tudo o que ele pescar amanhã. A rede volta vazia. Ana não recebe o dinheiro de volta: ela comprou a pescaria, não os peixes.
+```
+
 ## Nulidade: quando o ato do advogado não vale
 
 Um ato **nulo** é um ato que o direito trata como se não produzisse efeito: a petição existe no
@@ -402,7 +452,7 @@ curl -s -X POST -H "Authorization: Bearer $MEMORIZE_TOKEN" -H "Accept: applicati
   "title": "Nacionalidade: brasileiros natos e naturalizados",
   "summary": "Todo Estado precisa dizer quem são os seus nacionais …\n\n## Brasileiro nato: o sangue e o solo\n\n…",
   "generated_by_model": "nome-do-modelo-que-você-é",
-  "skill_version": "3.1.0",
+  "skill_version": "4.0.0",
   "questions": [
     {
       "board": "cebraspe",
@@ -460,6 +510,52 @@ curl -s -X POST -H "Authorization: Bearer $MEMORIZE_TOKEN" -H "Accept: applicati
 
 Resposta `201`: `{ "message": "Trecho marcado como pulado.", "material": { "status": "skipped", … }, "pending_blocks": 1605 }`.
 
+### Fases sem fichamento
+
+```bash
+curl -s -H "Authorization: Bearer $MEMORIZE_TOKEN" -H "Accept: application/json" "$BASE/fichamentos/next?legislation=UUID_DA_LEI&block=5051"
+```
+
+- `block`: o quadrado desse bloco (use o `last_block_id` do material que acabou de gravar).
+- `with_aula=1`: o primeiro quadrado que já tem Aula e ainda tem fase sem fichamento.
+- Sem nenhum dos dois: o primeiro quadrado da lei com fase sem fichamento.
+
+```json
+{ "legislation": { "uuid": "…", "title": "…" },
+  "fichamentos": { "phases": 184, "published": 40, "draft": 0, "skipped": 2, "missing": 142 },
+  "limits": { "min_words": 50, "max_words": 180, "target_words": "80 a 120" },
+  "complete": false, "square": 13,
+  "aula": { "uuid": "…", "title": "Nacionalidade", "summary": "…" },
+  "phases": [ { "phase": 49, "first_block_id": 5012, "last_block_id": 5021,
+    "blocks": [ { "id": 5012, "article_reference": "12", "text": "Art. 12. São brasileiros: …" } ] } ] }
+```
+
+`aula` é `null` quando o quadrado ainda não tem material. Quando não há mais fase sem fichamento:
+`{ "complete": true, "phases": [], "message": "…" }`.
+
+### Gravar os fichamentos
+
+```bash
+curl -s -X POST -H "Authorization: Bearer $MEMORIZE_TOKEN" -H "Accept: application/json" -H "Content-Type: application/json" --data-binary @fichamentos.json "$BASE/fichamentos"
+```
+
+```json
+{
+  "legislation": "UUID_DA_LEI",
+  "generated_by_model": "nome-do-modelo-que-você-é",
+  "skill_version": "4.0.0",
+  "fichamentos": [
+    { "first_block_id": 5012, "last_block_id": 5021, "title": "Brasileiro nato", "summary": "**Brasileiro nato** é …\n\n> **Caso.** …" },
+    { "first_block_id": 5022, "last_block_id": 5031, "skip_reason": "Só dispositivos revogados" }
+  ]
+}
+```
+
+- Um item por fase, com o `first_block_id` e o `last_block_id` dela, sem mudar. Até 8 por envio.
+- `status` é opcional, como no material (`"draft"` só se o usuário pedir para revisar antes).
+
+Resposta `201`: `{ "message": "…", "fichamentos": [ … ], "counts": { "published": 42, "missing": 140, … } }`.
+
 ## Erros comuns e como corrigir
 
 - **"O trecho deve começar no primeiro bloco pendente"**: outro agente gravou antes, ou você
@@ -471,3 +567,7 @@ Resposta `201`: `{ "message": "Trecho marcado como pulado.", "material": { "stat
   quais.
 - **Erro em `questions.N.*`**: `N` começa em 0. Ajuste banca, tipo, alternativas ou gabarito
   conforme a tabela de bancas.
+- **"A fase que começa no bloco N termina no bloco M"** (em `fichamentos.N.last_block_id`): o
+  fichamento cobre a fase inteira. Use os ids de `GET /fichamentos/next`.
+- **"já tem fichamento"**: outro agente gravou antes. Chame `GET /fichamentos/next` de novo.
+- **"O resumo do fichamento tem N palavras"**: reescreva entre 80 e 120 palavras.

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import GameButton from '@/components/ui/GameButton.vue';
 import { useCountUp } from '@/composables/useCountUp';
-import { FileCheck, Target, Zap } from 'lucide-vue-next';
-import { toRef } from 'vue';
+import { BatteryCharging, FileCheck, Target, Zap } from 'lucide-vue-next';
+import { computed, toRef } from 'vue';
 
 // PRÉVIA (ainda não usada no jogo): fim de fase.
 // Linguagem do site: fundo sólido, cores chapadas, contorno de 2 px, sem degradê. A abertura é a
@@ -15,13 +15,24 @@ const props = defineProps<{
     xp: number;
     // A parte do XP que veio do combo de quem assina (Plus), mostrada embaixo dos números
     comboXp?: number;
-    accuracy: number;
+    // Sem precisão (o fichamento não tem acerto e erro), a coluna some
+    accuracy?: number;
+    // A energia que o fim rende (o fichamento), numa coluna a mais
+    energy?: number;
 }>();
 
 const emit = defineEmits<{ continue: [event: MouseEvent] }>();
 
 const { shown: shownXp } = useCountUp(toRef(props, 'xp'), { from: 0, delay: 700 });
-const { shown: shownAccuracy } = useCountUp(toRef(props, 'accuracy'), { from: 0, delay: 800 });
+const { shown: shownAccuracy } = useCountUp(
+    computed(() => props.accuracy ?? 0),
+    { from: 0, delay: 800 },
+);
+const { shown: shownEnergy } = useCountUp(
+    computed(() => props.energy ?? 0),
+    { from: 0, delay: 800 },
+);
+const columns = computed(() => 2 + (props.accuracy !== undefined ? 1 : 0) + (props.energy !== undefined ? 1 : 0));
 </script>
 
 <template>
@@ -40,7 +51,10 @@ const { shown: shownAccuracy } = useCountUp(toRef(props, 'accuracy'), { from: 0,
                 </div>
 
                 <!-- Números da fase: uma caixa com divisórias, ícone e número na cor de cada um -->
-                <div class="grid grid-cols-3 divide-x-2 divide-border rounded-2xl border-2 border-border">
+                <div
+                    class="grid divide-x-2 divide-border rounded-2xl border-2 border-border"
+                    :class="{ 'grid-cols-2': columns === 2, 'grid-cols-3': columns === 3, 'grid-cols-4': columns === 4 }"
+                >
                     <div class="min-w-0 px-1 py-3 text-center">
                         <div class="flex items-center justify-center gap-1.5 text-xl font-bold text-green-600 dark:text-green-400">
                             <FileCheck class="h-5 w-5" />
@@ -55,7 +69,14 @@ const { shown: shownAccuracy } = useCountUp(toRef(props, 'accuracy'), { from: 0,
                         </div>
                         <div class="mt-0.5 whitespace-nowrap text-[13px] text-muted-foreground sm:text-sm">XP recebido</div>
                     </div>
-                    <div class="min-w-0 px-1 py-3 text-center">
+                    <div v-if="energy !== undefined" class="min-w-0 px-1 py-3 text-center">
+                        <div class="flex items-center justify-center gap-1.5 text-xl font-bold tabular-nums text-brand-soft-ink dark:text-brand">
+                            <BatteryCharging class="h-5 w-5" />
+                            +{{ shownEnergy }}
+                        </div>
+                        <div class="mt-0.5 whitespace-nowrap text-[13px] text-muted-foreground sm:text-sm">Energia</div>
+                    </div>
+                    <div v-if="accuracy !== undefined" class="min-w-0 px-1 py-3 text-center">
                         <div class="flex items-center justify-center gap-1.5 text-xl font-bold tabular-nums text-brand-soft-ink dark:text-brand">
                             <Target class="h-5 w-5" />
                             {{ shownAccuracy }}%

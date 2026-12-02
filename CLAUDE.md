@@ -142,6 +142,19 @@ Resumo em markdown + questões no estilo de banca, escritos por um agente de IA 
 - **Resumo:** guardado em markdown puro e convertido por `StudyMaterialService::renderSummary` (`Str::markdown`, HTML embutido removido, links inseguros bloqueados). A tela só usa `v-html` com esse HTML, pelo componente `StudySummary`.
 - **Skill:** `.claude/skills/gerar-material-estudo/SKILL.md`, com cópia idêntica em `.agents/skills/` (um teste falha se divergirem). A página `/admin/study-materials/instalar` gera o token, monta o `.zip` a partir dessa pasta e traz os comandos por ferramenta. Mudou uma rota ou regra de validação: atualize a skill e o número de versão dela.
 
+### Fichamento (a bolinha paralela da etapa)
+
+Plano e decisões em `docs/planos/fichamento.md`. Cada fase de lei seca (10 blocos contados do início da lei) tem um fichamento: um resumo curto (80 a 120 palavras) escrito pelo agente. A fase concluída o libera numa bolinha ao lado do 2º quadrado da etapa (no 1º, se a etapa tem 2 quadrados), sem caminho; a etapa sem fichamento publicado não mostra a bolinha.
+
+- **Onde:** `FichamentoService` (regras, bolinha, desatualizado, gravar), `FichamentoController` (`/play/fichamento/{uuid}`, tela `BetaPlay/Fichamento.vue`) e `Api\V1\TrailFichamentoController` (`/api/v1/trail/fichamentos/{uuid}`, com `summary_blocks`). Tabelas `phase_fichamentos` (um por fase, achado pelo primeiro e último bloco) e `user_fichamentos` (as 2 anotações). A bolinha sai em `mapPayload` como `sections.*.fichamento` (só para as etapas na tela, porque confere o texto dos blocos).
+- **Não trava nada:** nem a trilha nem o Dia da prova. Não sugira travas.
+- **Grava só no fim:** o resumo lido na leitura guiada e as 2 anotações ("Sobre o conteúdo, eu aprendi que", folha de 5 linhas, mínimo de 12 palavras) vão juntos. A primeira e única conclusão dá 30 XP (20 da leitura e 5 por anotação, origem `fichamento`) e a energia. Feito, não abre de novo.
+- **Verificador:** `resources/js/lib/writing-check.ts` (a tela) e `App\Services\WritingCheck` (o servidor, que é quem grava) têm a mesma regra. `WritingCheckParityTest` roda as frases de `tests/fixtures/writing-check.json` (geradas pela versão JS com `node scripts/writing-check-fixture.mjs`) nas duas. Mudou uma, mude a outra e gere o arquivo de novo. O app tem uma cópia idêntica do `.ts`.
+- **Energia:** custa 3 (1 por passo; a bateria desce na tela, mas o servidor cobra no fim, junto com o prêmio) e rende 5, só nos `fichamento.reward_daily` (5) primeiros do dia de Brasília; depois custa e dá só o XP. A tela do fim mostra a energia numa coluna no lugar da precisão. Com a barra cheia, quem acerta tudo e ficha cada fase joga 3 fases (o `FichamentoTest` confere).
+- **Desatualizado:** se o texto de um bloco muda ou um bloco desloca a fase, o fichamento sai do mapa (o `content_hash` ou o corte deixam de bater).
+- **Agente:** `GET /api/v1/admin/study-materials/fichamentos/next` (`block` para o quadrado de um bloco, `with_aula=1` para os quadrados que já têm Aula) e `POST .../fichamentos` (até 8 fases, ou `skip_reason`). A skill grava os 4 fichamentos depois de cada material.
+- **Ainda não há:** tela no admin para os fichamentos (publicar, editar, revisar o desatualizado); por ora, só pelo banco.
+
 ### Mapa novo no app (API `/trail`)
 
 No app novo (`memorize-mobile`), o mapa beta é o único mapa, jogado pelas rotas `/api/v1/trail` (`routes/api.php`): mapa, fase, `attempt`, `finish`, energia, desafio do quadrado e Dia da prova.

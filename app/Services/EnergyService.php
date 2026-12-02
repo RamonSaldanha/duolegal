@@ -17,6 +17,8 @@ use Illuminate\Support\Facades\DB;
  * - Revisão: custa como a fase nova, abre com `review.open` e não tem combo (não recarrega).
  * - Desafio do quadrado: cada questão nova custa e também tem combo; refazer material já
  *   feito custa o mesmo, sem combo.
+ * - Fichamento: custa `fichamento.cost` e rende `fichamento.reward`, os dois no fim (ele só
+ *   é gravado no fim) e só na primeira conclusão; o prêmio, até `reward_daily` por dia.
  * - Dia da prova: a primeira vez não custa; rende energia e pode passar da barra cheia
  *   (`super_max`). Refazer custa `exam.retake` ao começar e não rende.
  * - Mesmo acertando tudo, a energia acaba: o combo nunca paga o que os acertos custaram.
@@ -253,6 +255,33 @@ class EnergyService
         $combos = min((int) ($run['combos'] ?? 0), intdiv((int) ($run['pending'] ?? 0), $rules['combo_every']));
 
         return $combos > 0 ? $user->boostedXp($combos * (int) $rules['subscriber_combo_xp']) : 0;
+    }
+
+    /**
+     * Fichamento concluído (a primeira vez): cobra o custo e paga o prêmio, se ainda há prêmio
+     * hoje (`fichamento.reward_daily`, o dia de Brasília). Devolve quanto o prêmio rendeu de fato.
+     */
+    public function fichamento(User $user): int
+    {
+        $rules = config('energy.fichamento');
+
+        $this->apply($user, -$rules['cost'], EnergyTransaction::FICHAMENTO_COST);
+
+        return $this->fichamentoRewardsLeft($user) > 0
+            ? $this->apply($user, $rules['reward'], EnergyTransaction::FICHAMENTO_REWARD)
+            : 0;
+    }
+
+    /** Quantos fichamentos ainda rendem energia hoje (o dia de Brasília). */
+    public function fichamentoRewardsLeft(User $user): int
+    {
+        $dayStart = now(config('energy.ad_timezone'))->startOfDay()->setTimezone(config('app.timezone'));
+        $today = EnergyTransaction::where('user_id', $user->id)
+            ->where('reason', EnergyTransaction::FICHAMENTO_REWARD)
+            ->where('created_at', '>=', $dayStart)
+            ->count();
+
+        return max(0, (int) config('energy.fichamento.reward_daily') - $today);
     }
 
     /** Cobra o começo de uma prova refeita. Falso se não há energia para isso. */

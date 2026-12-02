@@ -52,6 +52,19 @@ export interface BetaGroup {
     challenge: BetaChallenge;
 }
 
+/**
+ * A bolinha do fichamento da etapa: cada fase concluída que tem fichamento publicado o libera.
+ * locked: nenhum liberado · open: há o que fazer · caught_up: fez os liberados · complete: fez todos.
+ */
+export interface BetaSectionFichamento {
+    state: 'locked' | 'open' | 'caught_up' | 'complete';
+    total: number;
+    released: number;
+    done: number;
+    // O próximo a fazer (o mais antigo liberado, na ordem da trilha)
+    next: { key: string; group_number: number; phase_number: number } | null;
+}
+
 export interface BetaSection {
     number: number;
     legislation_title: string;
@@ -62,6 +75,20 @@ export interface BetaSection {
     is_current: boolean;
     groups: BetaGroup[];
     exam: BetaExam;
+    // Nula quando a etapa não tem nenhum fichamento publicado
+    fichamento: BetaSectionFichamento | null;
+}
+
+/** O fichamento aberto: o resumo curto de uma fase e as 2 anotações. */
+export interface FichamentoData {
+    key: string;
+    title: string;
+    legislation_title: string;
+    section_number: number;
+    group_number: number;
+    phase_number: number;
+    summary_html: string;
+    theme_words: string[];
 }
 
 /** Questão do Dia da prova como o jogador recebe: sem gabarito. */

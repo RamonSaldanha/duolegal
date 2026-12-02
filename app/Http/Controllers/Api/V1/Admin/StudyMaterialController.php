@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers\Api\V1\Admin;
 
+use App\Http\Controllers\BetaPlayController;
 use App\Http\Controllers\Controller;
 use App\Models\Legislation;
 use App\Models\LegislationSegment;
+use App\Models\PhaseFichamento;
 use App\Models\StudyMaterial;
 use App\Models\StudyQuestion;
+use App\Services\FichamentoService;
 use App\Services\StudyMaterialService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -20,7 +23,7 @@ use Illuminate\Validation\ValidationException;
  */
 class StudyMaterialController extends Controller
 {
-    public function __construct(private StudyMaterialService $service) {}
+    public function __construct(private StudyMaterialService $service, private FichamentoService $fichamentos) {}
 
     public function legislations(): JsonResponse
     {
@@ -238,7 +241,164 @@ class StudyMaterialController extends Controller
             ],
             'questions_by_board' => collect(StudyQuestion::BOARDS)
                 ->mapWithKeys(fn ($board) => [$board => (int) ($byBoard[$board] ?? 0)]),
+            'fichamentos' => $this->fichamentoCounts($legislation),
         ]);
+    }
+
+    /**
+     * GET /fichamentos/next: as fases de um quadrado que ainda não têm fichamento, cada uma com
+     * os seus blocos, e a Aula do quadrado (se houver) como referência. Sem parâmetros, é o
+     * primeiro quadrado da lei com fase por fazer; `block` escolhe o quadrado desse bloco (o do
+     * material recém-gravado); `with_aula=1`, o primeiro que já tem Aula publicada.
+     */
+    public function nextFichamentos(Request $request): JsonResponse
+    {
+        $legislation = $this->findLegislation($request->query('legislation'));
+        $phases = $this->fichamentos->phasesOf($legislation);
+        $pending = $this->fichamentos->pendingBySquare($legislation, $phases);
+        $perSquare = BetaPlayController::PHASES_PER_GROUP;
+
+        $base = [
+            'legislation' => ['uuid' => $legislation->uuid, 'title' => $legislation->title],
+            'fichamentos' => $this->fichamentoCounts($legislation, $phases),
+            'limits' => [
+                'min_words' => FichamentoService::MIN_SUMMARY_WORDS,
+                'max_words' => FichamentoService::MAX_SUMMARY_WORDS,
+                'target_words' => '80 a 120',
+            ],
+        ];
+
+        $square = null;
+        if ($request->filled('block')) {
+            $blockId = (int) $request->query('block');
+            foreach ($phases as $index => $blocks) {
+                if (in_array($blockId, $blocks, true)) {
+                    $square = intdiv($index, $perSquare) + 1;
+                    break;
+                }
+            }
+            if ($square === null) {
+                throw ValidationException::withMessages(['block' => "O bloco {$blockId} não é desta lei."]);
+            }
+        } elseif ($request->boolean('with_aula')) {
+            foreach (array_keys($pending) as $candidate) {
+                if ($this->fichamentos->aulaFor($legislation, $phases[($candidate - 1) * $perSquare])) {
+                    $square = $candidate;
+                    break;
+                }
+            }
+        } else {
+            $square = array_key_first($pending);
+        }
+
+        $indexes = $square !== null ? ($pending[$square] ?? []) : [];
+
+        if ($indexes === []) {
+            return response()->json($base + [
+                'complete' => true,
+                'message' => match (true) {
+                    $request->filled('block') => 'As fases deste quadrado já têm fichamento (ou foram puladas).',
+                    $request->boolean('with_aula') => 'Os quadrados com Aula desta lei já têm os fichamentos. Nada a completar.',
+                    default => 'Lei completa: todas as fases têm fichamento (ou foram puladas).',
+                },
+                'phases' => [],
+            ]);
+        }
+
+        $aula = $this->fichamentos->aulaFor($legislation, $phases[$indexes[0]]);
+        $blocks = LegislationSegment::whereIn('id', array_merge(...array_map(fn ($i) => $phases[$i], $indexes)))
+            ->orderBy('char_start')->orderBy('id')->get()->keyBy('id');
+
+        return response()->json($base + [
+            'complete' => false,
+            'square' => $square,
+            'aula' => $aula ? ['uuid' => $aula->uuid, 'title' => $aula->title, 'summary' => $aula->summary] : null,
+            // Um fichamento por fase: do first_block_id ao last_block_id, sempre a fase inteira
+            'phases' => array_map(fn (int $index) => [
+                'phase' => $index + 1,
+                'first_block_id' => $phases[$index][0],
+                'last_block_id' => end($phases[$index]),
+                'blocks' => $this->formatBlocks($legislation, collect($phases[$index])->map(fn ($id) => $blocks->get($id))->filter()->values()),
+            ], $indexes),
+        ]);
+    }
+
+    /**
+     * POST /fichamentos: grava os fichamentos de uma ou mais fases (o resumo curto) ou pula a
+     * fase (`skip_reason`). Cada fase é conferida: inteira, desta lei e ainda sem fichamento.
+     */
+    public function storeFichamentos(Request $request): JsonResponse
+    {
+        $request->validate([
+            'legislation' => ['required', 'string'],
+            'fichamentos' => ['required', 'array', 'min:1', 'max:8'],
+            'fichamentos.*' => ['array'],
+            'generated_by_model' => ['nullable', 'string', 'max:100'],
+            'skill_version' => ['nullable', 'string', 'max:30'],
+            'status' => ['nullable', 'in:draft,published'],
+        ], [
+            'fichamentos.required' => 'Envie em "fichamentos" a lista de fases: first_block_id, last_block_id, title e summary (ou skip_reason).',
+            'fichamentos.max' => 'Envie no máximo 8 fichamentos por vez (as fases de um ou dois quadrados).',
+            'status.in' => 'status aceita "published" (padrão) ou "draft".',
+        ]);
+
+        $legislation = $this->findLegislation($request->input('legislation'));
+        $status = $request->input('status', PhaseFichamento::STATUS_PUBLISHED);
+
+        $created = DB::transaction(function () use ($request, $legislation, $status) {
+            Legislation::whereKey($legislation->id)->lockForUpdate()->first();
+
+            $items = $this->fichamentos->validateBatch($legislation, $request->input('fichamentos'));
+
+            return array_map(function (array $item) use ($request, $legislation, $status) {
+                $skipped = isset($item['skip_reason']);
+
+                return PhaseFichamento::create([
+                    'legislation_id' => $legislation->id,
+                    'study_material_id' => $skipped ? null : $this->fichamentos->aulaFor($legislation, $item['blocks'])?->id,
+                    'first_block_id' => $item['blocks'][0],
+                    'last_block_id' => end($item['blocks']),
+                    'block_ids' => $skipped ? [] : $item['blocks'],
+                    'content_hash' => $skipped ? null : $this->fichamentos->contentHash($item['blocks']),
+                    'title' => $item['title'] ?? null,
+                    'summary' => $item['summary'] ?? null,
+                    'status' => $skipped ? PhaseFichamento::STATUS_SKIPPED : $status,
+                    'skip_reason' => $item['skip_reason'] ?? null,
+                    'published_at' => ! $skipped && $status === PhaseFichamento::STATUS_PUBLISHED ? now() : null,
+                    'generated_by_model' => $request->input('generated_by_model'),
+                    'skill_version' => $request->input('skill_version'),
+                ]);
+            }, $items);
+        });
+
+        return response()->json([
+            'message' => count($created).' fichamento(s) gravado(s).'.($status === PhaseFichamento::STATUS_PUBLISHED ? ' Os publicados já aparecem na bolinha da etapa.' : ''),
+            'fichamentos' => array_map(fn (PhaseFichamento $f) => [
+                'uuid' => $f->uuid,
+                'status' => $f->status,
+                'first_block_id' => $f->first_block_id,
+                'last_block_id' => $f->last_block_id,
+            ], $created),
+            'counts' => $this->fichamentoCounts($legislation),
+        ], 201);
+    }
+
+    /** @return array{phases: int, published: int, draft: int, skipped: int, missing: int} */
+    private function fichamentoCounts(Legislation $legislation, ?array $phases = null): array
+    {
+        $phases ??= $this->fichamentos->phasesOf($legislation);
+        $byStatus = PhaseFichamento::where('legislation_id', $legislation->id)
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        return [
+            'phases' => count($phases),
+            'published' => (int) ($byStatus[PhaseFichamento::STATUS_PUBLISHED] ?? 0),
+            'draft' => (int) ($byStatus[PhaseFichamento::STATUS_DRAFT] ?? 0),
+            'skipped' => (int) ($byStatus[PhaseFichamento::STATUS_SKIPPED] ?? 0),
+            'missing' => max(0, count($phases) - (int) $byStatus->sum()),
+        ];
     }
 
     private function findLegislation(mixed $uuid): Legislation

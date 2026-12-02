@@ -27,6 +27,10 @@ class EnergyTransaction extends Model
 
     const AD = 'ad';
 
+    const FICHAMENTO_COST = 'fichamento.cost';
+
+    const FICHAMENTO_REWARD = 'fichamento.reward';
+
     const GIFT = 'gift';
 
     protected $fillable = ['user_id', 'amount', 'reason'];

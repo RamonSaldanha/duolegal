@@ -10,6 +10,7 @@ use App\Models\UserBetaExam;
 use App\Models\UserLegislationSelection;
 use App\Models\UserSegmentProgress;
 use App\Services\EnergyService;
+use App\Services\FichamentoService;
 use App\Services\StudyMaterialService;
 use App\Services\XpService;
 use Illuminate\Http\Request;
@@ -25,7 +26,9 @@ use Inertia\Inertia;
  *
  * O quadrado que tem material de estudo ganha um passo a mais, o desafio (resumo e questões
  * do quadrado, em BetaCheckpointController), e o quadrado seguinte só abre depois dele. Ao
- * lado do último quadrado de cada etapa fica o Dia da prova (BetaExamController).
+ * lado do último quadrado de cada etapa fica o Dia da prova (BetaExamController), e ao lado do
+ * segundo, a bolinha do fichamento (FichamentoController): cada fase concluída libera ali o
+ * resumo curto dela e 2 anotações. Nem a prova nem o fichamento travam a trilha.
  */
 class BetaPlayController extends LegislationPlayController
 {
@@ -53,6 +56,15 @@ class BetaPlayController extends LegislationPlayController
     public function betaMap(Request $request)
     {
         return Inertia::render('BetaPlay/Map', $this->mapPayload(Auth::user(), $request));
+    }
+
+    /**
+     * CONCEITO (só administradores): o mapa de verdade da pessoa, com o fichamento na bolinha
+     * paralela de cada etapa. Só lê.
+     */
+    public function previewFichamentoMap(Request $request)
+    {
+        return Inertia::render('BetaPlay/PreviewFichamentoMap', $this->mapPayload(Auth::user(), $request));
     }
 
     public function betaPhase(int $phaseId)
@@ -135,7 +147,8 @@ class BetaPlayController extends LegislationPlayController
      */
     protected function mapPayload(User $user, Request $request): array
     {
-        $sections = $this->forScreen($this->trail($user)['sections']);
+        $trail = $this->trail($user);
+        $sections = $this->forScreen($trail['sections']);
 
         $currentIndex = 0;
         foreach ($sections as $i => $section) {
@@ -152,7 +165,7 @@ class BetaPlayController extends LegislationPlayController
         $end = min(count($sections), $currentIndex + $after + 1);
 
         return [
-            'sections' => array_slice($sections, $start, $end - $start),
+            'sections' => $this->withFichamentos($user, array_slice($sections, $start, $end - $start), $trail['phases']),
             'hasMoreAbove' => $start > 0,
             'hasMoreBelow' => $end < count($sections),
             'window' => [
@@ -611,6 +624,32 @@ class BetaPlayController extends LegislationPlayController
             'anchor_block_id' => $anchor,
             'material_ids' => array_merge([], ...array_column($challenges, 'material_ids')),
         ];
+    }
+
+    /**
+     * A bolinha do fichamento de cada etapa (`fichamento`, nula se a etapa não tem nenhum
+     * publicado). Só para as etapas que vão para a tela, porque confere o texto dos blocos.
+     */
+    private function withFichamentos(User $user, array $sections, array $phases): array
+    {
+        $ids = [];
+        foreach ($sections as $section) {
+            foreach ($section['groups'] as $group) {
+                foreach ($group['phases'] as $phase) {
+                    $ids[$phase['id']] = true;
+                }
+            }
+        }
+
+        $service = app(FichamentoService::class);
+        $byPhase = $service->forPhases($user, array_values(array_filter($phases, fn (array $phase) => isset($ids[$phase['id']]))));
+
+        foreach ($sections as &$section) {
+            $section['fichamento'] = $service->sectionBall($section['groups'], $byPhase);
+        }
+        unset($section);
+
+        return $sections;
     }
 
     /** Tira das etapas o que é só de uso interno, antes de mandar para a tela. */

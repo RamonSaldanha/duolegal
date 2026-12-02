@@ -2,9 +2,9 @@
 import WelcomeOfferBanner from '@/components/WelcomeOfferBanner.vue';
 import GameButton from '@/components/ui/GameButton.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
-import type { BetaExam, BetaGroup, BetaSection } from '@/types/beta-play';
+import type { BetaExam, BetaGroup, BetaSection, BetaSectionFichamento } from '@/types/beta-play';
 import { Head, Link, router } from '@inertiajs/vue3';
-import { Book, BookOpenCheck, Check, Lock, RotateCcw, Timer } from 'lucide-vue-next';
+import { Book, BookOpenCheck, Check, Lock, NotebookPen, RotateCcw, Timer } from 'lucide-vue-next';
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 
 const props = defineProps<{
@@ -111,6 +111,19 @@ const examRows = computed(() => {
     });
 });
 
+// Fichamento: uma bolinha por etapa, na paralela do segundo quadrado (numa etapa de 2 quadrados, do
+// primeiro; a do último é a do Dia da prova). Sem caminho, porque serve a todos os quadrados em
+// volta. Só aparece na etapa que tem fichamento publicado.
+const fichamentoRows = computed(() => {
+    let offset = 0;
+    return props.sections.flatMap((section) => {
+        const start = offset;
+        offset += section.groups.length;
+        if (section.groups.length < 2 || !section.fichamento) return [];
+        return [{ index: section.groups.length >= 3 ? start + 1 : start, section, fichamento: section.fichamento }];
+    });
+});
+
 const trail = computed(() => {
     const count = flatGroups.value.length;
     // Um ponto a mais, só para saber para que lado vai o quadrado seguinte ao último
@@ -124,6 +137,11 @@ const trail = computed(() => {
         ...examPlacement(points[index], points[index + 1], index),
     }));
 
+    const fichamentos = fichamentoRows.value.map((row) => ({
+        ...row,
+        point: examPlacement(points[row.index], points[row.index + 1], row.index).point,
+    }));
+
     // A fase de um quadrado do centro fica meia linha abaixo dele: no último, pede mais altura
     const lastBelow = count > 0 && last % 2 === 0 && exams.some((e) => e.index === last);
 
@@ -135,6 +153,7 @@ const trail = computed(() => {
     return {
         points: points.slice(0, count),
         exams,
+        fichamentos,
         height: trailHeight(count) + (lastBelow ? unit.value * 0.9 : 0),
         connectors,
     };
@@ -186,6 +205,7 @@ const hasChallenge = (group: BetaGroup) => group.challenge.key !== null && ['ava
 const openGroupId = ref<number | null>(null);
 const toggleGroup = (group: BetaGroup) => {
     openExam.value = null;
+    openFichamento.value = null;
     openGroupId.value = openGroupId.value === group.id ? null : group.id;
 };
 
@@ -193,8 +213,32 @@ const toggleGroup = (group: BetaGroup) => {
 const openExam = ref<number | null>(null);
 const toggleExam = (index: number) => {
     openGroupId.value = null;
+    openFichamento.value = null;
     openExam.value = openExam.value === index ? null : index;
 };
+
+// Bolinha do fichamento aberta. Com dois ou mais liberados, o anel mostra os feitos entre eles
+const openFichamento = ref<number | null>(null);
+const toggleFichamento = (index: number) => {
+    openGroupId.value = null;
+    openExam.value = null;
+    openFichamento.value = openFichamento.value === index ? null : index;
+};
+const fichamentoRing = (f: BetaSectionFichamento) => (f.state === 'open' || f.state === 'caught_up') && f.released >= 2;
+const fichamentoRingOffset = (f: BetaSectionFichamento) => ringCircumference * (1 - f.done / Math.max(1, f.released));
+
+function fichamentoText(f: BetaSectionFichamento): string {
+    switch (f.state) {
+        case 'locked':
+            return 'Cada fase de lei seca desta etapa libera aqui um fichamento: um resumo curto e duas anotações com as suas palavras. Conclua uma fase para começar.';
+        case 'complete':
+            return `Você fez ${f.total === 1 ? 'o fichamento' : `os ${f.total} fichamentos`} desta etapa.`;
+        case 'caught_up':
+            return 'Você está em dia. O próximo fichamento abre quando você concluir outra fase de lei seca desta etapa.';
+        default:
+            return `${plural(f.released - f.done, 'fichamento liberado', 'fichamentos liberados')} pelas fases de lei seca desta etapa. Leia um resumo curto e escreva com as suas palavras o que aprendeu.`;
+    }
+}
 
 function plural(count: number, one: string, many: string): string {
     return `${count} ${count === 1 ? one : many}`;
@@ -581,6 +625,88 @@ onUnmounted(() => {
                                     </div>
                                 </template>
                             </template>
+
+                            <!-- Fichamento: bolinha na paralela, sem caminho, com os fichamentos das fases de lei seca da etapa -->
+                            <template v-for="fi in trail.fichamentos" :key="`fich-${fi.index}`">
+                                <button
+                                    type="button"
+                                    class="node fich absolute"
+                                    :class="`fich-${fi.fichamento.state}`"
+                                    :style="{
+                                        left: `${fi.point.x}px`,
+                                        top: `${fi.point.y}px`,
+                                        width: `${nodeSize}px`,
+                                        height: `${nodeSize}px`,
+                                    }"
+                                    :aria-label="`Fichamento da etapa ${fi.section.number}`"
+                                    :aria-expanded="openFichamento === fi.index"
+                                    @click="toggleFichamento(fi.index)"
+                                >
+                                    <span class="node-face absolute inset-0 flex items-center justify-center">
+                                        <template v-if="fichamentoRing(fi.fichamento)">
+                                            <svg class="absolute h-[78%] w-[78%]" viewBox="0 0 80 80">
+                                                <circle cx="40" cy="40" :r="RING_RADIUS" fill="none" stroke-width="7" class="fich-ring-track" />
+                                                <circle
+                                                    cx="40"
+                                                    cy="40"
+                                                    :r="RING_RADIUS"
+                                                    fill="none"
+                                                    stroke-width="7"
+                                                    stroke-linecap="round"
+                                                    class="fich-ring"
+                                                    :stroke-dasharray="ringCircumference"
+                                                    :stroke-dashoffset="fichamentoRingOffset(fi.fichamento)"
+                                                    transform="rotate(-90 40 40)"
+                                                />
+                                            </svg>
+                                            <span class="relative font-bold" :style="{ fontSize: `${unit * 0.3}px` }">
+                                                {{ fi.fichamento.done }}/{{ fi.fichamento.released }}
+                                            </span>
+                                        </template>
+                                        <Check v-else-if="fi.fichamento.state === 'complete'" class="h-2/5 w-2/5" :stroke-width="3.5" />
+                                        <NotebookPen v-else class="h-2/5 w-2/5" :stroke-width="2.5" />
+                                    </span>
+                                </button>
+
+                                <template v-if="openFichamento === fi.index">
+                                    <div class="fixed inset-0 z-20" @click="openFichamento = null" />
+                                    <div
+                                        class="section-card absolute left-0 right-0 z-30 rounded-2xl border-2 border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800"
+                                        :style="{ top: `${fi.point.y + nodeSize / 2 + 18}px` }"
+                                    >
+                                        <span
+                                            class="absolute -top-[9px] h-4 w-4 rotate-45 border-l-2 border-t-2 border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800"
+                                            :style="{ left: `${fi.point.x - 8}px` }"
+                                        />
+                                        <p class="text-lg font-bold text-gray-900 dark:text-white">Fichamento</p>
+                                        <p class="mt-1 text-sm leading-relaxed text-gray-500 dark:text-gray-400">
+                                            {{ fichamentoText(fi.fichamento) }}
+                                        </p>
+                                        <p v-if="fi.fichamento.state !== 'locked'" class="mt-2 text-sm font-bold text-gray-700 dark:text-gray-300">
+                                            {{ fi.fichamento.done }} de {{ fi.fichamento.total }} feitos nesta etapa
+                                        </p>
+
+                                        <GameButton
+                                            v-if="fi.fichamento.state === 'open' && fi.fichamento.next"
+                                            variant="main"
+                                            size="lg"
+                                            class="mt-4 w-full"
+                                            :href="route('beta.play.fichamento', { fichamento: fi.fichamento.next.key })"
+                                        >
+                                            Fazer o fichamento
+                                        </GameButton>
+                                        <GameButton v-else variant="white" size="lg" class="mt-4 w-full" disabled>
+                                            {{
+                                                fi.fichamento.state === 'locked'
+                                                    ? 'Bloqueado'
+                                                    : fi.fichamento.state === 'complete'
+                                                      ? 'Etapa fichada'
+                                                      : 'Em dia'
+                                            }}
+                                        </GameButton>
+                                    </div>
+                                </template>
+                            </template>
                         </div>
                     </template>
 
@@ -723,6 +849,48 @@ onUnmounted(() => {
 }
 .exam:active .node-face {
     transform: translateY(6px);
+    box-shadow: none;
+}
+
+/* Fichamento: bolinha do tamanho dos quadrados, no amarelo do botão principal. Cinza até a
+   primeira fase de lei seca da etapa; verde com todos feitos. */
+.fich .node-face {
+    border-radius: 50%;
+    box-shadow: 0 6px 0 0 var(--edge);
+}
+.fich-open .node-face,
+.fich-caught_up .node-face {
+    --edge: var(--mz-brand-edge);
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+}
+.fich-ring-track {
+    stroke: var(--mz-brand-edge);
+}
+.fich-ring {
+    stroke: hsl(var(--primary-foreground));
+}
+.fich-complete .node-face {
+    --edge: #15803d;
+    background: theme('colors.green.500');
+    color: #fff;
+}
+.fich-locked .node-face {
+    --edge: theme('colors.gray.300');
+    background: theme('colors.gray.200');
+    color: theme('colors.gray.400');
+}
+.dark .fich-locked .node-face {
+    --edge: theme('colors.gray.800');
+    background: theme('colors.gray.700');
+    color: theme('colors.gray.500');
+}
+.fich:hover .node-face {
+    translate: 0 2px;
+    box-shadow: 0 4px 0 0 var(--edge);
+}
+.fich:active .node-face {
+    translate: 0 6px;
     box-shadow: none;
 }
 
