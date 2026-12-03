@@ -117,7 +117,7 @@ test('o fichamento só abre com a fase concluída e com energia para os 3 passos
         ->assertJsonPath('fichamento.phase_number', 1)
         ->assertJsonPath('fichamento.summary_blocks.0.type', 'paragraph')
         ->assertJsonPath('notes.prompts', FichamentoService::NOTE_PROMPTS)
-        ->assertJsonPath('notes.min_words', 12)
+        ->assertJsonPath('notes.min_words', 6)
         ->assertJsonPath('energy_cost', 3)
         ->assertJsonPath('energy_reward', 5);
 
@@ -132,7 +132,7 @@ test('anotação que não passa no verificador é recusada e nada é gravado', f
 
     $this->postJson("/api/v1/trail/fichamentos/{$fichamento->uuid}", ['notes' => [FICHA_NOTES[0], 'asdf qwer zxcv']])
         ->assertStatus(422)
-        ->assertJsonPath('errors', ['notes.1' => ['Escreva pelo menos 12 palavras.']]);
+        ->assertJsonPath('errors', ['notes.1' => ['Escreva pelo menos 6 palavras.']]);
 
     $this->postJson("/api/v1/trail/fichamentos/{$fichamento->uuid}", ['notes' => [FICHA_NOTES[0]]])->assertStatus(422);
 
@@ -260,7 +260,7 @@ function fichaAgent(): string
 }
 
 /** Um resumo com o número de palavras pedido. */
-function fichaSummary(int $words = 90): string
+function fichaSummary(int $words = 250): string
 {
     return '**Contrato aleatório.** '.implode(' ', array_fill(0, $words - 2, 'risco'));
 }
@@ -322,6 +322,51 @@ test('o agente recebe as fases do quadrado que faltam e grava os fichamentos del
         ->assertJsonPath('square', 2);
     $this->withToken($token)->getJson("/api/v1/admin/study-materials/fichamentos/next?legislation={$legislation->uuid}&with_aula=1")
         ->assertJsonPath('complete', true);
+});
+
+test('o agente lista os fichamentos da lei e reescreve um sem tirar de quem já o fez', function () {
+    $legislation = studyLegislation(80);
+    $ids = studyBlockIds($legislation);
+    $first = fichamento($legislation, 0);
+    fichamento($legislation, 1);
+    // Um aluno que já fez o fichamento (sem entrar como ele: quem chama a rota é o agente)
+    $user = User::factory()->createOne();
+    UserFichamento::create(['user_id' => $user->id, 'phase_fichamento_id' => $first->id, 'note_1' => 'a', 'note_2' => 'b', 'completed_at' => now()]);
+    $token = fichaAgent();
+
+    $list = $this->withToken($token)->getJson("/api/v1/admin/study-materials/fichamentos?legislation={$legislation->uuid}")
+        ->assertOk()
+        ->assertJsonPath('limits.target_words', '200 a 300')
+        ->assertJsonPath('fichamentos.0.uuid', $first->uuid)
+        ->assertJsonPath('fichamentos.0.first_block_id', $ids[0]);
+    expect($list->json('fichamentos'))->toHaveCount(2)
+        ->and($list->json('fichamentos.0.words'))->toBeLessThan(150);
+
+    $this->withToken($token)->getJson("/api/v1/admin/study-materials/fichamentos/{$first->uuid}")
+        ->assertOk()
+        ->assertJsonPath('fichamento.title', 'Fase 0')
+        ->assertJsonPath('blocks.0.id', $ids[0])
+        ->assertJsonPath('aula', null);
+
+    // Curto demais continua recusado na reescrita
+    $this->withToken($token)->putJson("/api/v1/admin/study-materials/fichamentos/{$first->uuid}", ['title' => 'Novo', 'summary' => fichaSummary(60)])
+        ->assertStatus(422)
+        ->assertJsonValidationErrors('summary');
+
+    $this->withToken($token)->putJson("/api/v1/admin/study-materials/fichamentos/{$first->uuid}", [
+        'title' => 'Consumidor e fornecedor',
+        'summary' => fichaSummary(),
+        'skill_version' => '4.1.0',
+    ])->assertOk()->assertJsonPath('fichamento.words', 250);
+
+    expect($first->fresh())
+        ->title->toBe('Consumidor e fornecedor')
+        ->skill_version->toBe('4.1.0')
+        ->and(UserFichamento::where('phase_fichamento_id', $first->id)->count())->toBe(1);
+
+    $this->withToken($token)->putJson('/api/v1/admin/study-materials/fichamentos/'.Illuminate\Support\Str::uuid(), [
+        'title' => 'X', 'summary' => fichaSummary(),
+    ])->assertNotFound();
 });
 
 test('o token do app não entra nas rotas de fichamento do agente', function () {

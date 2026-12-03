@@ -264,7 +264,7 @@ class StudyMaterialController extends Controller
             'limits' => [
                 'min_words' => FichamentoService::MIN_SUMMARY_WORDS,
                 'max_words' => FichamentoService::MAX_SUMMARY_WORDS,
-                'target_words' => '80 a 120',
+                'target_words' => FichamentoService::TARGET_SUMMARY_WORDS,
             ],
         ];
 
@@ -381,6 +381,125 @@ class StudyMaterialController extends Controller
             ], $created),
             'counts' => $this->fichamentoCounts($legislation),
         ], 201);
+    }
+
+    /**
+     * GET /fichamentos?legislation=: os fichamentos já gravados da lei, na ordem da lei, com o
+     * tamanho de cada resumo. Serve para achar os que precisam ser reescritos.
+     */
+    public function listFichamentos(Request $request): JsonResponse
+    {
+        $legislation = $this->findLegislation($request->query('legislation'));
+        $order = array_flip(array_merge(...$this->fichamentos->phasesOf($legislation) ?: [[]]));
+
+        $fichamentos = PhaseFichamento::where('legislation_id', $legislation->id)
+            ->get()
+            ->sortBy(fn (PhaseFichamento $f) => $order[$f->first_block_id] ?? PHP_INT_MAX)
+            ->values();
+
+        return response()->json([
+            'legislation' => ['uuid' => $legislation->uuid, 'title' => $legislation->title],
+            'limits' => [
+                'min_words' => FichamentoService::MIN_SUMMARY_WORDS,
+                'max_words' => FichamentoService::MAX_SUMMARY_WORDS,
+                'target_words' => FichamentoService::TARGET_SUMMARY_WORDS,
+            ],
+            'fichamentos' => $fichamentos->map(fn (PhaseFichamento $f) => [
+                'uuid' => $f->uuid,
+                'status' => $f->status,
+                'first_block_id' => $f->first_block_id,
+                'last_block_id' => $f->last_block_id,
+                'title' => $f->title,
+                'words' => $f->isSkipped() ? 0 : $this->fichamentos->summaryWords($f->summary),
+                'skill_version' => $f->skill_version,
+            ]),
+        ]);
+    }
+
+    /**
+     * GET /fichamentos/{uuid}: um fichamento já gravado, com os blocos da fase e a Aula do
+     * quadrado, para o agente reescrevê-lo.
+     */
+    public function showFichamento(string $fichamento): JsonResponse
+    {
+        $model = PhaseFichamento::with('legislation')->where('uuid', $fichamento)->first();
+
+        if (! $model) {
+            return response()->json(['message' => 'Fichamento não encontrado. Use o uuid devolvido por GET /fichamentos.'], 404);
+        }
+
+        $legislation = $model->legislation;
+        $phase = collect($this->fichamentos->phasesOf($legislation))
+            ->first(fn (array $blocks) => $blocks[0] === (int) $model->first_block_id) ?? [];
+        $blocks = LegislationSegment::whereIn('id', $phase)->orderBy('char_start')->orderBy('id')->get();
+        $aula = $phase ? $this->fichamentos->aulaFor($legislation, $phase) : null;
+
+        return response()->json([
+            'legislation' => ['uuid' => $legislation->uuid, 'title' => $legislation->title],
+            'fichamento' => [
+                'uuid' => $model->uuid,
+                'status' => $model->status,
+                'first_block_id' => $model->first_block_id,
+                'last_block_id' => $model->last_block_id,
+                'title' => $model->title,
+                'summary' => $model->summary,
+                'words' => $this->fichamentos->summaryWords($model->summary),
+            ],
+            // Vazio se a fase mudou de lugar (um bloco entrou ou saiu): então o fichamento está desatualizado
+            'blocks' => $blocks->isEmpty() ? [] : $this->formatBlocks($legislation, $blocks),
+            'aula' => $aula ? ['uuid' => $aula->uuid, 'title' => $aula->title, 'summary' => $aula->summary] : null,
+            'limits' => [
+                'min_words' => FichamentoService::MIN_SUMMARY_WORDS,
+                'max_words' => FichamentoService::MAX_SUMMARY_WORDS,
+                'target_words' => FichamentoService::TARGET_SUMMARY_WORDS,
+            ],
+        ]);
+    }
+
+    /**
+     * PUT /fichamentos/{uuid}: reescreve o título e o resumo de um fichamento já gravado. Quem já o
+     * fez continua com ele feito (e com o XP); o conteúdo passa a valer para os próximos.
+     */
+    public function updateFichamento(Request $request, string $fichamento): JsonResponse
+    {
+        $model = PhaseFichamento::where('uuid', $fichamento)->first();
+
+        if (! $model) {
+            return response()->json(['message' => 'Fichamento não encontrado. Use o uuid devolvido por GET /fichamentos.'], 404);
+        }
+        if ($model->isSkipped()) {
+            throw ValidationException::withMessages(['fichamento' => 'Esta fase foi pulada e não tem resumo para reescrever.']);
+        }
+
+        $request->validate([
+            'generated_by_model' => ['nullable', 'string', 'max:100'],
+            'skill_version' => ['nullable', 'string', 'max:30'],
+        ]);
+
+        $problems = $this->fichamentos->contentErrors($request->only('title', 'summary'));
+        if ($problems) {
+            throw ValidationException::withMessages($problems);
+        }
+
+        $blocks = $model->coveredBlockIds();
+        $model->update([
+            'title' => trim($request->input('title')),
+            'summary' => trim($request->input('summary')),
+            // O texto foi reescrito sobre os blocos de hoje
+            'content_hash' => $blocks ? $this->fichamentos->contentHash($blocks) : $model->content_hash,
+            'generated_by_model' => $request->input('generated_by_model', $model->generated_by_model),
+            'skill_version' => $request->input('skill_version', $model->skill_version),
+        ]);
+
+        return response()->json([
+            'message' => 'Fichamento reescrito.',
+            'fichamento' => [
+                'uuid' => $model->uuid,
+                'status' => $model->status,
+                'title' => $model->title,
+                'words' => $this->fichamentos->summaryWords($model->summary),
+            ],
+        ]);
     }
 
     /** @return array{phases: int, published: int, draft: int, skipped: int, missing: int} */

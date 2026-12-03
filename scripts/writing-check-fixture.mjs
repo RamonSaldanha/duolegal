@@ -19,7 +19,11 @@ const sentences = [
     'o vendedor só devolve o preço quando agiu com dolo ou culpa e escondeu do comprador o risco real',
     'segundo o art. 458 do CC, o comprador assume o risco e o preço continua valendo mesmo sem a coisa',
     'é um contrato em que uma das partes aceita correr um risco de propósito e por isso não pode reclamar depois',
-    // Curtas
+    // Curtas, mas com frase de verdade (o mínimo é de 6 palavras)
+    'a vulnerabilidade do consumidor é sempre presumida',
+    'o fornecedor responde pelo defeito mesmo sem culpa',
+    'no contrato aleatório o comprador assume o risco',
+    // Curtas demais
     'o risco é do comprador',
     'aprendi bastante coisa hoje',
     '',

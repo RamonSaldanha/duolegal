@@ -16,11 +16,12 @@
 // Na folha do Fichamento (22rem de largura, 5 linhas), uma linha tem cerca de 33 letras e o
 // começo da frase ("Sobre o conteúdo, eu aprendi que") ocupa a primeira. O mínimo para passar é
 // em palavras, mostrado na tela; o máximo é o fim da folha, que a tela confere nas linhas de
-// verdade e o servidor, em letras.
+// verdade e o servidor, em letras. O mínimo é baixo de propósito (02/12/2026): uma ideia bem
+// resumida cabe numa frase curta, e o que importa é a frase ter sentido.
 export const LINE_CHARS = 33;
-export const MIN_CHARS = 35;
+export const MIN_CHARS = 25;
 export const MAX_CHARS = 150;
-export const MIN_WORDS = 12;
+export const MIN_WORDS = 6;
 
 /** Palavras da anotação, contadas como o verificador conta */
 export function countWords(text: string): number {

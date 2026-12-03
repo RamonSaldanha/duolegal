@@ -5,7 +5,7 @@ description: Gera material de estudo (um resumo em markdown e até seis questõe
 
 # Gerar material de estudo
 
-Versão da skill: **4.0.0** (envie este valor em `skill_version`).
+Versão da skill: **4.1.0** (envie este valor em `skill_version`).
 
 Você vai ler os dispositivos de uma lei, um quadrado do mapa por vez (até 40 blocos), escrever
 para cada quadrado um resumo e até seis questões, e gravar tudo no site. No jogo, o material é o
@@ -17,9 +17,9 @@ precisa estar pronto para o aluno.
 Se o usuário pedir para revisar antes de publicar, envie `"status": "draft"` em cada material. Você pode parar a qualquer momento: da próxima vez,
 o site devolve o ponto em que você parou.
 
-Cada quadrado tem também **4 fichamentos**, um por fase (10 blocos cada): um resumo curto, de 80
-a 120 palavras, que o aluno lê depois de concluir a fase e sobre o qual escreve duas anotações com
-as próprias palavras. Ficam numa bolinha ao lado do mapa. Escreva os 4 fichamentos logo depois de
+Cada quadrado tem também **4 fichamentos**, um por fase (10 blocos cada): um resumo de 200 a 300
+palavras, que o aluno lê depois de concluir a fase e sobre o qual escreve duas anotações com as
+próprias palavras. Ficam numa bolinha ao lado do mapa. Escreva os 4 fichamentos logo depois de
 gravar o material do quadrado (seção "Fichamentos").
 
 ## Configuração
@@ -75,6 +75,15 @@ Accept: application/json
 Aula (o material) e ainda tem fase sem fichamento, com o resumo da Aula em `aula.summary` como
 referência. Quando vier `"complete": true`, chame sem `with_aula` para completar o resto da lei.
 Não mexa na Aula, nas questões nem no progresso dos alunos: só os fichamentos são gravados.
+
+**Reescrever fichamentos.** Quando o usuário pedir para reescrever, aumentar ou corrigir
+fichamentos já gravados (por exemplo, os curtos demais, gravados antes da 4.1.0), liste-os com
+`GET /fichamentos?legislation={uuid}`, que traz o `uuid`, as fases e o tamanho (`words`) de cada
+um. Para cada fichamento a reescrever, `GET /fichamentos/{uuid}` devolve o resumo atual, os
+blocos da fase e a Aula do quadrado (como referência, sem copiar). Escreva de novo seguindo a
+seção "Fichamentos" e grave com `PUT /fichamentos/{uuid}` (título e resumo). Quem já fez o
+fichamento continua com ele feito. Se `blocks` vier vazio, a fase mudou de lugar na lei: não
+reescreva esse, e avise o usuário.
 
 Trabalhe um trecho por vez: só busque o próximo depois que o atual foi gravado.
 
@@ -216,37 +225,6 @@ Um tema no padrão esperado (o trecho era o começo do Estatuto da Advocacia). U
 tom e a ordem, não para copiar frases.
 
 ```markdown
-## Fichamentos
-
-O fichamento é o resumo de **uma fase**: os 10 blocos entre o `first_block_id` e o
-`last_block_id` que `GET /fichamentos/next` devolve para ela. O aluno acabou de preencher as
-lacunas desses blocos, então já sabe a letra; o fichamento diz o que ela significa. Depois de ler,
-ele continua a frase "Sobre o conteúdo, eu aprendi que" com as próprias palavras, duas vezes. O
-resumo tem de dar assunto para essas duas anotações.
-
-- **Tamanho:** de 80 a 120 palavras (o site recusa menos de 50 e mais de 180).
-- **Forma:** a Aula em miniatura, em markdown:
-    1. o conceito central da fase em linguagem simples, com o termo-chave em **negrito**;
-    2. por que a regra existe (a razão de ser, em uma ou duas frases);
-    3. um caso curto em citação: `> **Caso.** Ana …`, com a resposta que decorre dos blocos.
-- **Duas ideias, no máximo.** Se a fase tem vários assuntos, escolha os dois que mais importam e
-  deixe o resto. Não é para cobrir dispositivo por dispositivo.
-- **Com as suas palavras:** nunca copie a lei nem liste incisos. Sem tabela, sem título (`#`), sem
-  lista longa. Sem "—", "–" nem " - ".
-- **Só os blocos da fase.** Não fale de dispositivo de fora dela. Se `aula.summary` vier, use-o
-  como referência para não contradizer a Aula, mas não copie trechos dele.
-- **Título** (`title`): curto, o assunto da fase ("Contrato aleatório e contrato preliminar").
-- **Pule a fase** (`skip_reason`) só quando os 10 blocos não tiverem matéria: só revogados,
-  vetados ou o cabeçalho da lei.
-
-Exemplo de `summary` (86 palavras):
-
-```markdown
-**Contrato aleatório é aquele em que uma das partes aceita, de propósito, correr um risco**: paga sem saber se vai receber alguma coisa, ou quanto. Se vier pouco ou nada, o preço continua valendo, porque o risco era o que estava à venda. Só não vale se quem vendeu agiu com **dolo ou culpa**.
-
-> **Caso.** Ana paga R$ 500 a um pescador por tudo o que ele pescar amanhã. A rede volta vazia. Ana não recebe o dinheiro de volta: ela comprou a pescaria, não os peixes.
-```
-
 ## Nulidade: quando o ato do advogado não vale
 
 Um ato **nulo** é um ato que o direito trata como se não produzisse efeito: a petição existe no
@@ -280,6 +258,47 @@ anular o que fez.
 
 Repare na ordem: primeiro o conceito (o que é nulidade), depois a razão (proteger a atividade
 reservada), depois a distinção que explica a regra, e só então os casos.
+
+## Fichamentos
+
+O fichamento é o resumo de **uma fase**: os 10 blocos entre o `first_block_id` e o
+`last_block_id` que `GET /fichamentos/next` devolve para ela. O aluno acabou de preencher as
+lacunas desses blocos, então já sabe a letra; o fichamento diz o que ela significa. Depois de ler,
+ele continua a frase "Sobre o conteúdo, eu aprendi que" com as próprias palavras, duas vezes. O
+resumo tem de dar assunto para essas duas anotações.
+
+- **Tamanho:** de 200 a 300 palavras (o site recusa menos de 150 e mais de 400). Até 02/12/2026
+  o alvo era de 80 a 120, e o aluno achou curto demais: escreva o bastante para explicar.
+- **Forma:** a Aula em miniatura, em markdown, em três ou quatro parágrafos:
+    1. o conceito central da fase em linguagem simples, com o termo-chave em **negrito**;
+    2. por que a regra existe (a razão de ser);
+    3. como ela funciona: as regras principais da fase explicadas pela lógica delas, com a
+       exceção que mais importa;
+    4. um caso em citação (`> **Caso.** Ana …`) e, quando houver exceção, um segundo
+       (`> **Se mudar um fato.** …`), com a resposta que decorre dos blocos.
+- **Duas ou três ideias.** Se a fase tem vários assuntos, escolha os que mais importam e deixe o
+  resto. Não é para cobrir dispositivo por dispositivo.
+- **Com as suas palavras:** nunca copie a lei nem liste incisos. Sem tabela, sem título (`#`), sem
+  lista longa. Sem "—", "–" nem " - ".
+- **Só os blocos da fase.** Não fale de dispositivo de fora dela. Se `aula.summary` vier, use-o
+  como referência para não contradizer a Aula, mas não copie trechos dele.
+- **Título** (`title`): curto, o assunto da fase ("Contrato aleatório e contrato preliminar").
+- **Pule a fase** (`skip_reason`) só quando os 10 blocos não tiverem matéria: só revogados,
+  vetados ou o cabeçalho da lei.
+
+Exemplo de `summary` (241 palavras):
+
+```markdown
+**Contrato aleatório é aquele em que uma das partes aceita, de propósito, correr um risco**: paga sem saber se vai receber alguma coisa, ou quanto. É o caso de quem compra a safra que ainda vai ser colhida, ou tudo o que um pescador pegar amanhã.
+
+Por que o direito protege um negócio em que uma das partes pode sair sem nada? Porque o risco é justamente o que está sendo comprado. Quem paga pela pescaria aceita a chance de a rede voltar vazia, e por isso costuma pagar menos do que pagaria pelos peixes já pescados. Se vier pouco ou nada, o preço continua devido. O limite é a lealdade: o vendedor não fica com o preço se agiu com **dolo ou culpa**.
+
+**Contrato preliminar** é outra coisa: é a promessa de assinar, depois, o contrato definitivo. Ele já precisa trazer tudo o que importa no negócio (objeto, preço, condições); só a forma pode ficar para depois. Sem cláusula de arrependimento, qualquer das partes pode exigir que o definitivo seja assinado, dando à outra um prazo para isso.
+
+> **Caso.** Ana paga R$ 500 a um pescador por tudo o que ele pescar amanhã. A rede volta vazia. Ana não recebe o dinheiro de volta: ela comprou a pescaria, não os peixes.
+
+> **Se mudar um fato.** O pescador passa o dia no bar e nem sai com o barco. Agora ele agiu com culpa, e Ana pode pedir o dinheiro de volta.
+```
 
 ## Estilo do texto
 
@@ -452,7 +471,7 @@ curl -s -X POST -H "Authorization: Bearer $MEMORIZE_TOKEN" -H "Accept: applicati
   "title": "Nacionalidade: brasileiros natos e naturalizados",
   "summary": "Todo Estado precisa dizer quem são os seus nacionais …\n\n## Brasileiro nato: o sangue e o solo\n\n…",
   "generated_by_model": "nome-do-modelo-que-você-é",
-  "skill_version": "4.0.0",
+  "skill_version": "4.1.0",
   "questions": [
     {
       "board": "cebraspe",
@@ -523,7 +542,7 @@ curl -s -H "Authorization: Bearer $MEMORIZE_TOKEN" -H "Accept: application/json"
 ```json
 { "legislation": { "uuid": "…", "title": "…" },
   "fichamentos": { "phases": 184, "published": 40, "draft": 0, "skipped": 2, "missing": 142 },
-  "limits": { "min_words": 50, "max_words": 180, "target_words": "80 a 120" },
+  "limits": { "min_words": 150, "max_words": 400, "target_words": "200 a 300" },
   "complete": false, "square": 13,
   "aula": { "uuid": "…", "title": "Nacionalidade", "summary": "…" },
   "phases": [ { "phase": 49, "first_block_id": 5012, "last_block_id": 5021,
@@ -543,7 +562,7 @@ curl -s -X POST -H "Authorization: Bearer $MEMORIZE_TOKEN" -H "Accept: applicati
 {
   "legislation": "UUID_DA_LEI",
   "generated_by_model": "nome-do-modelo-que-você-é",
-  "skill_version": "4.0.0",
+  "skill_version": "4.1.0",
   "fichamentos": [
     { "first_block_id": 5012, "last_block_id": 5021, "title": "Brasileiro nato", "summary": "**Brasileiro nato** é …\n\n> **Caso.** …" },
     { "first_block_id": 5022, "last_block_id": 5031, "skip_reason": "Só dispositivos revogados" }
@@ -555,6 +574,33 @@ curl -s -X POST -H "Authorization: Bearer $MEMORIZE_TOKEN" -H "Accept: applicati
 - `status` é opcional, como no material (`"draft"` só se o usuário pedir para revisar antes).
 
 Resposta `201`: `{ "message": "…", "fichamentos": [ … ], "counts": { "published": 42, "missing": 140, … } }`.
+
+### Listar e reescrever fichamentos
+
+```bash
+curl -s -H "Authorization: Bearer $MEMORIZE_TOKEN" -H "Accept: application/json" "$BASE/fichamentos?legislation=UUID_DA_LEI"
+```
+
+```json
+{ "legislation": { "uuid": "…", "title": "…" },
+  "limits": { "min_words": 150, "max_words": 400, "target_words": "200 a 300" },
+  "fichamentos": [ { "uuid": "…", "status": "published", "first_block_id": 5012, "last_block_id": 5021,
+    "title": "Brasileiro nato", "words": 104, "skill_version": "4.0.1" } ] }
+```
+
+`GET /fichamentos/{uuid}` traz o fichamento (com `summary`), os `blocks` da fase, no mesmo formato de
+`GET /next`, a `aula` do quadrado (ou `null`) e os `limits`.
+
+```bash
+curl -s -X PUT -H "Authorization: Bearer $MEMORIZE_TOKEN" -H "Accept: application/json" -H "Content-Type: application/json" --data-binary @reescrita.json "$BASE/fichamentos/UUID_DO_FICHAMENTO"
+```
+
+```json
+{ "title": "Brasileiro nato", "summary": "**Brasileiro nato** é …", "generated_by_model": "nome-do-modelo-que-você-é", "skill_version": "4.1.0" }
+```
+
+Resposta `200`: `{ "message": "Fichamento reescrito.", "fichamento": { "uuid": "…", "words": 248, … } }`.
+Fase pulada não tem resumo para reescrever (`422`).
 
 ## Erros comuns e como corrigir
 
@@ -570,4 +616,4 @@ Resposta `201`: `{ "message": "…", "fichamentos": [ … ], "counts": { "publis
 - **"A fase que começa no bloco N termina no bloco M"** (em `fichamentos.N.last_block_id`): o
   fichamento cobre a fase inteira. Use os ids de `GET /fichamentos/next`.
 - **"já tem fichamento"**: outro agente gravou antes. Chame `GET /fichamentos/next` de novo.
-- **"O resumo do fichamento tem N palavras"**: reescreva entre 80 e 120 palavras.
+- **"O resumo do fichamento tem N palavras"**: reescreva entre 200 e 300 palavras.

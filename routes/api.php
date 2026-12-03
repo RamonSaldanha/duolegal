@@ -142,4 +142,7 @@ Route::prefix('v1/admin/study-materials')
         // Fichamentos: o resumo curto de cada fase de lei seca (a bolinha paralela da etapa)
         Route::get('/fichamentos/next', [StudyMaterialController::class, 'nextFichamentos']);
         Route::post('/fichamentos', [StudyMaterialController::class, 'storeFichamentos']);
+        Route::get('/fichamentos', [StudyMaterialController::class, 'listFichamentos']);
+        Route::get('/fichamentos/{fichamento}', [StudyMaterialController::class, 'showFichamento'])->whereUuid('fichamento');
+        Route::put('/fichamentos/{fichamento}', [StudyMaterialController::class, 'updateFichamento'])->whereUuid('fichamento');
     });

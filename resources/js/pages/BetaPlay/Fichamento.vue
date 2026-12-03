@@ -276,10 +276,36 @@ function warnBeforeUnload(event: BeforeUnloadEvent) {
     if (!leaving && stage.value !== 'done' && summaryConfirmed.value) event.preventDefault();
 }
 
-onMounted(() => window.addEventListener('beforeunload', warnBeforeUnload));
+/* ---------- Teclado do celular: a tela encolhe para caber acima dele ---------- */
+
+// No celular, o teclado cobre a parte de baixo da tela sem encolhê-la (a altura da página não
+// muda). Enquanto ele está aberto, a tela passa a ter a altura da área visível, e a folha rola
+// para o meio dela, com o botão Anotar logo acima do teclado.
+const sheetRef = ref<HTMLElement | null>(null);
+const visibleHeight = ref<number | null>(null);
+let fullHeight = 0;
+
+function fitToKeyboard() {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    fullHeight = Math.max(fullHeight, viewport.height);
+    const open = fullHeight - viewport.height > 120;
+    visibleHeight.value = open ? viewport.height : null;
+    if (open) {
+        window.scrollTo(0, 0);
+        nextTick(() => sheetRef.value?.scrollIntoView({ block: 'center' }));
+    }
+}
+
+onMounted(() => {
+    window.addEventListener('beforeunload', warnBeforeUnload);
+    window.visualViewport?.addEventListener('resize', fitToKeyboard);
+    fullHeight = window.visualViewport?.height ?? 0;
+});
 
 onUnmounted(() => {
     window.removeEventListener('beforeunload', warnBeforeUnload);
+    window.visualViewport?.removeEventListener('resize', fitToKeyboard);
     sentenceObserver?.disconnect();
 });
 </script>
@@ -287,7 +313,10 @@ onUnmounted(() => {
 <template>
     <Head title="Fichamento" />
 
-    <div class="flex h-dvh w-full flex-col overflow-hidden bg-white dark:bg-gray-900">
+    <div
+        class="flex h-dvh w-full flex-col overflow-hidden bg-white dark:bg-gray-900"
+        :style="visibleHeight ? { height: `${visibleHeight}px` } : undefined"
+    >
         <span id="fichamento-confetti" class="pointer-events-none fixed left-1/2 top-1/2 z-[100]"></span>
 
         <!-- ===== Fim: o XP e a energia na comemoração ===== -->
@@ -371,7 +400,7 @@ onUnmounted(() => {
                             </p>
 
                             <!-- A folha: a frase começa na primeira linha e a pessoa continua -->
-                            <div class="relative mt-6 w-full max-w-[22rem] cursor-text pl-5" @click="focusNote">
+                            <div ref="sheetRef" class="relative mt-6 w-full max-w-[22rem] cursor-text pl-5" @click="focusNote">
                                 <div class="pointer-events-none absolute inset-0" aria-hidden="true">
                                     <div class="note-margin absolute bottom-0 left-0 top-0 w-0.5" />
                                     <div

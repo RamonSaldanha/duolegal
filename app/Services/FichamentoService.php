@@ -41,10 +41,12 @@ class FichamentoService
     /** A frase que cada anotação continua. */
     public const NOTE_PROMPTS = ['Sobre o conteúdo, eu aprendi que', 'Sobre o conteúdo, eu também aprendi que'];
 
-    /** Tamanho do resumo, em palavras (o agente mira em 80 a 120). */
-    public const MIN_SUMMARY_WORDS = 50;
+    /** Tamanho do resumo, em palavras: o agente mira em TARGET_SUMMARY_WORDS (desde 02/12/2026). */
+    public const MIN_SUMMARY_WORDS = 150;
 
-    public const MAX_SUMMARY_WORDS = 180;
+    public const MAX_SUMMARY_WORDS = 400;
+
+    public const TARGET_SUMMARY_WORDS = '200 a 300';
 
     public function __construct(private StudyMaterialService $materials) {}
 
@@ -146,27 +148,11 @@ class FichamentoService
                 continue;
             }
 
-            $validator = Validator::make($item, [
-                'title' => ['required', 'string', 'max:255'],
-                'summary' => ['required', 'string', 'max:5000'],
-            ], [
-                'title.required' => 'Informe o título do fichamento (title), ou skip_reason para pular a fase.',
-                'title.max' => 'O título (title) pode ter até 255 caracteres.',
-                'summary.required' => 'Informe o resumo curto em markdown (summary), ou skip_reason para pular a fase.',
-                'summary.max' => 'O resumo (summary) pode ter até 5000 caracteres.',
-            ]);
-
-            if ($validator->fails()) {
-                foreach ($validator->errors()->messages() as $field => $messages) {
-                    $errors["fichamentos.{$i}.{$field}"] = $messages[0];
+            $problems = $this->contentErrors($item);
+            if ($problems) {
+                foreach ($problems as $field => $message) {
+                    $errors["fichamentos.{$i}.{$field}"] = $message;
                 }
-
-                continue;
-            }
-
-            $words = preg_match_all('/\p{L}+/u', strip_tags($this->materials->renderSummary($item['summary'])));
-            if ($words < self::MIN_SUMMARY_WORDS || $words > self::MAX_SUMMARY_WORDS) {
-                $errors["fichamentos.{$i}.summary"] = "O resumo do fichamento tem {$words} palavras; precisa ter de ".self::MIN_SUMMARY_WORDS.' a '.self::MAX_SUMMARY_WORDS.' (o alvo é de 80 a 120).';
 
                 continue;
             }
@@ -179,6 +165,42 @@ class FichamentoService
         }
 
         return $clean;
+    }
+
+    /**
+     * O que está errado no título e no resumo de um fichamento (campo => mensagem); vazio se está
+     * tudo certo. Vale para a gravação e para a reescrita.
+     *
+     * @return array<string, string>
+     */
+    public function contentErrors(array $item): array
+    {
+        $validator = Validator::make($item, [
+            'title' => ['required', 'string', 'max:255'],
+            'summary' => ['required', 'string', 'max:8000'],
+        ], [
+            'title.required' => 'Informe o título do fichamento (title), ou skip_reason para pular a fase.',
+            'title.max' => 'O título (title) pode ter até 255 caracteres.',
+            'summary.required' => 'Informe o resumo em markdown (summary), ou skip_reason para pular a fase.',
+            'summary.max' => 'O resumo (summary) pode ter até 8000 caracteres.',
+        ]);
+
+        if ($validator->fails()) {
+            return array_map(fn (array $messages) => $messages[0], $validator->errors()->messages());
+        }
+
+        $words = $this->summaryWords($item['summary']);
+        if ($words < self::MIN_SUMMARY_WORDS || $words > self::MAX_SUMMARY_WORDS) {
+            return ['summary' => "O resumo do fichamento tem {$words} palavras; precisa ter de ".self::MIN_SUMMARY_WORDS.' a '.self::MAX_SUMMARY_WORDS.' (o alvo é de '.self::TARGET_SUMMARY_WORDS.').'];
+        }
+
+        return [];
+    }
+
+    /** Palavras do resumo, contadas no texto que o aluno lê. */
+    public function summaryWords(?string $summary): int
+    {
+        return (int) preg_match_all('/\p{L}+/u', strip_tags($this->materials->renderSummary($summary)));
     }
 
     /** A Aula publicada do quadrado em que a fase cai, se houver. */
