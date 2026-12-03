@@ -117,7 +117,7 @@ test('o fichamento só abre com a fase concluída e com energia para os 3 passos
         ->assertJsonPath('fichamento.phase_number', 1)
         ->assertJsonPath('fichamento.summary_blocks.0.type', 'paragraph')
         ->assertJsonPath('notes.prompts', FichamentoService::NOTE_PROMPTS)
-        ->assertJsonPath('notes.min_words', 6)
+        ->assertJsonPath('notes.min_words', 10)
         ->assertJsonPath('energy_cost', 3)
         ->assertJsonPath('energy_reward', 5);
 
@@ -132,7 +132,7 @@ test('anotação que não passa no verificador é recusada e nada é gravado', f
 
     $this->postJson("/api/v1/trail/fichamentos/{$fichamento->uuid}", ['notes' => [FICHA_NOTES[0], 'asdf qwer zxcv']])
         ->assertStatus(422)
-        ->assertJsonPath('errors', ['notes.1' => ['Escreva pelo menos 6 palavras.']]);
+        ->assertJsonPath('errors', ['notes.1' => ['Escreva pelo menos 10 palavras.']]);
 
     $this->postJson("/api/v1/trail/fichamentos/{$fichamento->uuid}", ['notes' => [FICHA_NOTES[0]]])->assertStatus(422);
 

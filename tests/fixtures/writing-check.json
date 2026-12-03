@@ -41,33 +41,33 @@
     },
     {
         "text": "a vulnerabilidade do consumidor é sempre presumida",
-        "ok": true,
-        "message": ""
+        "ok": false,
+        "message": "Escreva pelo menos 10 palavras."
     },
     {
         "text": "o fornecedor responde pelo defeito mesmo sem culpa",
-        "ok": true,
-        "message": ""
+        "ok": false,
+        "message": "Escreva pelo menos 10 palavras."
     },
     {
         "text": "no contrato aleatório o comprador assume o risco",
-        "ok": true,
-        "message": ""
+        "ok": false,
+        "message": "Escreva pelo menos 10 palavras."
     },
     {
         "text": "o risco é do comprador",
         "ok": false,
-        "message": "Escreva pelo menos 6 palavras."
+        "message": "Escreva pelo menos 10 palavras."
     },
     {
         "text": "aprendi bastante coisa hoje",
         "ok": false,
-        "message": "Escreva pelo menos 6 palavras."
+        "message": "Escreva pelo menos 10 palavras."
     },
     {
         "text": "",
         "ok": false,
-        "message": "Escreva pelo menos 6 palavras."
+        "message": "Escreva pelo menos 10 palavras."
     },
     {
         "text": "asdf qwer contrato risco preço pagar coisa futura que a parte assume no negócio sempre",

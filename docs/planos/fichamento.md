@@ -42,7 +42,7 @@ nada:
 - **Anotação:** continua a frase "Sobre o conteúdo, eu aprendi que" (a segunda é "eu também
   aprendi que").
     - É escrita numa folha pautada de 5 linhas, sem caixa de texto.
-    - O mínimo é de 6 palavras (era 12 até 02/12, e pedia demais), mostrado na tela, e o
+    - O mínimo é de 10 palavras (era 12, desceu a 6 e subiu a 10 em 02/12), mostrado na tela, e o
       máximo é o fim da folha.
     - É conferida pelo verificador, sem IA.
 - **O fichamento grava só no fim:** o resumo lido e as 2 anotações vão juntos, depois da
@@ -182,7 +182,7 @@ O `/next` pode ordenar por essa demanda em vez de seguir a lei do começo ao fim
 ## Verificador da anotação no servidor
 
 O `writing-check.ts` vira também uma classe PHP, com as mesmas regras e os mesmos números:
-mínimo de 6 palavras, máximo em letras, pares de letras do português, digitação aleatória,
+mínimo de 10 palavras, máximo em letras, pares de letras do português, digitação aleatória,
 repetição, palavras de ligação e verbo. A tela confere antes, para responder na hora. O
 servidor confere de novo ao gravar, porque é ele quem grava. Um teste roda as mesmas frases
 nas duas versões e exige o mesmo resultado.
@@ -315,7 +315,7 @@ saldo). Depois disso, custa os 3 e dá só o XP, como o anúncio para de render 
   nada, é usada.
 - **Abandono:** quantos abrem o fichamento e não chegam ao fim, e em que passo param (resumo,
   anotação 1 ou anotação 2).
-- **Verificador:** anotações recusadas, por motivo, para ajustar o mínimo de 6 palavras.
+- **Verificador:** anotações recusadas, por motivo, para ajustar o mínimo de 10 palavras.
 - **Energia:** fases por dia por aluno, quanto da energia vem dos fichamentos e quantos batem
   no limite por dia.
 

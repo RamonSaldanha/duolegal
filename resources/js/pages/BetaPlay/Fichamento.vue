@@ -394,11 +394,6 @@ onUnmounted(() => {
                             <h1 class="mt-1 text-2xl font-bold leading-snug text-gray-900 dark:text-white">Agora, com as suas palavras</h1>
                             <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Continue a frase com pelo menos {{ MIN_WORDS }} palavras.</p>
 
-                            <!-- A primeira anotação, já feita -->
-                            <p v-if="noteIndex > 0" class="mt-4 text-[15px] leading-relaxed text-gray-500 dark:text-gray-400">
-                                {{ prompts[0] }} {{ written[0] }}
-                            </p>
-
                             <!-- A folha: a frase começa na primeira linha e a pessoa continua -->
                             <div ref="sheetRef" class="relative mt-6 w-full max-w-[22rem] cursor-text pl-5" @click="focusNote">
                                 <div class="pointer-events-none absolute inset-0" aria-hidden="true">

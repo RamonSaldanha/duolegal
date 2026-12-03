@@ -14,11 +14,11 @@ namespace App\Services;
  */
 class WritingCheck
 {
-    public const MIN_CHARS = 25;
+    public const MIN_CHARS = 40;
 
     public const MAX_CHARS = 150;
 
-    public const MIN_WORDS = 6;
+    public const MIN_WORDS = 10;
 
     // Pares de letras que aparecem pelo menos 5 vezes nas leis e nos resumos do site. "^" marca
     // o começo e "$" o fim da palavra. Uma palavra com um par fora desta lista não é português.
