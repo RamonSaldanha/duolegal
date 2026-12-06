@@ -1,11 +1,11 @@
 ---
 name: gerar-material-estudo
-description: Gera material de estudo (um resumo em markdown e até seis questões inéditas e difíceis no estilo Cebraspe, FGV, FCC ou Vunesp) para os dispositivos de uma lei do Memorize Direito, mais os fichamentos (o resumo curto de cada fase), e grava no site pelas rotas REST do admin. Use quando o usuário pedir, por exemplo, "faça questões e resumos para a CF88", "gere material de estudo para o Código Penal", "continue o material da Constituição" ou "complete os fichamentos do Código Civil". Não use para criar ou editar lacunas, blocos ou o texto das leis.
+description: Gera material de estudo (um resumo em markdown e até seis questões inéditas e difíceis no estilo Cebraspe, FGV, FCC ou Vunesp) para os dispositivos de uma lei do Memorize Direito, mais os fichamentos (a aula de cada fase, voltada para a prova), e grava no site pelas rotas REST do admin. Use quando o usuário pedir, por exemplo, "faça questões e resumos para a CF88", "gere material de estudo para o Código Penal", "continue o material da Constituição" ou "complete os fichamentos do Código Civil". Não use para criar ou editar lacunas, blocos ou o texto das leis.
 ---
 
 # Gerar material de estudo
 
-Versão da skill: **4.1.0** (envie este valor em `skill_version`).
+Versão da skill: **4.3.0** (envie este valor em `skill_version`).
 
 Você vai ler os dispositivos de uma lei, um quadrado do mapa por vez (até 40 blocos), escrever
 para cada quadrado um resumo e até seis questões, e gravar tudo no site. No jogo, o material é o
@@ -17,8 +17,8 @@ precisa estar pronto para o aluno.
 Se o usuário pedir para revisar antes de publicar, envie `"status": "draft"` em cada material. Você pode parar a qualquer momento: da próxima vez,
 o site devolve o ponto em que você parou.
 
-Cada quadrado tem também **4 fichamentos**, um por fase (10 blocos cada): um resumo de 200 a 300
-palavras, que o aluno lê depois de concluir a fase e sobre o qual escreve duas anotações com as
+Cada quadrado tem também **4 fichamentos**, um por fase (10 blocos cada): uma aula de 700 a 900
+palavras voltada para a prova, que o aluno lê depois de concluir a fase e sobre o qual escreve duas anotações com as
 próprias palavras. Ficam numa bolinha ao lado do mapa. Escreva os 4 fichamentos logo depois de
 gravar o material do quadrado (seção "Fichamentos").
 
@@ -77,13 +77,25 @@ referência. Quando vier `"complete": true`, chame sem `with_aula` para completa
 Não mexa na Aula, nas questões nem no progresso dos alunos: só os fichamentos são gravados.
 
 **Reescrever fichamentos.** Quando o usuário pedir para reescrever, aumentar ou corrigir
-fichamentos já gravados (por exemplo, os curtos demais, gravados antes da 4.1.0), liste-os com
+fichamentos já gravados (por exemplo, os curtos demais, gravados antes da 4.3.0), liste-os com
 `GET /fichamentos?legislation={uuid}`, que traz o `uuid`, as fases e o tamanho (`words`) de cada
 um. Para cada fichamento a reescrever, `GET /fichamentos/{uuid}` devolve o resumo atual, os
 blocos da fase e a Aula do quadrado (como referência, sem copiar). Escreva de novo seguindo a
 seção "Fichamentos" e grave com `PUT /fichamentos/{uuid}` (título e resumo). Quem já fez o
 fichamento continua com ele feito. Se `blocks` vier vazio, a fase mudou de lugar na lei: não
 reescreva esse, e avise o usuário.
+
+**Reescrever Aulas.** Quando o usuário pedir para reescrever as Aulas já gravadas no modelo
+atual (por exemplo, as gravadas antes da 4.3.0), liste-as com `GET /materials?legislation={uuid}`,
+que traz o `uuid`, o trecho e o tamanho (`words`) de cada uma. Para cada Aula a reescrever,
+`GET /materials/{uuid}` devolve o resumo atual, os blocos que ela cobre e as questões do
+material (só para ler: a Aula nova não pode contradizê-las). Escreva de novo seguindo a seção
+"Resumo" e grave com `PUT /materials/{uuid}` (título e resumo). As questões, o desafio e o
+progresso dos alunos ficam como estão. Nunca apague um material para refazê-lo: quem já o fez
+perderia o desafio concluído e poderia ganhar o XP de novo. Se `material.stale` vier `true`, o
+texto da lei mudou depois do material: reescreva mesmo assim, mas avise o usuário, porque as
+questões precisam da revisão do admin. Quando o usuário pedir as duas coisas, reescreva a Aula
+e os 4 fichamentos de cada quadrado juntos, quadrado por quadrado.
 
 Trabalhe um trecho por vez: só busque o próximo depois que o atual foi gravado.
 
@@ -125,44 +137,58 @@ repetir o mesmo título.
 
 ## Resumo
 
-Campo `summary`, em **markdown**, com **1000 a 1600 palavras** para um quadrado cheio (40 blocos);
-trecho menor pede menos, na mesma proporção, com pelo menos 400. O limite do site é de 20000
-caracteres. Sem HTML (o site remove).
+Campo `summary`, em **markdown**: a **Aula** do quadrado, que o aluno lê antes das questões do
+desafio. Segue o mesmo modelo dos fichamentos (seção "Fichamentos"), só que cobre o quadrado
+inteiro: **de 1600 a 2200 palavras** para um quadrado cheio (40 blocos), cerca de 10 minutos de
+leitura; trecho menor pede menos, na mesma proporção, com pelo menos 600. O limite do site é de
+24000 caracteres. Sem HTML (o site remove). Até 06/12/2026 o alvo era de 1000 a 1600 palavras,
+sem armadilhas nem revisão no fim.
 
-### O que o resumo é
+### O que a Aula é
 
-Quando chega ao resumo, o aluno acabou de memorizar a letra de cada dispositivo do quadrado nas
-fases de lacunas. Agora ele quer **entender**: o que é aquele instituto, para que ele existe,
-como funciona na prática. O resumo é uma **aula escrita para ser lida**, em texto corrido, como
-um bom professor explicando a matéria. Não é ficha de revisão, não é lista de pegadinhas.
+Quando chega à Aula, o aluno já memorizou a letra de cada dispositivo do quadrado nas fases de
+lacunas e pode ter lido os fichamentos de cada fase. Agora ele quer **entender o conjunto e
+acertar as questões**: o que é cada instituto, para que existe, como funciona, como as regras do
+quadrado se ligam e onde a banca costuma tentar enganá-lo. É uma **aula escrita para ser lida**,
+em texto corrido, como um bom professor preparando a turma para a prova. Não é ficha de revisão.
 
-- **Não repita a lei.** Cite o dispositivo pelo número quando ajudar o aluno a se localizar e
-  siga para a explicação. Nada de listar incisos, transcrever ou parafrasear artigo por artigo.
-  Teste de cada parágrafo: se ele pudesse ser trocado pelo texto do artigo sem perda, reescreva.
+- **Não repita a lei.** Cite o dispositivo pelo número, entre parênteses, quando ajudar o aluno
+  a se localizar, e siga para a explicação. Nada de listar incisos, transcrever ou parafrasear
+  artigo por artigo. Teste de cada parágrafo: se ele pudesse ser trocado pelo texto do artigo
+  sem perda, reescreva.
+- **Todo termo técnico é explicado** na primeira vez em que aparece, em palavras comuns
+  ("**condição suspensiva**: o negócio só passa a valer quando o fato acontece").
 - **Não fale do quadrado nem do estudo.** Nada de "neste trecho estudamos os arts. 31 a 37",
-  "vimos que", "neste material". O resumo é um texto sobre o **assunto**, com título e abertura
-  próprios, como um capítulo de livro.
-- **Não dê o mesmo peso a tudo.** Escolha os 2 a 4 temas que mais precisam de explicação
-  (os que têm conceito, lógica, exceções ou institutos que se confundem) e dê a eles quase todo
-  o espaço. O que é simples entra numa frase, dentro do tema a que pertence, ou fica de fora.
+  "vimos que", "a fase termina apresentando". A Aula é um texto sobre o **assunto**, com título
+  e abertura próprios, como um capítulo de livro.
+- **Não dê o mesmo peso a tudo.** Escolha os 3 a 6 temas que mais precisam de explicação (os
+  que têm conceito, lógica, exceções, prazos ou institutos que se confundem) e dê a eles quase
+  todo o espaço. O que é simples entra numa frase, dentro do tema a que pertence, ou fica de fora.
+- **Ligue os temas.** Os fichamentos explicam fase por fase; a Aula mostra o desenho do
+  quadrado: o que os institutos têm em comum, onde se separam, qual regra é a geral e qual é a
+  exceção. Não é a soma dos fichamentos.
 
 ### A ordem dentro de cada tema
 
-Cada tema segue a ordem natural de uma aula:
+Cada tema tem um `##` com título que diz o assunto ("Preempção: a primeira chance de comprar de
+volta") e segue a ordem de uma aula:
 
-1. **O que é.** Comece pelo conceito, em linguagem simples, como se o aluno nunca tivesse ouvido
-   falar. A palavra comum vem antes do nome técnico, e todo termo técnico é explicado na
-   primeira vez em que aparece. Nunca abra um tema com caso concreto, tabela ou lista: o aluno
-   precisa saber do que se trata antes de ver a regra funcionando.
-2. **Por que existe.** A razão de ser: que problema a regra resolve, o que ela protege, que
-   tensão ela equilibra. É o que faz o aluno lembrar da regra e resolver o caso que nunca viu.
-3. **Como funciona.** As regras do trecho explicadas pela lógica delas, com as exceções e o que
-   as justifica. Aqui entram a natureza e a classificação, quando ajudam a entender (rol
-   taxativo, julgamento político ou técnico, competência privativa ou concorrente).
-4. **O caso concreto**, só **depois** da explicação, para mostrar a regra funcionando. Um
-   personagem com nome, uma situação banal, o desfecho e o motivo. Quando houver exceção, mude
-   um fato do mesmo caso e mostre o que muda no resultado. Escreva os casos em citação markdown
-   (`> **Caso.** ...`). Dois casos por tema bastam; no máximo três.
+1. **O que é.** O conceito, em linguagem simples, como se o aluno nunca tivesse ouvido falar. A
+   palavra comum vem antes do nome técnico. Nunca abra um tema com caso, tabela ou lista: o
+   aluno precisa saber do que se trata antes de ver a regra funcionando.
+2. **Por que existe.** Que problema a regra resolve, o que ela protege, que tensão equilibra. É
+   o que faz o aluno lembrar da regra e resolver o caso que nunca viu.
+3. **Como funciona.** As regras explicadas pela lógica delas, com as exceções e o que as
+   justifica. Quando há regras que se confundem (dois prazos, duas consequências, dois
+   institutos parecidos), diga com todas as letras qual é a diferença e de onde ela vem.
+4. **O caso**, logo depois da explicação daquele tema, em citação (`> **Caso.** ...`): um
+   personagem com nome, os números do caso (datas, valores, prazos contados), o desfecho e o
+   motivo. Quando houver exceção, mude um fato do mesmo caso e mostre o que muda
+   (`> **Se mudar um fato.** ...`). Um ou dois casos por tema; os casos não ficam todos no fim.
+5. **A armadilha da prova**, num parágrafo que começa com `**Na prova.**`: a afirmação errada
+   que a banca costuma fazer sobre aquele tema, entre aspas, e por que está errada. Uma por tema,
+   nos temas que têm uma armadilha real; não invente pegadinha. Não use a afirmação de uma das
+   questões deste material: a armadilha ensina o raciocínio, não entrega o gabarito.
 
 ### Perguntas que puxam o raciocínio
 
@@ -204,25 +230,25 @@ uma comparação (dois ou três institutos lado a lado, os modos de uma mesma fi
 abertura, nunca como lista de artigos, e no máximo duas por resumo. Células curtas, para caber
 no celular. O raciocínio fica no texto, não na tabela.
 
-### Estrutura do resumo
+### Estrutura da Aula
 
 1. **Abertura** (sem subtítulo, um ou dois parágrafos): situa o assunto no direito, não no
-   material. Diga qual é o grande tema e por que ele importa para entender o resto (por
-   exemplo: numa federação, cada ente tem autonomia; o que acontece quando um deles abusa
-   dela?). Nada de lista do que vem a seguir, nada de número de artigo, nada de tabela.
-2. **Um `##` por tema**, com título que diz o assunto ("Intervenção federal: quando a União
-   suspende a autonomia de um Estado"), seguindo a ordem acima: o que é, por que existe, como
-   funciona, caso.
-3. **Fecho** (sem subtítulo ou com `## Em resumo`): um parágrafo curto que amarra os temas e
-   aponta a confusão mais comum do assunto.
+   material, de preferência a partir de um problema concreto ("Imagine vender um bem de que você
+   gosta e..."). Diga qual é o grande tema e por que ele importa. Nada de lista do que vem a
+   seguir, nada de número de artigo, nada de tabela.
+2. **Um `##` por tema**, na ordem acima: o que é, por que existe, como funciona, caso,
+   armadilha.
+3. **`## Para revisar`** no fim: uma frase que amarra os temas e aponta a confusão mais comum do
+   assunto, e depois uma lista de 8 a 12 itens curtos, um por regra que cai em prova, no formato
+   `- **Termo:** a regra.`. Não traz nada que não tenha sido explicado antes.
 
-Sem seção de pegadinhas, de "como a banca cobra" ou de roteiro: o espaço vai para explicar.
-O resumo não tem questões; elas vêm depois, no campo próprio.
+As questões não entram no `summary`; elas vêm depois, no campo próprio.
 
 ### Trecho-modelo
 
 Um tema no padrão esperado (o trecho era o começo do Estatuto da Advocacia). Use para calibrar o
-tom e a ordem, não para copiar frases.
+tom e a ordem, não para copiar frases. O fecho `## Para revisar` segue o exemplo da seção
+"Fichamentos".
 
 ```markdown
 ## Nulidade: quando o ato do advogado não vale
@@ -254,50 +280,102 @@ anular o que fez.
 > **Se mudar um fato.** Bruno toma posse como delegado de polícia e assina outro divórcio. Agora
 > o ato é nulo, embora a causa seja igual à anterior, porque a função de delegado é incompatível
 > com a advocacia e a proibição passou a ser total.
+
+**Na prova.** "O ato praticado por advogado impedido é nulo" aparece como certo, sem ressalva.
+Está incompleto: só é nulo o ato praticado **no âmbito do impedimento**. Fora dele, o advogado
+impedido atua normalmente.
 ```
 
 Repare na ordem: primeiro o conceito (o que é nulidade), depois a razão (proteger a atividade
-reservada), depois a distinção que explica a regra, e só então os casos.
+reservada), depois a distinção que explica a regra, os casos e, por último, a armadilha.
 
 ## Fichamentos
 
-O fichamento é o resumo de **uma fase**: os 10 blocos entre o `first_block_id` e o
+O fichamento é a aula de **uma fase**: os 10 blocos entre o `first_block_id` e o
 `last_block_id` que `GET /fichamentos/next` devolve para ela. O aluno acabou de preencher as
-lacunas desses blocos, então já sabe a letra; o fichamento diz o que ela significa. Depois de ler,
-ele continua a frase "Sobre o conteúdo, eu aprendi que" com as próprias palavras, duas vezes. O
-resumo tem de dar assunto para essas duas anotações.
+lacunas desses blocos, então já sabe a letra; o fichamento explica o que ela significa e o deixa
+pronto para **acertar as questões** sobre ela. Depois de ler, ele continua a frase "Sobre o
+conteúdo, eu aprendi que" com as próprias palavras, duas vezes; o texto tem de dar assunto para
+essas duas anotações.
 
-- **Tamanho:** de 200 a 300 palavras (o site recusa menos de 150 e mais de 400). Até 02/12/2026
-  o alvo era de 80 a 120, e o aluno achou curto demais: escreva o bastante para explicar.
-- **Forma:** a Aula em miniatura, em markdown, em três ou quatro parágrafos:
-    1. o conceito central da fase em linguagem simples, com o termo-chave em **negrito**;
-    2. por que a regra existe (a razão de ser);
-    3. como ela funciona: as regras principais da fase explicadas pela lógica delas, com a
-       exceção que mais importa;
-    4. um caso em citação (`> **Caso.** Ana …`) e, quando houver exceção, um segundo
-       (`> **Se mudar um fato.** …`), com a resposta que decorre dos blocos.
-- **Duas ou três ideias.** Se a fase tem vários assuntos, escolha os que mais importam e deixe o
-  resto. Não é para cobrir dispositivo por dispositivo.
-- **Com as suas palavras:** nunca copie a lei nem liste incisos. Sem tabela, sem título (`#`), sem
-  lista longa. Sem "—", "–" nem " - ".
-- **Só os blocos da fase.** Não fale de dispositivo de fora dela. Se `aula.summary` vier, use-o
-  como referência para não contradizer a Aula, mas não copie trechos dele.
-- **Título** (`title`): curto, o assunto da fase ("Contrato aleatório e contrato preliminar").
+O defeito a evitar é o fichamento que só reconta a lei em frases curtas ("o prazo é de 180 dias;
+sem prazo, caduca em três dias"): o aluno relê o que acabou de preencher e não entende nada a
+mais. Se um parágrafo pudesse ser trocado pelos artigos sem perda, reescreva.
+
+- **Tamanho:** de 700 a 900 palavras, cerca de 4 minutos de leitura (o site recusa menos de 450
+  e mais de 1100). Fase com pouca matéria pede menos, sem descer de 450. Até 06/12/2026 o alvo
+  era de 200 a 300, e o aluno achou curto e pouco didático.
+- **Objetivo: resolver questão.** Escreva como um professor que prepara para a prova: claro,
+  direto, explicando o que a banca cobra e por que a resposta é aquela. Nada de história do
+  instituto, corrente minoritária ou citação de autor.
+- **Todo termo técnico é explicado** na primeira vez em que aparece, em palavras comuns
+  ("**caduca**, ou seja, se perde de vez"; "**tanto por tanto**: o mesmo preço e as mesmas
+  condições"). Nunca use "condição suspensiva", "comodatário", "decadência", "solidariamente"
+  e afins sem dizer o que significam.
+- **Escolha de 2 a 4 temas** da fase e dê a eles o espaço. O que é simples entra numa frase,
+  dentro do tema a que pertence, ou fica de fora. Bloco que só termina um assunto da fase
+  anterior (o parágrafo único que sobrou do artigo de antes) não abre o texto: entra numa frase,
+  no tema a que pertence, ou fica de fora.
+
+**Estrutura** (markdown):
+
+1. **Abertura** (sem subtítulo, um parágrafo): o problema que a fase resolve, em linguagem de
+   gente ("Imagine vender um bem de que você gosta e..."), e o conceito central com o termo-chave
+   em **negrito**.
+2. **Um `##` por tema**, com título que diz o assunto ("Os dois prazos: o teto do contrato e o
+   prazo da lei"). Dentro de cada tema, nesta ordem:
+    - **a explicação:** o que é, por que existe e como funciona, pela lógica da regra. Quando
+      a fase tem regras que se confundem (dois prazos, duas consequências, dois institutos
+      parecidos), diga com todas as letras qual é a diferença e de onde ela vem. Pode citar o
+      artigo entre parênteses, "(art. 516)", para o aluno se localizar;
+    - **o caso**, logo depois da explicação daquele tema, em citação (`> **Caso.** Ramon …`):
+      um personagem com nome, os números do caso (datas, valores, prazos contados) e o desfecho
+      com o motivo. Um caso por tema; dois só quando a exceção muda o resultado
+      (`> **Se mudar um fato.** …`). Os casos não ficam todos no fim;
+    - **a armadilha da prova**, num parágrafo que começa com `**Na prova.**`: a afirmação errada
+      que a banca costuma fazer sobre aquele tema, entre aspas, e por que está errada. Uma por
+      tema, nos temas que têm uma armadilha real; não invente pegadinha.
+3. **`## Para revisar`** no fim: lista de 5 a 8 itens curtos, um por regra que cai em prova,
+   no formato `- **Termo:** a regra.`. É a única lista longa do texto e não traz nada que não
+   tenha sido explicado antes.
+
+- **Comparar com o vizinho:** para separar o instituto da fase de outro parecido (a retrovenda
+  e a preempção; a preferência do condômino e a do contrato), pode citá-lo mesmo que esteja em
+  outra fase da mesma lei, numa ou duas frases e com o número do artigo conferido nos blocos ou
+  na fonte. Fora isso, fale só dos blocos da fase. Se `aula.summary` vier, use-o como referência
+  para não contradizer a Aula, mas não copie trechos dele.
+- **Com as suas palavras:** nunca copie a lei nem liste incisos. Sem tabela, sem título `#`
+  (só `##`). Sem "—", "–" nem " - ".
+- **Título** (`title`): curto, o assunto da fase ("Preempção: a primeira chance de comprar de
+  volta").
 - **Pule a fase** (`skip_reason`) só quando os 10 blocos não tiverem matéria: só revogados,
   vetados ou o cabeçalho da lei.
 
-Exemplo de `summary` (241 palavras):
+Trecho de `summary` no padrão esperado (um tema e o fecho do fichamento da preempção, arts. 513
+a 521 do Código Civil; o texto inteiro tem a abertura, quatro temas e cerca de 900 palavras):
 
 ```markdown
-**Contrato aleatório é aquele em que uma das partes aceita, de propósito, correr um risco**: paga sem saber se vai receber alguma coisa, ou quanto. É o caso de quem compra a safra que ainda vai ser colhida, ou tudo o que um pescador pegar amanhã.
+## Os dois prazos: o teto do contrato e o prazo da lei
 
-Por que o direito protege um negócio em que uma das partes pode sair sem nada? Porque o risco é justamente o que está sendo comprado. Quem paga pela pescaria aceita a chance de a rede voltar vazia, e por isso costuma pagar menos do que pagaria pelos peixes já pescados. Se vier pouco ou nada, o preço continua devido. O limite é a lealdade: o vendedor não fica com o preço se agiu com **dolo ou culpa**.
+Aqui está a maior fonte de confusão, porque a lei fala em 180 dias e em três dias para a mesma coisa móvel. Os dois números medem o mesmo tempo: **quanto o antigo dono tem para responder depois de avisado da proposta**. A diferença está em quem fixa o prazo.
 
-**Contrato preliminar** é outra coisa: é a promessa de assinar, depois, o contrato definitivo. Ele já precisa trazer tudo o que importa no negócio (objeto, preço, condições); só a forma pode ficar para depois. Sem cláusula de arrependimento, qualquer das partes pode exigir que o definitivo seja assinado, dando à outra um prazo para isso.
+- O **contrato** pode fixá-lo, mas com teto: no máximo **180 dias** para coisa móvel e **dois anos** para imóvel (art. 513, parágrafo único).
+- Se o contrato **não fixar nada**, vale o prazo da lei, bem mais curto: **três dias** para móvel e **sessenta dias** para imóvel, contados da notificação (art. 516).
 
-> **Caso.** Ana paga R$ 500 a um pescador por tudo o que ele pescar amanhã. A rede volta vazia. Ana não recebe o dinheiro de volta: ela comprou a pescaria, não os peixes.
+Por que o prazo da lei é tão curto? Porque, enquanto o antigo dono pensa, o comprador está com um negócio parado e um interessado esperando. Quem quiser mais tempo deve negociar isso no contrato. Passado o prazo sem resposta, o direito **caduca**: se perde de vez, e o comprador vende a quem quiser.
 
-> **Se mudar um fato.** O pescador passa o dia no bar e nem sai com o barco. Agora ele agiu com culpa, e Ana pode pedir o dinheiro de volta.
+> **Caso.** Ramon e Alex combinaram 90 dias para a resposta. Alex avisa Ramon da proposta de Bruno em 1º de março, e Ramon pode responder até o fim de maio. Se nada tivessem combinado, Ramon teria 60 dias; se a coisa fosse um quadro, só três.
+
+**Na prova.** Duas armadilhas. "Não havendo prazo estipulado, o direito caduca em 180 dias" é errado: 180 dias é o teto do contrato, e o prazo da lei é de três dias (móvel). E o prazo da lei começa na **notificação**, não na data da venda original.
+
+## Para revisar
+
+- **Preempção:** se o comprador vender, oferece primeiro ao antigo dono; não é obrigado a vender.
+- **Tanto por tanto:** mesmo preço e mesmas condições do terceiro, sob pena de perder o direito.
+- **Prazo combinado:** até 180 dias (móvel) ou dois anos (imóvel).
+- **Sem prazo combinado:** três dias (móvel) ou sessenta dias (imóvel), contados da notificação.
+- **Venda sem aviso:** vale; cabem perdas e danos, e o terceiro de má-fé responde junto.
+- **Direito pessoal:** não se cede nem passa aos herdeiros.
 ```
 
 ## Estilo do texto
@@ -397,8 +475,10 @@ Antes de cada `POST /` (o material vai direto para o mapa):
 3. Confirme que o dispositivo de `legal_basis` está entre os blocos de `block_ids`.
 4. Releia o resumo parágrafo por parágrafo: o que puder ser trocado pelo texto do artigo sem
    perda sai ou é reescrito. Confirme que não há lista de incisos copiada, que cada ponto do
-   tema segue a ordem conceito, razão de ser, funcionamento e caso, que nenhum tema abre com caso
-   ou tabela, e que a abertura fala do assunto, não do material nem de números de artigo.
+   tema segue a ordem conceito, razão de ser, funcionamento, caso e armadilha (`**Na prova.**`),
+   que todo termo técnico foi explicado, que nenhum tema abre com caso
+   ou tabela, que a abertura fala do assunto, não do material nem de números de artigo, e que o
+   texto termina em `## Para revisar`. Vale também antes de cada `PUT /materials/{uuid}`.
 5. Confira cada caso: a resposta decorre do texto dos blocos e todo fato de que ela depende está
    na narrativa. Caso com resposta errada é o pior defeito do material.
 6. Confira o que não veio dos blocos: a doutrina é pacífica, nenhum número de artigo de fora do
@@ -471,7 +551,7 @@ curl -s -X POST -H "Authorization: Bearer $MEMORIZE_TOKEN" -H "Accept: applicati
   "title": "Nacionalidade: brasileiros natos e naturalizados",
   "summary": "Todo Estado precisa dizer quem são os seus nacionais …\n\n## Brasileiro nato: o sangue e o solo\n\n…",
   "generated_by_model": "nome-do-modelo-que-você-é",
-  "skill_version": "4.1.0",
+  "skill_version": "4.3.0",
   "questions": [
     {
       "board": "cebraspe",
@@ -529,6 +609,37 @@ curl -s -X POST -H "Authorization: Bearer $MEMORIZE_TOKEN" -H "Accept: applicati
 
 Resposta `201`: `{ "message": "Trecho marcado como pulado.", "material": { "status": "skipped", … }, "pending_blocks": 1605 }`.
 
+### Listar e reescrever Aulas
+
+```bash
+curl -s -H "Authorization: Bearer $MEMORIZE_TOKEN" -H "Accept: application/json" "$BASE/materials?legislation=UUID_DA_LEI"
+```
+
+```json
+{
+  "legislation": { "uuid": "…", "title": "Código Civil (2002)" },
+  "limits": { "max_chars": 24000, "target_words": "1600 a 2200" },
+  "materials": [ { "uuid": "…", "status": "published", "first_block_id": 3046, "last_block_id": 3151,
+    "title": "Cláusulas especiais da compra e venda", "words": 1350, "skill_version": "4.1.0" } ]
+}
+```
+
+Trecho pulado vem com `"status": "skipped"` e `"words": 0`: não tem Aula para reescrever.
+`GET /materials/{uuid}` traz `material` (com `summary`, `words` e `stale`), os `blocks` que ele
+cobre, no mesmo formato de `/next`, e as `questions` (banca, enunciado, alternativas, gabarito e
+comentário). Para gravar:
+
+```bash
+curl -s -X PUT -H "Authorization: Bearer $MEMORIZE_TOKEN" -H "Accept: application/json" -H "Content-Type: application/json" --data-binary @aula.json "$BASE/materials/UUID_DO_MATERIAL"
+```
+
+```json
+{ "title": "Cláusulas especiais da compra e venda", "summary": "Imagine vender …", "generated_by_model": "nome-do-modelo-que-você-é", "skill_version": "4.3.0" }
+```
+
+Resposta `200`: `{ "message": "Aula reescrita. …", "material": { "uuid": "…", "words": 1980, … } }`.
+Só `title` e `summary` mudam; as questões não vão neste corpo.
+
 ### Fases sem fichamento
 
 ```bash
@@ -542,7 +653,7 @@ curl -s -H "Authorization: Bearer $MEMORIZE_TOKEN" -H "Accept: application/json"
 ```json
 { "legislation": { "uuid": "…", "title": "…" },
   "fichamentos": { "phases": 184, "published": 40, "draft": 0, "skipped": 2, "missing": 142 },
-  "limits": { "min_words": 150, "max_words": 400, "target_words": "200 a 300" },
+  "limits": { "min_words": 450, "max_words": 1100, "target_words": "700 a 900" },
   "complete": false, "square": 13,
   "aula": { "uuid": "…", "title": "Nacionalidade", "summary": "…" },
   "phases": [ { "phase": 49, "first_block_id": 5012, "last_block_id": 5021,
@@ -562,7 +673,7 @@ curl -s -X POST -H "Authorization: Bearer $MEMORIZE_TOKEN" -H "Accept: applicati
 {
   "legislation": "UUID_DA_LEI",
   "generated_by_model": "nome-do-modelo-que-você-é",
-  "skill_version": "4.1.0",
+  "skill_version": "4.3.0",
   "fichamentos": [
     { "first_block_id": 5012, "last_block_id": 5021, "title": "Brasileiro nato", "summary": "**Brasileiro nato** é …\n\n> **Caso.** …" },
     { "first_block_id": 5022, "last_block_id": 5031, "skip_reason": "Só dispositivos revogados" }
@@ -583,7 +694,7 @@ curl -s -H "Authorization: Bearer $MEMORIZE_TOKEN" -H "Accept: application/json"
 
 ```json
 { "legislation": { "uuid": "…", "title": "…" },
-  "limits": { "min_words": 150, "max_words": 400, "target_words": "200 a 300" },
+  "limits": { "min_words": 450, "max_words": 1100, "target_words": "700 a 900" },
   "fichamentos": [ { "uuid": "…", "status": "published", "first_block_id": 5012, "last_block_id": 5021,
     "title": "Brasileiro nato", "words": 104, "skill_version": "4.0.1" } ] }
 ```
@@ -596,7 +707,7 @@ curl -s -X PUT -H "Authorization: Bearer $MEMORIZE_TOKEN" -H "Accept: applicatio
 ```
 
 ```json
-{ "title": "Brasileiro nato", "summary": "**Brasileiro nato** é …", "generated_by_model": "nome-do-modelo-que-você-é", "skill_version": "4.1.0" }
+{ "title": "Brasileiro nato", "summary": "**Brasileiro nato** é …", "generated_by_model": "nome-do-modelo-que-você-é", "skill_version": "4.3.0" }
 ```
 
 Resposta `200`: `{ "message": "Fichamento reescrito.", "fichamento": { "uuid": "…", "words": 248, … } }`.
@@ -616,4 +727,4 @@ Fase pulada não tem resumo para reescrever (`422`).
 - **"A fase que começa no bloco N termina no bloco M"** (em `fichamentos.N.last_block_id`): o
   fichamento cobre a fase inteira. Use os ids de `GET /fichamentos/next`.
 - **"já tem fichamento"**: outro agente gravou antes. Chame `GET /fichamentos/next` de novo.
-- **"O resumo do fichamento tem N palavras"**: reescreva entre 200 e 300 palavras.
+- **"O resumo do fichamento tem N palavras"**: reescreva entre 700 e 900 palavras (o site aceita de 450 a 1100).

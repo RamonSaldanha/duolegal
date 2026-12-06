@@ -139,6 +139,10 @@ Route::prefix('v1/admin/study-materials')
         Route::get('/status', [StudyMaterialController::class, 'status']);
         Route::post('/', [StudyMaterialController::class, 'store']);
         Route::post('/skip', [StudyMaterialController::class, 'skip']);
+        // Reescrever a Aula (resumo) de um material já gravado, sem tocar nas questões nem no progresso
+        Route::get('/materials', [StudyMaterialController::class, 'listMaterials']);
+        Route::get('/materials/{material}', [StudyMaterialController::class, 'showMaterial'])->whereUuid('material');
+        Route::put('/materials/{material}', [StudyMaterialController::class, 'updateMaterial'])->whereUuid('material');
         // Fichamentos: o resumo curto de cada fase de lei seca (a bolinha paralela da etapa)
         Route::get('/fichamentos/next', [StudyMaterialController::class, 'nextFichamentos']);
         Route::post('/fichamentos', [StudyMaterialController::class, 'storeFichamentos']);

@@ -143,14 +143,8 @@ etapas do trecho).
   escrever a Aula (resumo e até 6 questões, como hoje) e **os 4 fichamentos**, um por fase de
   10 blocos: `fichamentos: [{ first_block_id, last_block_id, title, summary }]`. O servidor
   confere que cada um é exatamente uma fase do quadrado.
-- **Resumo do fichamento:** de 200 a 300 palavras (era de 80 a 120 até 02/12, e ficou curto
-  demais), no formato da Aula em miniatura:
-
-    - o conceito em linguagem simples;
-    - por que ele existe;
-    - um caso em citação (`> **Caso.** ...`).
-
-    Explica com as próprias palavras e nunca copia a lei. Não usa tabela nem lista longa.
+- **Resumo do fichamento:** de 700 a 900 palavras desde 06/12/2026 (era de 80 a 120 até 02/12 e de 200 a 300 até 06/12; os dois ficaram curtos e pouco didáticos). O formato atual está na skill: uma aula voltada para a prova, com um caso depois de cada tema, a armadilha da banca e uma lista "Para revisar" no fim (comparação dos estilos em `docs/planos/fichamento-estilos.html`). O formato de 02/12 a 06/12 era o da Aula em miniatura (o conceito, por que existe e
+  dois casos no fim), e acabava recontando a lei em frases curtas.
 
 - O agente pode pular uma fase inteira vetada ou revogada (`skipped`, com o motivo), como já
   faz com o quadrado. Fase pulada não entra na bolinha.

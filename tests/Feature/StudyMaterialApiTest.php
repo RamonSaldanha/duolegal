@@ -327,3 +327,49 @@ test('o agente pode gravar como rascunho quando pedirem revisão antes', functio
         ->assertStatus(422)
         ->assertJsonValidationErrors('status');
 });
+
+test('o agente reescreve a Aula sem mexer nas questões nem no progresso de quem já fez', function () {
+    $legislation = studyLegislation(30);
+    $ids = studyBlockIds($legislation);
+    $material = studyMaterial($legislation, 0, 9);
+    $skipped = studyMaterial($legislation, 10, 19, 'skipped');
+    $questionIds = $material->questions()->pluck('id')->all();
+    $user = User::factory()->createOne();
+    App\Models\UserStudyMaterial::create(['user_id' => $user->id, 'study_material_id' => $material->id, 'correct_count' => 2, 'completed_at' => now()]);
+    $token = agentToken();
+
+    $list = $this->withToken($token)->getJson(STUDY_API.'/materials?legislation='.$legislation->uuid)
+        ->assertOk()
+        ->assertJsonPath('limits.target_words', '1600 a 2200')
+        ->assertJsonPath('materials.0.uuid', $material->uuid)
+        ->assertJsonPath('materials.1.status', 'skipped')
+        ->assertJsonPath('materials.1.words', 0);
+    expect($list->json('materials'))->toHaveCount(2);
+
+    $this->withToken($token)->getJson(STUDY_API."/materials/{$material->uuid}")
+        ->assertOk()
+        ->assertJsonPath('material.summary', $material->summary)
+        ->assertJsonPath('material.stale', false)
+        ->assertJsonPath('blocks.0.id', $ids[0])
+        ->assertJsonCount(count($questionIds), 'questions');
+
+    $this->withToken($token)->putJson(STUDY_API."/materials/{$material->uuid}", [
+        'title' => 'Aula nova',
+        'summary' => "Imagine um caso.\n\n## Tema\n\nTexto **novo**.\n\n## Para revisar\n\n- **Regra:** a regra.",
+        'skill_version' => '4.3.0',
+    ])->assertOk()->assertJsonPath('material.title', 'Aula nova');
+
+    $fresh = $material->fresh();
+    expect($fresh)
+        ->title->toBe('Aula nova')
+        ->skill_version->toBe('4.3.0')
+        ->status->toBe('published')
+        ->content_hash->toBe($material->content_hash)
+        ->and($fresh->questions()->pluck('id')->all())->toBe($questionIds)
+        ->and(App\Models\UserStudyMaterial::where('study_material_id', $material->id)->whereNotNull('completed_at')->count())->toBe(1);
+
+    $this->withToken($token)->putJson(STUDY_API."/materials/{$skipped->uuid}", ['title' => 'X', 'summary' => 'Y'])
+        ->assertStatus(422)->assertJsonValidationErrors('material');
+    $this->withToken($token)->putJson(STUDY_API."/materials/{$material->uuid}", ['title' => 'X', 'summary' => str_repeat('a', 24001)])
+        ->assertStatus(422)->assertJsonValidationErrors('summary');
+});

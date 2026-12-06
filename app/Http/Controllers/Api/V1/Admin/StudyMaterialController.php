@@ -166,6 +166,131 @@ class StudyMaterialController extends Controller
         ], 201);
     }
 
+    /**
+     * GET /materials?legislation=: os materiais (Aulas) já gravados da lei, na ordem da lei, com o
+     * tamanho de cada resumo. Serve para achar os que precisam ser reescritos.
+     */
+    public function listMaterials(Request $request): JsonResponse
+    {
+        $legislation = $this->findLegislation($request->query('legislation'));
+
+        $materials = StudyMaterial::where('study_materials.legislation_id', $legislation->id)
+            ->leftJoin('legislation_segments', 'legislation_segments.id', '=', 'study_materials.first_block_id')
+            ->orderBy('legislation_segments.char_start')
+            ->orderBy('study_materials.id')
+            ->select('study_materials.*')
+            ->get();
+
+        return response()->json([
+            'legislation' => ['uuid' => $legislation->uuid, 'title' => $legislation->title],
+            'limits' => $this->materialLimits(),
+            'materials' => $materials->map(fn (StudyMaterial $m) => [
+                'uuid' => $m->uuid,
+                'status' => $m->status,
+                'first_block_id' => $m->first_block_id,
+                'last_block_id' => $m->last_block_id,
+                'title' => $m->title,
+                'words' => $m->isSkipped() ? 0 : $this->fichamentos->summaryWords($m->summary),
+                'skill_version' => $m->skill_version,
+            ]),
+        ]);
+    }
+
+    /**
+     * GET /materials/{uuid}: um material já gravado, com o resumo, os blocos que ele cobre e as
+     * questões (só para leitura: o resumo reescrito não pode contradizê-las).
+     */
+    public function showMaterial(string $material): JsonResponse
+    {
+        $model = StudyMaterial::with(['legislation', 'questions'])->where('uuid', $material)->first();
+
+        if (! $model) {
+            return response()->json(['message' => 'Material não encontrado. Use o uuid devolvido por GET /materials.'], 404);
+        }
+
+        $legislation = $model->legislation;
+        $blocks = LegislationSegment::whereIn('id', $model->coveredBlockIds())->orderBy('char_start')->orderBy('id')->get();
+
+        return response()->json([
+            'legislation' => ['uuid' => $legislation->uuid, 'title' => $legislation->title],
+            'material' => [
+                'uuid' => $model->uuid,
+                'status' => $model->status,
+                'first_block_id' => $model->first_block_id,
+                'last_block_id' => $model->last_block_id,
+                'title' => $model->title,
+                'summary' => $model->summary,
+                'words' => $model->isSkipped() ? 0 : $this->fichamentos->summaryWords($model->summary),
+                'stale' => ! $model->isSkipped() && $this->service->isStale($model),
+            ],
+            'blocks' => $blocks->isEmpty() ? [] : $this->formatBlocks($legislation, $blocks),
+            'questions' => $model->questions->sortBy('position')->values()->map(fn (StudyQuestion $q) => [
+                'board' => $q->board,
+                'statement' => $q->statement,
+                'options' => $q->options,
+                'correct_answer' => $q->correct_answer,
+                'explanation' => $q->explanation,
+            ]),
+            'limits' => $this->materialLimits(),
+        ]);
+    }
+
+    /**
+     * PUT /materials/{uuid}: reescreve só o título e o resumo (a Aula) de um material já gravado.
+     * As questões, o uuid, o status e o progresso dos alunos ficam como estão: quem já concluiu o
+     * desafio continua com ele concluído (e com o XP), e ninguém ganha o XP de novo.
+     */
+    public function updateMaterial(Request $request, string $material): JsonResponse
+    {
+        $model = StudyMaterial::where('uuid', $material)->first();
+
+        if (! $model) {
+            return response()->json(['message' => 'Material não encontrado. Use o uuid devolvido por GET /materials.'], 404);
+        }
+        if ($model->isSkipped()) {
+            throw ValidationException::withMessages(['material' => 'Este trecho foi pulado e não tem resumo para reescrever.']);
+        }
+
+        $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'summary' => ['required', 'string', 'max:'.StudyMaterialService::MAX_SUMMARY_CHARS],
+            'generated_by_model' => ['nullable', 'string', 'max:100'],
+            'skill_version' => ['nullable', 'string', 'max:30'],
+        ], [
+            'title.required' => 'Informe o título do material (title).',
+            'summary.required' => 'Informe o resumo em markdown (summary).',
+            'summary.max' => 'O resumo (summary) pode ter até '.StudyMaterialService::MAX_SUMMARY_CHARS.' caracteres.',
+        ]);
+
+        // O hash fica como está: as questões foram escritas sobre o texto de quando o material foi
+        // gravado, e o "Revisei e confirmo" do admin continua sendo quem aceita um texto novo.
+        $model->update([
+            'title' => trim($request->input('title')),
+            'summary' => trim($request->input('summary')),
+            'generated_by_model' => $request->input('generated_by_model', $model->generated_by_model),
+            'skill_version' => $request->input('skill_version', $model->skill_version),
+        ]);
+
+        return response()->json([
+            'message' => 'Aula reescrita. As questões e o progresso dos alunos não mudaram.',
+            'material' => [
+                'uuid' => $model->uuid,
+                'status' => $model->status,
+                'title' => $model->title,
+                'words' => $this->fichamentos->summaryWords($model->summary),
+            ],
+        ]);
+    }
+
+    /** @return array{max_chars: int, target_words: string} */
+    private function materialLimits(): array
+    {
+        return [
+            'max_chars' => StudyMaterialService::MAX_SUMMARY_CHARS,
+            'target_words' => StudyMaterialService::TARGET_SUMMARY_WORDS,
+        ];
+    }
+
     public function skip(Request $request): JsonResponse
     {
         $request->validate([

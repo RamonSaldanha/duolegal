@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\DisciplineController;
+use App\Http\Controllers\Admin\FichamentoController;
 use App\Http\Controllers\Admin\LawArticleController;
 use App\Http\Controllers\Admin\LawArticleOptionController;
 use App\Http\Controllers\Admin\LegalReferenceController;
@@ -72,6 +73,15 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::delete('study-materials/tokens/{token}', [StudyMaterialController::class, 'revokeToken'])->whereNumber('token')->name('admin.study-materials.tokens.destroy');
     // Sem ".zip" no endereço: o nginx de produção trata essa extensão como arquivo estático e devolve 404
     Route::get('study-materials/baixar-skill', [StudyMaterialController::class, 'downloadSkill'])->name('admin.study-materials.skill');
+
+    // Fichamentos (a bolinha paralela da etapa): revisar, editar, publicar e apagar
+    Route::get('study-materials/fichamentos', [FichamentoController::class, 'index'])->name('admin.fichamentos.index');
+    Route::get('study-materials/fichamentos/{fichamento}', [FichamentoController::class, 'edit'])->whereUuid('fichamento')->name('admin.fichamentos.edit');
+    Route::put('study-materials/fichamentos/{fichamento}', [FichamentoController::class, 'update'])->whereUuid('fichamento')->name('admin.fichamentos.update');
+    Route::post('study-materials/fichamentos/{fichamento}/publish', [FichamentoController::class, 'publish'])->whereUuid('fichamento')->name('admin.fichamentos.publish');
+    Route::post('study-materials/fichamentos/{fichamento}/unpublish', [FichamentoController::class, 'unpublish'])->whereUuid('fichamento')->name('admin.fichamentos.unpublish');
+    Route::post('study-materials/fichamentos/{fichamento}/confirm', [FichamentoController::class, 'confirm'])->whereUuid('fichamento')->name('admin.fichamentos.confirm');
+    Route::delete('study-materials/fichamentos/{fichamento}', [FichamentoController::class, 'destroy'])->whereUuid('fichamento')->name('admin.fichamentos.destroy');
 
     Route::get('study-materials/{studyMaterial}', [StudyMaterialController::class, 'edit'])->whereUuid('studyMaterial')->name('admin.study-materials.edit');
     Route::put('study-materials/{studyMaterial}', [StudyMaterialController::class, 'update'])->whereUuid('studyMaterial')->name('admin.study-materials.update');

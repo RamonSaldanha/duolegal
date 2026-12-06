@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StudyAdminTabs from '@/components/StudyAdminTabs.vue';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -69,7 +70,11 @@ function rangeLabel(material: StudyMaterialRow) {
 
 function destroy(material: StudyMaterialRow) {
     const what = material.status === 'skipped' ? 'este trecho pulado' : `o material "${material.title}"`;
-    if (confirm(`Apagar ${what}?\n\nO trecho volta a ser pendente e o agente pode gerar de novo.`)) {
+    const progress =
+        material.status === 'skipped'
+            ? ''
+            : '\n\nQuem já fez o desafio deste quadrado perde o registro e, se o agente gerar de novo, poderá ganhar o XP outra vez. Para trocar só o texto da Aula, prefira editar.';
+    if (confirm(`Apagar ${what}?\n\nO trecho volta a ser pendente e o agente pode gerar de novo.${progress}`)) {
         router.delete(route('admin.study-materials.destroy', material.uuid), { preserveScroll: true });
     }
 }
@@ -92,11 +97,12 @@ function destroy(material: StudyMaterialRow) {
 
             <Card>
                 <CardHeader class="flex flex-col gap-4 space-y-0 md:flex-row md:items-start md:justify-between">
-                    <div>
+                    <div class="space-y-3">
+                        <StudyAdminTabs current="aulas" :legislation="selected?.uuid" />
                         <CardTitle class="text-2xl font-bold">Material de estudo</CardTitle>
                         <CardDescription>
-                            Resumos e questões gravados pelos agentes de IA. Todo material entra publicado e já aparece no mapa beta; despublique
-                            o que precisar de revisão.
+                            Resumos e questões gravados pelos agentes de IA. Todo material entra publicado e já aparece no mapa beta; despublique o
+                            que precisar de revisão.
                         </CardDescription>
                     </div>
                     <Link :href="route('admin.study-materials.install')">

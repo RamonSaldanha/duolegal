@@ -55,6 +55,11 @@ class StudyMaterialService
 
     public const MAX_QUESTIONS = 6;
 
+    /** Tamanho da Aula (o resumo do quadrado): o alvo do agente desde 06/12/2026 e o limite do site. */
+    public const TARGET_SUMMARY_WORDS = '1600 a 2200';
+
+    public const MAX_SUMMARY_CHARS = 24000;
+
     /**
      * Blocos da lei em ordem, cada um com `id`, `char_start` e `pending`.
      *
@@ -222,7 +227,7 @@ class StudyMaterialService
 
         $validated = Validator::make($data, [
             'title' => ['required', 'string', 'max:255'],
-            'summary' => ['required', 'string', 'max:20000'],
+            'summary' => ['required', 'string', 'max:'.self::MAX_SUMMARY_CHARS],
             'questions' => ['required', 'array', "min:{$min}", "max:{$max}"],
             'questions.*' => ['array'],
             'questions.*.board' => ['required', 'string'],
@@ -239,7 +244,7 @@ class StudyMaterialService
             'title.required' => 'Informe o título do material (title).',
             'title.max' => 'O título (title) pode ter até 255 caracteres.',
             'summary.required' => 'Informe o resumo em markdown (summary).',
-            'summary.max' => 'O resumo (summary) pode ter até 20000 caracteres.',
+            'summary.max' => 'O resumo (summary) pode ter até '.self::MAX_SUMMARY_CHARS.' caracteres.',
             'questions.*.board.required' => 'Toda questão precisa da banca (board): cebraspe, fgv, fcc ou vunesp.',
             'questions.*.type.required' => 'Toda questão precisa do tipo (type): true_false ou multiple_choice.',
             'questions.*.statement.required' => 'Toda questão precisa do enunciado (statement).',

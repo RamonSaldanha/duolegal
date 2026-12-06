@@ -41,12 +41,12 @@ class FichamentoService
     /** A frase que cada anotação continua. */
     public const NOTE_PROMPTS = ['Sobre o conteúdo, eu aprendi que', 'Sobre o conteúdo, eu também aprendi que'];
 
-    /** Tamanho do resumo, em palavras: o agente mira em TARGET_SUMMARY_WORDS (desde 02/12/2026). */
-    public const MIN_SUMMARY_WORDS = 150;
+    /** Tamanho do resumo, em palavras: o agente mira em TARGET_SUMMARY_WORDS (desde 06/12/2026, uma aula de uns 4 minutos). */
+    public const MIN_SUMMARY_WORDS = 450;
 
-    public const MAX_SUMMARY_WORDS = 400;
+    public const MAX_SUMMARY_WORDS = 1100;
 
-    public const TARGET_SUMMARY_WORDS = '200 a 300';
+    public const TARGET_SUMMARY_WORDS = '700 a 900';
 
     public function __construct(private StudyMaterialService $materials) {}
 
@@ -177,12 +177,12 @@ class FichamentoService
     {
         $validator = Validator::make($item, [
             'title' => ['required', 'string', 'max:255'],
-            'summary' => ['required', 'string', 'max:8000'],
+            'summary' => ['required', 'string', 'max:12000'],
         ], [
             'title.required' => 'Informe o título do fichamento (title), ou skip_reason para pular a fase.',
             'title.max' => 'O título (title) pode ter até 255 caracteres.',
             'summary.required' => 'Informe o resumo em markdown (summary), ou skip_reason para pular a fase.',
-            'summary.max' => 'O resumo (summary) pode ter até 8000 caracteres.',
+            'summary.max' => 'O resumo (summary) pode ter até 12000 caracteres.',
         ]);
 
         if ($validator->fails()) {

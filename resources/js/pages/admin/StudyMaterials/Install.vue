@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
-import { Head, router, usePage } from '@inertiajs/vue3';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { Check, Copy, Download, Trash2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
@@ -78,6 +78,55 @@ const curlTestWindows = computed(
 const unzipUnix = (folder: string) => `mkdir -p ${folder} && unzip -o ~/Downloads/${zip} -d ${folder}`;
 const unzipWindows = (folder: string) => `Expand-Archive -Force "$HOME\\Downloads\\${zip}" "$HOME\\${folder}"`;
 
+// Versão escrita no SKILL.md ("Versão da skill: **4.3.0**"), para saber se a instalada está em dia
+const skillVersion = computed(() => props.skillMarkdown?.match(/Versão da skill: \*\*([\d.]+)\*\*/)?.[1] ?? null);
+
+// === Como usar: pedidos prontos ===
+const requests = [
+    {
+        id: 'gerar',
+        title: 'Gerar o material de uma lei',
+        text: 'Faça as Aulas, as questões e os fichamentos do Código Penal',
+        what: 'O agente percorre a lei quadrado por quadrado: para cada um, grava a Aula, até 6 questões e os 4 fichamentos das fases. Tudo entra publicado e aparece no mapa na hora.',
+    },
+    {
+        id: 'continuar',
+        title: 'Continuar de onde parou',
+        text: 'Continue o material da Constituição Federal',
+        what: 'O site guarda o ponto em que o agente parou. Vale também quando a sessão do agente acaba no meio: abra outra e peça para continuar.',
+    },
+    {
+        id: 'poucos',
+        title: 'Fazer só uma parte',
+        text: 'Faça o material de 3 quadrados do Código de Processo Civil e pare',
+        what: 'Bom para conferir a qualidade antes de rodar a lei inteira.',
+    },
+    {
+        id: 'fichamentos',
+        title: 'Completar só os fichamentos',
+        text: 'Complete os fichamentos do Código Civil',
+        what: 'Não mexe nas Aulas nem nas questões: escreve só os fichamentos das fases que ainda não têm, começando pelos quadrados que já têm Aula.',
+    },
+    {
+        id: 'reescrever',
+        title: 'Reescrever no modelo novo',
+        text: 'Reescreva as Aulas e os fichamentos do Código Civil no modelo novo',
+        what: 'Atualiza o texto dos que já existem, sem apagar: as questões, o progresso e o XP dos alunos continuam como estão. Os antigos aparecem no filtro "Modelo antigo (curto)" da lista de fichamentos.',
+    },
+    {
+        id: 'rascunho',
+        title: 'Revisar antes de publicar',
+        text: 'Gere o material da Lei 8.112 como rascunho, que eu reviso antes de publicar',
+        what: 'O que for gravado fica em Rascunho e não aparece no mapa até você publicar na lista.',
+    },
+    {
+        id: 'andamento',
+        title: 'Ver o andamento',
+        text: 'Quanto falta do material do Código de Defesa do Consumidor?',
+        what: 'O agente consulta o site e responde quantos dispositivos e fases ainda faltam.',
+    },
+];
+
 const tools = computed(() => [
     {
         id: 'claude-code',
@@ -133,7 +182,7 @@ const tools = computed(() => [
                 <h1 class="text-2xl font-bold">Instalar a skill</h1>
                 <p class="mt-1 text-muted-foreground">
                     Quem escreve os resumos e as questões é um agente de IA rodando na sua máquina. Em cinco passos ele fica pronto para gravar o
-                    material aqui no site.
+                    material aqui no site; o sexto mostra o que pedir a ele.
                 </p>
             </div>
 
@@ -316,12 +365,66 @@ const tools = computed(() => [
                         </div>
                         <pre class="command">{{ block.text }}</pre>
                     </div>
-                    <div>
-                        <p class="text-sm font-medium">Depois, peça ao agente:</p>
-                        <pre class="command">faça questões e resumos para a Constituição Federal</pre>
-                        <p class="mt-2 text-sm text-muted-foreground">
-                            Ele continua de onde parou. O que ele grava entra publicado e já aparece no mapa; em Material de estudo você revisa e despublica se precisar.
-                        </p>
+                    <p class="text-sm text-muted-foreground">
+                        Funcionou? Veja abaixo o que pedir ao agente. Se a ferramenta não reconhecer a skill, feche e abra de novo.
+                    </p>
+                </CardContent>
+            </Card>
+
+            <!-- 6. Como usar -->
+            <Card>
+                <CardHeader>
+                    <CardTitle>6. Como usar</CardTitle>
+                    <CardDescription>
+                        Peça em linguagem comum, dizendo a lei pelo nome. A skill entra sozinha; no Claude Code, pode também começar com
+                        <code>/{{ skillName }}</code
+                        >.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent class="space-y-5">
+                    <div v-for="item in requests" :key="item.id">
+                        <div class="mb-1 flex items-center justify-between gap-2">
+                            <p class="text-sm font-medium">{{ item.title }}</p>
+                            <Button type="button" variant="ghost" size="sm" @click="copy(`pedido-${item.id}`, item.text)">
+                                <component :is="copied === `pedido-${item.id}` ? Check : Copy" class="mr-1.5 h-3.5 w-3.5" />
+                                {{ copied === `pedido-${item.id}` ? 'Copiado' : 'Copiar' }}
+                            </Button>
+                        </div>
+                        <pre class="command">{{ item.text }}</pre>
+                        <p class="mt-1 text-sm text-muted-foreground">{{ item.what }}</p>
+                    </div>
+
+                    <div class="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+                        <p class="mb-2 text-sm font-bold">Bom saber</p>
+                        <ul class="list-disc space-y-1.5 pl-5 text-sm">
+                            <li>
+                                <strong>Onde conferir:</strong> em Material de estudo, a aba
+                                <Link :href="route('admin.study-materials.index')" class="underline">Aulas e questões</Link> e a aba
+                                <Link :href="route('admin.fichamentos.index')" class="underline">Fichamentos</Link>. Lá você edita, despublica e
+                                confirma o que ficou desatualizado.
+                            </li>
+                            <li>
+                                <strong>Para trocar um texto, edite ou peça a reescrita; não apague.</strong> Apagar tira o registro de quem já fez o
+                                desafio ou o fichamento, e o conteúdo gerado de novo pode render o XP outra vez.
+                            </li>
+                            <li>
+                                <strong>Um agente por lei.</strong> Dois agentes na mesma lei não gravam o mesmo quadrado, mas disputam o próximo e um
+                                deles perde o trabalho.
+                            </li>
+                            <li>
+                                <strong>Desatualizado:</strong> quando o texto de um dispositivo muda depois da geração, a Aula ou o fichamento sai do
+                                mapa até você revisar e confirmar (ou pedir a reescrita).
+                            </li>
+                            <li>
+                                <strong>Ao parar,</strong> o agente informa quanto gravou, o que pulou e quanto falta. Gerar uma lei inteira leva
+                                várias sessões; é normal.
+                            </li>
+                            <li>
+                                <strong>Atualizações da skill:</strong> a versão deste site é <strong>{{ skillVersion ?? 'desconhecida' }}</strong
+                                >. Quando ela mudar, baixe o .zip de novo (passo 2) e substitua a pasta (passo 4); o token e as variáveis continuam
+                                valendo.
+                            </li>
+                        </ul>
                     </div>
                 </CardContent>
             </Card>

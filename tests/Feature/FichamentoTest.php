@@ -260,7 +260,7 @@ function fichaAgent(): string
 }
 
 /** Um resumo com o número de palavras pedido. */
-function fichaSummary(int $words = 250): string
+function fichaSummary(int $words = 800): string
 {
     return '**Contrato aleatório.** '.implode(' ', array_fill(0, $words - 2, 'risco'));
 }
@@ -336,11 +336,11 @@ test('o agente lista os fichamentos da lei e reescreve um sem tirar de quem já 
 
     $list = $this->withToken($token)->getJson("/api/v1/admin/study-materials/fichamentos?legislation={$legislation->uuid}")
         ->assertOk()
-        ->assertJsonPath('limits.target_words', '200 a 300')
+        ->assertJsonPath('limits.target_words', '700 a 900')
         ->assertJsonPath('fichamentos.0.uuid', $first->uuid)
         ->assertJsonPath('fichamentos.0.first_block_id', $ids[0]);
     expect($list->json('fichamentos'))->toHaveCount(2)
-        ->and($list->json('fichamentos.0.words'))->toBeLessThan(150);
+        ->and($list->json('fichamentos.0.words'))->toBeLessThan(450);
 
     $this->withToken($token)->getJson("/api/v1/admin/study-materials/fichamentos/{$first->uuid}")
         ->assertOk()
@@ -356,12 +356,12 @@ test('o agente lista os fichamentos da lei e reescreve um sem tirar de quem já 
     $this->withToken($token)->putJson("/api/v1/admin/study-materials/fichamentos/{$first->uuid}", [
         'title' => 'Consumidor e fornecedor',
         'summary' => fichaSummary(),
-        'skill_version' => '4.1.0',
-    ])->assertOk()->assertJsonPath('fichamento.words', 250);
+        'skill_version' => '4.2.0',
+    ])->assertOk()->assertJsonPath('fichamento.words', 800);
 
     expect($first->fresh())
         ->title->toBe('Consumidor e fornecedor')
-        ->skill_version->toBe('4.1.0')
+        ->skill_version->toBe('4.2.0')
         ->and(UserFichamento::where('phase_fichamento_id', $first->id)->count())->toBe(1);
 
     $this->withToken($token)->putJson('/api/v1/admin/study-materials/fichamentos/'.Illuminate\Support\Str::uuid(), [
@@ -400,4 +400,76 @@ test('na web a bolinha vai para o mapa e o fichamento abre a tela dele', functio
     $this->actingAs($user)->get("/play/fichamento/{$fichamento->uuid}")->assertRedirect(route('beta.play.energy'));
     UserFichamento::create(['user_id' => $user->id, 'phase_fichamento_id' => $fichamento->id, 'note_1' => 'a', 'note_2' => 'b', 'completed_at' => now()]);
     $this->actingAs($user)->get("/play/fichamento/{$fichamento->uuid}")->assertRedirect(route('play.map'));
+});
+
+test('o admin lista os fichamentos da lei, com quem já fez e o modelo antigo', function () {
+    $legislation = studyLegislation(40);
+    $first = fichamento($legislation, 0);
+    fichamento($legislation, 1, 'draft');
+    UserFichamento::create(['user_id' => User::factory()->createOne()->id, 'phase_fichamento_id' => $first->id, 'note_1' => 'a', 'note_2' => 'b', 'completed_at' => now()]);
+
+    $this->actingAs(studyAdmin())
+        ->get(route('admin.fichamentos.index', ['legislation' => $legislation->uuid]))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->component('admin/StudyMaterials/Fichamentos')
+            ->where('progress.phases', 4)
+            ->where('progress.missing', 2)
+            ->where('fichamentos.0.uuid', $first->uuid)
+            ->where('fichamentos.0.phase', 1)
+            ->where('fichamentos.0.done_count', 1)
+            ->where('fichamentos.1.status', 'draft')
+            ->where('limits.min_words', FichamentoService::MIN_SUMMARY_WORDS));
+});
+
+test('quem não é admin não entra na tela de fichamentos', function () {
+    $this->actingAs(User::factory()->createOne())->get(route('admin.fichamentos.index'))->assertRedirect(route('play.map'));
+});
+
+test('o admin edita, despublica, publica e apaga um fichamento sem tirar de quem fez ao editar', function () {
+    $legislation = studyLegislation(40);
+    $fichamento = fichamento($legislation, 0);
+    $user = User::factory()->createOne();
+    UserFichamento::create(['user_id' => $user->id, 'phase_fichamento_id' => $fichamento->id, 'note_1' => 'a', 'note_2' => 'b', 'completed_at' => now()]);
+    $admin = studyAdmin();
+
+    $this->actingAs($admin)->get(route('admin.fichamentos.edit', $fichamento->uuid))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->component('admin/StudyMaterials/FichamentoEdit')
+            ->where('fichamento.done_count', 1)
+            ->where('fichamento.is_stale', false)
+            ->has('blocks', 10));
+
+    // Curto continua aceito no admin (correção de um antigo); vazio não
+    $this->actingAs($admin)->put(route('admin.fichamentos.update', $fichamento->uuid), ['title' => 'Novo título', 'summary' => 'Texto **corrigido**.'])
+        ->assertRedirect()->assertSessionHas('success');
+    $this->actingAs($admin)->put(route('admin.fichamentos.update', $fichamento->uuid), ['title' => 'X', 'summary' => ''])
+        ->assertSessionHasErrors('summary');
+
+    expect($fichamento->fresh())->title->toBe('Novo título')->summary->toBe('Texto **corrigido**.')
+        ->and(UserFichamento::where('phase_fichamento_id', $fichamento->id)->count())->toBe(1);
+
+    $this->actingAs($admin)->post(route('admin.fichamentos.unpublish', $fichamento->uuid));
+    expect($fichamento->fresh())->status->toBe('draft')->published_at->toBeNull();
+
+    $this->actingAs($admin)->post(route('admin.fichamentos.publish', $fichamento->uuid));
+    expect($fichamento->fresh()->status)->toBe('published');
+
+    $this->actingAs($admin)->delete(route('admin.fichamentos.destroy', $fichamento->uuid))
+        ->assertRedirect(route('admin.fichamentos.index', ['legislation' => $legislation->uuid]));
+    expect(PhaseFichamento::count())->toBe(0);
+});
+
+test('fichamento desatualizado não publica até o admin confirmar', function () {
+    $legislation = studyLegislation(40);
+    $fichamento = fichamento($legislation, 0, 'draft');
+    $admin = studyAdmin();
+
+    LegislationSegment::whereKey($fichamento->first_block_id)->update(['original_text' => 'Art. 1º Texto que mudou.']);
+
+    $this->actingAs($admin)->post(route('admin.fichamentos.publish', $fichamento->uuid))->assertSessionHas('error');
+    expect($fichamento->fresh()->status)->toBe('draft');
+
+    $this->actingAs($admin)->post(route('admin.fichamentos.confirm', $fichamento->uuid))->assertSessionHas('success');
+    $this->actingAs($admin)->post(route('admin.fichamentos.publish', $fichamento->uuid))->assertSessionHas('success');
+    expect($fichamento->fresh()->status)->toBe('published');
 });

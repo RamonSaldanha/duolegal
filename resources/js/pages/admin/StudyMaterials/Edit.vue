@@ -132,7 +132,11 @@ function act(action: 'publish' | 'unpublish' | 'confirm') {
 }
 
 function destroy() {
-    if (confirm('Apagar este material?\n\nO trecho volta a ser pendente e o agente pode gerar de novo.')) {
+    if (
+        confirm(
+            'Apagar este material?\n\nO trecho volta a ser pendente e o agente pode gerar de novo.\n\nQuem já fez o desafio deste quadrado perde o registro e, se o agente gerar de novo, poderá ganhar o XP outra vez. Para trocar só o texto da Aula, prefira editar e salvar.',
+        )
+    ) {
         router.delete(route('admin.study-materials.destroy', props.material.uuid));
     }
 }

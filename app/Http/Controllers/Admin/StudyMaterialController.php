@@ -248,7 +248,7 @@ class StudyMaterialController extends Controller
     /** Pré-visualização do editor: markdown → HTML, com a mesma conversão da tela do jogador. */
     public function preview(Request $request): JsonResponse
     {
-        $validated = $request->validate(['summary' => ['nullable', 'string', 'max:20000']]);
+        $validated = $request->validate(['summary' => ['nullable', 'string', 'max:'.StudyMaterialService::MAX_SUMMARY_CHARS]]);
 
         return response()->json(['html' => $this->service->renderSummary($validated['summary'] ?? '')]);
     }

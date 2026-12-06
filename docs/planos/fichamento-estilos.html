@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estilos de fichamento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: calma, de leitura; a página é a própria tela do fichamento, repetida em seis versões.
+IDEA: o leitor do app (fundo escuro, texto claro, caso em caixa azul) com um alternador no topo.
+PICTURE: o texto do fichamento ocupa a tela, como no celular.
+COLOUR and TYPE: o papel escuro do app, o amarelo do logo no alternador, o azul do caso; Inter.
+LAYOUT: uma coluna de até 640px; alternador fixo no topo; nota curta sobre o estilo antes do texto.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f3ec,#1d1b18);--card:light-dark(#fffdf8,#24211d);--ink:light-dark(#1d1b18,#ece7dc);
+--soft:light-dark(#6b645a,#a39b8e);--line:light-dark(#e4ddd0,#36322c);--brand:#f5c518;--brandInk:#1d1b18;
+--case:light-dark(#e8eefc,#1e2740);--caseBar:#3b74f0;--note:light-dark(#fff6d6,#2c2719)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Inter,system-ui,sans-serif;overflow-x:clip}
+header{max-width:680px;margin:0 auto;padding:28px 18px 8px}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.1;margin:0 0 10px;text-wrap:balance}
+header p{margin:0 0 8px;color:var(--soft);font-size:15px}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:6px;max-width:680px;margin:0 auto;padding:10px 18px;overflow-x:auto;scroll-snap-type:x mandatory}
+.tabs button{flex:none;scroll-snap-align:start;min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);
+background:var(--card);color:var(--ink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--brand);color:var(--brandInk);border-color:var(--brand)}
+.tabs button:focus-visible{outline:3px solid var(--caseBar);outline-offset:2px}
+main{max-width:680px;margin:0 auto;padding:16px 18px 64px}
+.about{background:var(--note);border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.55;margin-bottom:18px}
+.about b{display:block;font-size:17px;margin-bottom:2px}
+.meta{font-size:13px;color:var(--soft);margin:0 0 6px}
+article{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px 20px 10px}
+article h2{font-size:22px;line-height:1.2;margin:18px 0 4px}
+article p{margin:14px 0}
+article .q{font-weight:800;margin:22px 0 -6px}
+blockquote{margin:16px 0;padding:12px 16px;background:var(--case);border-left:4px solid var(--caseBar);border-radius:0 12px 12px 0}
+blockquote p{margin:0}
+footer{max-width:680px;margin:0 auto;padding:0 18px 48px;color:var(--soft);font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Fichamento da preempção, em seis versões</h1>
+  <p>Código Civil, arts. 513 a 521 (Etapa 6, Quadrado 1, fase 3). Mesma fase, mesmos artigos; só muda o jeito de explicar. Leia cada uma como aluno que acabou de preencher as lacunas e escolha a que fez você entender.</p>
+</header>
+<nav><div class="tabs" role="tablist" id="tabs"></div></nav>
+<main id="view" aria-live="polite"></main>
+<footer>As versões A a E são rascunhos para escolher o estilo; nenhuma foi gravada no site.</footer>
+
+<script>
+{
+const V = [
+{id:'hoje', tab:'Hoje', name:'O que está no app hoje',
+ about:'O fichamento gravado em 03/12. Passa por todos os artigos, um por frase, sem dizer o que cada termo significa nem para que serve.',
+ html:`<h2>Preempção ou preferência</h2>
+<p>A <b>preempção</b> obriga o comprador a, se um dia for vender a coisa ou dá-la em pagamento, <b>oferecê-la primeiro ao vendedor original</b>, que pode comprá-la <b>tanto por tanto</b>, isto é, pelo mesmo preço e condições oferecidos por terceiros. É o caso de quem vende um bem de família e quer a chance de recuperá-lo.</p>
+<p>O prazo combinado para a preferência não pode passar de <b>180 dias</b> para móveis e <b>dois anos</b> para imóveis. Se não houver prazo, o direito <b>caduca</b> em <b>três dias</b> (móveis) ou <b>sessenta dias</b> (imóveis), contados da notificação do comprador. O vendedor também pode se antecipar e <b>intimar</b> o comprador quando souber que ele vai vender. Quem exerce a preferência deve pagar o preço <b>em condições iguais</b>, sob pena de perdê-la.</p>
+<p>Se a preferência pertence a várias pessoas em comum, só pode ser exercida sobre a <b>coisa inteira</b>; se uma não exercer, as outras podem. E se o comprador vende <b>sem avisar</b> o vendedor do preço e das vantagens oferecidas, responde por <b>perdas e danos</b>, e o adquirente de <b>má-fé</b> responde junto. Note que a consequência é indenizar, não desfazer a venda.</p>
+<p>Há uma <b>preferência legal</b>: se a coisa <b>desapropriada</b> não tiver o destino que justificou a desapropriação, nem for usada em obra ou serviço público, o expropriado tem preferência pelo <b>preço atual</b>. O direito de preferência <b>não se cede nem passa aos herdeiros</b>, porque é pessoal.</p>
+<p>A fase termina apresentando a <b>reserva de domínio</b>: na venda de <b>móvel</b>, o vendedor guarda a propriedade até o preço ser <b>integralmente pago</b>.</p>
+<blockquote><p><b>Caso.</b> Lia vende um quadro a Paulo com preferência. Paulo o vende a um colecionador sem avisá-la. Lia pode cobrar perdas e danos, mas a venda vale.</p></blockquote>
+<blockquote><p><b>Se mudar um fato.</b> Lia morre antes da revenda. O direito não passa aos filhos dela.</p></blockquote>`},
+
+{id:'a', tab:'A · Aula curta', name:'A. Aula curta',
+ about:'Um professor explicando: o que é, por que existe, como funciona e um caso. Escolhe só o essencial da fase (a preferência e seus dois prazos) e deixa o resto de fora.',
+ html:`<h2>Preempção: a primeira chance de comprar de volta</h2>
+<p>A <b>preempção</b>, também chamada de <b>preferência</b>, é uma cláusula que o vendedor põe no contrato de compra e venda para ter a <b>primeira chance de comprar a coisa de volta</b> se, um dia, o comprador resolver vendê-la. O comprador não fica proibido de vender, nem obrigado a vender. Ele só fica obrigado a, antes de fechar negócio com outra pessoa, oferecer a coisa ao antigo dono <b>tanto por tanto</b>, isto é, pelo mesmo preço e nas mesmas condições que o interessado ofereceu.</p>
+<p>Por que alguém faria isso? Porque às vezes o bem tem um valor especial para quem vende: a fazenda da família, o terreno ao lado da fábrica. A cláusula não trava o negócio de ninguém. Ela só garante ao antigo dono que ele não será passado para trás. E é justa com o comprador, que recebe exatamente o mesmo dinheiro que receberia do terceiro.</p>
+<p>O ponto que mais confunde são os <b>dois prazos</b>, e os dois medem a mesma coisa: quanto tempo o antigo dono tem para dizer "eu quero" depois de receber a oferta. O contrato pode marcar esse tempo, mas com um teto: <b>até 180 dias</b> para coisa móvel e <b>até dois anos</b> para imóvel. Se o contrato não marcar nada, vale o prazo da lei, bem mais curto: <b>três dias</b> (móvel) ou <b>sessenta dias</b> (imóvel), contados da notificação. Passou o prazo sem resposta, o direito <b>caduca</b>, ou seja, se perde de vez, e o comprador fica livre para vender a quem quiser.</p>
+<p>E se o comprador vender sem avisar? A venda <b>vale</b>. A preferência é uma promessa entre os dois, um direito pessoal, e não um direito sobre a própria coisa. Por isso o antigo dono não toma o bem de quem comprou: só cobra <b>perdas e danos</b>, a indenização pelo prejuízo. Se o terceiro sabia da cláusula e comprou assim mesmo (<b>má-fé</b>), responde junto. Pelo mesmo motivo, o direito <b>não pode ser cedido</b> e <b>não passa aos herdeiros</b>: morreu o antigo dono, acabou a preferência.</p>
+<blockquote><p><b>Caso.</b> Ramon vende sua casa de praia a Alex com cláusula de preferência, sem marcar prazo para a resposta. Um ano depois, Bruno oferece R$ 400 mil pela casa. Alex notifica Ramon, que passa a ter sessenta dias para pagar os mesmos R$ 400 mil. Ramon deixa o prazo correr: Alex vende a Bruno, e Ramon não pode fazer nada.</p></blockquote>
+<blockquote><p><b>Se mudar um fato.</b> Alex vende a Bruno sem avisar Ramon. A casa continua com Bruno, mas Alex terá de indenizar Ramon; se Bruno sabia da cláusula, paga junto.</p></blockquote>`},
+
+{id:'b', tab:'B · Uma história', name:'B. Uma história do começo ao fim',
+ about:'Um só caso atravessa o texto inteiro, em ordem de tempo. Cada regra é explicada no momento em que acontece na história, e o prazo vira uma linha do tempo.',
+ html:`<h2>Ramon, Alex e a casa de praia</h2>
+<p><b>A venda.</b> Ramon vende a casa de praia em que cresceu para Alex. Ele precisa do dinheiro, mas não quer perder a casa para sempre. Por isso, no contrato, os dois combinam uma <b>cláusula de preempção</b> (ou <b>preferência</b>): se Alex um dia quiser vender a casa, terá de oferecê-la primeiro a Ramon. Alex continua dono de verdade. Pode morar, reformar, alugar. Só não pode vender a outra pessoa sem antes dar a Ramon a chance de comprar.</p>
+<p><b>Aparece um comprador.</b> Um ano depois, Bruno oferece a Alex R$ 400 mil, pagos em duas parcelas. Antes de aceitar, Alex tem de <b>notificar</b> Ramon e contar a proposta inteira: preço e condições. Ramon pode ficar com a casa <b>tanto por tanto</b>, quer dizer, pagando os mesmos R$ 400 mil nas mesmas duas parcelas. Não pode pedir desconto nem prazo maior: quem exerce a preferência paga igual ao terceiro, ou perde o direito. Se Ramon ficar sabendo da venda antes do aviso, ele mesmo pode se adiantar e intimar Alex.</p>
+<p><b>O relógio começa.</b> Da notificação em diante, Ramon tem um prazo para responder. Se o contrato tivesse marcado esse prazo, valeria o combinado, desde que não passasse de <b>dois anos</b> (para móvel, o teto é de <b>180 dias</b>). Como o contrato não disse nada, vale a lei: <b>sessenta dias</b> por ser imóvel (seriam só <b>três dias</b> se fosse um carro ou um quadro). No 61º dia sem resposta, o direito <b>caduca</b>: acabou, e Alex vende a Bruno sem dever nada a ninguém.</p>
+<p><b>E se Alex não avisasse?</b> Suponha que Alex vende direto a Bruno, escondido. A venda vale e a casa fica com Bruno. A preferência é uma promessa pessoal entre Ramon e Alex, não um direito sobre a casa; então Ramon não pode tomá-la de Bruno. O que ele pode é cobrar de Alex <b>perdas e danos</b>, ou seja, uma indenização pelo prejuízo. Se Bruno sabia da cláusula e comprou mesmo assim (<b>má-fé</b>), paga junto com Alex.</p>
+<p><b>E se Ramon morresse?</b> Por ser pessoal, a preferência é só de Ramon: <b>não passa aos herdeiros</b> e ele não pode vendê-la nem doá-la a ninguém. Morreu Ramon, Alex fica livre.</p>
+<blockquote><p><b>Para lembrar.</b> Contrato marcou prazo: vale o combinado, até 180 dias (móvel) ou dois anos (imóvel). Contrato não marcou: três dias (móvel) ou sessenta dias (imóvel), contados do aviso.</p></blockquote>`},
+
+{id:'c', tab:'C · Perguntas', name:'C. As perguntas de quem acabou de ler',
+ about:'O texto é guiado pelas dúvidas que o aluno tem logo depois de ler os artigos. Cada pergunta vem em negrito e é respondida em linguagem simples, com exemplo quando ajuda.',
+ html:`<h2>Preempção, em cinco dúvidas</h2>
+<p class="q">O que é, afinal, a preempção?</p>
+<p>É uma cláusula do contrato de compra e venda que dá ao vendedor a <b>primeira chance de comprar a coisa de volta</b>, se o comprador um dia resolver vendê-la. Também se chama <b>preferência</b>. Quem compra continua dono e pode fazer o que quiser com o bem; só não pode vendê-lo a outra pessoa sem antes oferecê-lo ao antigo dono.</p>
+<p class="q">Ele compra de volta por quanto?</p>
+<p>Pelo mesmo valor e nas mesmas condições que o terceiro ofereceu. É isso que a lei chama de <b>tanto por tanto</b>. Se o terceiro paga R$ 400 mil em duas parcelas, o antigo dono paga R$ 400 mil em duas parcelas. Se não aceitar essas condições, perde a preferência.</p>
+<p class="q">Por que tem dois prazos tão diferentes, 180 dias e três dias?</p>
+<p>Porque um é o <b>máximo que o contrato pode combinar</b> e o outro é o <b>prazo da lei quando o contrato não combina nada</b>. Os dois medem o mesmo tempo: quanto o antigo dono tem para responder depois de avisado. As partes podem dar até 180 dias (coisa móvel) ou até dois anos (imóvel). Se ficarem em silêncio, a lei dá três dias (móvel) ou sessenta dias (imóvel), contados da notificação. Passou o prazo, o direito <b>caduca</b>: se perde de vez.</p>
+<blockquote><p><b>Exemplo.</b> Ramon vendeu um quadro a Alex com preferência e nada combinaram sobre prazo. Alex avisa Ramon de uma proposta numa segunda-feira. Ramon tem até quinta para dizer que quer. Se fosse a casa de praia, teria sessenta dias.</p></blockquote>
+<p class="q">E se o comprador vender sem avisar?</p>
+<p>A venda <b>vale</b>, e o bem fica com quem comprou. A preferência é uma promessa pessoal entre vendedor e comprador, e não um direito sobre a coisa. O antigo dono só pode cobrar <b>perdas e danos</b>, isto é, ser indenizado pelo prejuízo. Se o terceiro sabia da cláusula (<b>má-fé</b>), responde junto.</p>
+<p class="q">O direito passa para os filhos?</p>
+<p>Não. Justamente por ser pessoal, a preferência <b>não passa aos herdeiros</b> e <b>não pode ser cedida</b> a ninguém. Morreu o antigo dono, a cláusula acaba.</p>`},
+
+{id:'d', tab:'D · Não confunda', name:'D. Não confunda',
+ about:'Explica cada regra comparando com aquilo com que ela se parece: a retrovenda (fase anterior), a preferência do condômino (art. 504) e os dois prazos. Para usar este estilo, o fichamento precisaria poder citar artigos das fases vizinhas.',
+ html:`<h2>Preempção e os institutos parecidos</h2>
+<p>A <b>preempção</b> (ou <b>preferência</b>) é a cláusula que obriga o comprador a, se um dia for vender a coisa, oferecê-la primeiro ao antigo dono, pelo mesmo preço e nas mesmas condições que o terceiro ofereceu (<b>tanto por tanto</b>). O jeito mais fácil de entendê-la é ver no que ela difere do que se parece com ela.</p>
+<p><b>Não confunda com a retrovenda.</b> Na retrovenda, o vendedor pode <b>exigir</b> a coisa de volta quando quiser, dentro do prazo, pagando o que recebeu: o comprador não tem escolha. Na preferência, o antigo dono não pode exigir nada. Ele só ganha a vez <b>se</b> o comprador decidir vender, e paga o preço que o terceiro ofereceu, não o preço antigo. Por isso a retrovenda passa aos herdeiros e a preferência não: a preferência é uma promessa pessoal e morre com o antigo dono.</p>
+<p><b>Não confunda o teto com o prazo da lei.</b> Os dois prazos medem quanto tempo o antigo dono tem para responder depois de avisado. 180 dias (móvel) e dois anos (imóvel) são o <b>máximo que o contrato pode combinar</b>. Três dias (móvel) e sessenta dias (imóvel) são o que vale <b>quando o contrato não combinou nada</b>. Passou o prazo, o direito caduca.</p>
+<p><b>Não confunda com a preferência do condômino.</b> Quando dois são donos juntos de uma coisa que não se divide e um vende sua parte a um estranho sem avisar o outro, este pode depositar o preço e <b>ficar com a parte</b> (art. 504): a venda é desfeita para ele. Na preempção do contrato, não. Se o comprador vende sem avisar, a venda <b>vale</b>, e o antigo dono só recebe <b>perdas e danos</b>, uma indenização. Se o terceiro sabia da cláusula (<b>má-fé</b>), paga junto.</p>
+<blockquote><p><b>Caso.</b> Ramon vende a casa de praia a Alex com preferência. Alex a vende a Bruno sem avisar. Ramon não recupera a casa; recebe de Alex uma indenização.</p></blockquote>
+<blockquote><p><b>Se mudar um fato.</b> Ramon e Alex eram donos juntos da casa, e Alex vende só a sua metade a Bruno, sem avisar Ramon. Agora Ramon pode depositar o preço em 180 dias e ficar com a metade vendida.</p></blockquote>`},
+
+{id:'e', tab:'E · Aula para questões', name:'E. Aula para resolver questões (a escolhida)',
+ about:'A combinação pedida em 06/12: aula clara voltada à prova, com um caso logo depois de cada tema (e não dois casos no fim), a armadilha da banca de cada tema e um resumo para revisar no final. Cerca de 4 minutos de leitura.',
+ html:`<p>Imagine vender um bem de que você gosta e, tempos depois, descobrir que o comprador o revendeu a um estranho sem lhe dar a chance de comprá-lo de volta. A <b>preempção</b>, também chamada de <b>preferência</b>, existe para evitar isso. É uma cláusula do contrato de compra e venda pela qual o comprador se obriga a, se um dia decidir vender a coisa (ou entregá-la para pagar uma dívida, a <b>dação em pagamento</b>), oferecê-la primeiro ao antigo dono.</p>
+<h2>O que a cláusula garante, e o que não garante</h2>
+<p>O comprador continua dono de verdade: pode usar, alugar, reformar e até nunca vender. A cláusula não o obriga a vender nem o proíbe de vender. Ela só cria uma <b>ordem de chegada</b>: se houver venda, o antigo dono tem a vez antes de qualquer outro.</p>
+<p>E a vez é <b>tanto por tanto</b>: o antigo dono compra pelo mesmo preço e nas mesmas condições que o terceiro ofereceu. Não paga o preço antigo, não ganha desconto, não ganha prazo maior. Se não aceitar as condições do terceiro, perde a preferência (art. 515). Por isso a cláusula é justa com o comprador: ele recebe exatamente o que receberia de qualquer um. E o antigo dono não precisa esperar o aviso: se souber que o comprador vai vender, pode se adiantar e intimá-lo (art. 514).</p>
+<blockquote><p><b>Caso.</b> Ramon vende a casa de praia a Alex com preferência. Tempos depois, Bruno oferece R$ 400 mil, metade à vista e metade em um ano. Ramon pode ficar com a casa nas mesmas condições: R$ 400 mil, metade à vista e metade em um ano. Se Ramon disser "pago R$ 350 mil" ou "pago tudo em dois anos", não exerceu a preferência, e Alex pode vender a Bruno.</p></blockquote>
+<p><b>Na prova.</b> A banca costuma dizer que o vendedor recompra "pelo preço que recebeu" ou "pelo valor de mercado". Errado nos dois casos: é o preço e as condições da oferta do terceiro. Recomprar pelo preço original é coisa da <b>retrovenda</b>, outro instituto.</p>
+<h2>Os dois prazos: o teto do contrato e o prazo da lei</h2>
+<p>Aqui está a maior fonte de confusão, porque a lei fala em 180 dias e em três dias para a mesma coisa móvel. Os dois números medem o mesmo tempo: <b>quanto o antigo dono tem para responder depois de avisado da proposta</b>. A diferença está em quem fixa o prazo.</p>
+<ul><li>O <b>contrato</b> pode fixá-lo, mas com teto: no máximo <b>180 dias</b> para coisa móvel e <b>dois anos</b> para imóvel (art. 513, parágrafo único).</li>
+<li>Se o contrato <b>não fixar nada</b>, vale o prazo da lei, bem mais curto: <b>três dias</b> para móvel e <b>sessenta dias</b> para imóvel, contados da notificação (art. 516).</li></ul>
+<p>Por que o prazo da lei é tão curto? Porque, enquanto o antigo dono pensa, o comprador está com um negócio parado e um interessado esperando. Quem quiser mais tempo deve negociar isso no contrato. Passado o prazo sem resposta, o direito <b>caduca</b>: se perde de vez, e o comprador vende a quem quiser.</p>
+<blockquote><p><b>Caso.</b> Ramon e Alex combinaram 90 dias para a resposta. Alex avisa Ramon da proposta de Bruno em 1º de março, e Ramon pode responder até o fim de maio. Se nada tivessem combinado, Ramon teria 60 dias; se a coisa fosse um quadro, só três.</p></blockquote>
+<p><b>Na prova.</b> Duas armadilhas. "Não havendo prazo estipulado, o direito caduca em 180 dias" é errado: 180 dias é o teto do contrato, e o prazo da lei é de três dias (móvel). E o prazo da lei começa na <b>notificação</b>, não na data da venda original.</p>
+<h2>Se o comprador vender sem avisar</h2>
+<p>A venda ao terceiro <b>vale</b>. A preferência nasce de uma promessa entre vendedor e comprador: é um direito <b>pessoal</b>, que prende só quem prometeu, e não um direito sobre a coisa. Por isso o antigo dono não pode tomar o bem de quem comprou. O que ele tem é o direito a <b>perdas e danos</b>, a indenização do prejuízo (art. 518). Se o terceiro sabia da cláusula e comprou assim mesmo, agiu de <b>má-fé</b> e responde <b>solidariamente</b>: o antigo dono pode cobrar a indenização inteira de qualquer um dos dois.</p>
+<blockquote><p><b>Caso.</b> Alex vende a casa a Bruno sem avisar Ramon. A casa fica com Bruno, e Ramon cobra de Alex a indenização. Se provar que Bruno conhecia a cláusula, pode cobrar de Bruno também.</p></blockquote>
+<p><b>Na prova.</b> "O vendedor preterido pode depositar o preço e haver a coisa para si" é falso na preempção do contrato. Quem pode fazer isso é o <b>condômino</b> deixado de lado (art. 504), numa preferência que vem da lei.</p>
+<h2>Um direito que não se cede nem se herda</h2>
+<p>Por ser pessoal, a preferência <b>não pode ser cedida</b> e <b>não passa aos herdeiros</b> (art. 520): morreu o antigo dono, acabou a cláusula. Se ela foi dada a duas ou mais pessoas juntas, só pode ser exercida sobre a coisa <b>inteira</b>; se uma desistir, as outras podem exercê-la sozinhas (art. 517).</p>
+<p>Há ainda uma preferência que vem da própria lei: se o Poder Público <b>desapropria</b> um bem e depois não o usa no fim que justificou a desapropriação, nem em obra ou serviço público, o antigo dono tem preferência para recomprá-lo pelo <b>preço atual</b> (art. 519).</p>
+<blockquote><p><b>Caso.</b> Ramon morre antes de Alex decidir vender. Os filhos de Ramon não herdam a preferência, e Alex vende a quem quiser.</p></blockquote>
+<h2>Para revisar</h2>
+<ul><li><b>Preempção:</b> se o comprador vender, oferece primeiro ao antigo dono; não é obrigado a vender.</li>
+<li><b>Tanto por tanto:</b> mesmo preço e mesmas condições do terceiro, sob pena de perder o direito.</li>
+<li><b>Prazo combinado:</b> até 180 dias (móvel) ou dois anos (imóvel).</li>
+<li><b>Sem prazo combinado:</b> três dias (móvel) ou sessenta dias (imóvel), contados da notificação.</li>
+<li><b>Venda sem aviso:</b> vale; cabem perdas e danos, e o terceiro de má-fé responde junto.</li>
+<li><b>Direito pessoal:</b> não se cede nem passa aos herdeiros.</li>
+<li><b>Desapropriação sem uso:</b> o expropriado tem preferência pelo preço atual.</li></ul>`}
+];
+
+const tabs = document.getElementById('tabs');
+const view = document.getElementById('view');
+const words = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.trim().split(/\s+/).length; };
+tabs.innerHTML = V.map(v => `<button role="tab" id="t-${v.id}" aria-selected="false" data-id="${v.id}">${v.tab}</button>`).join('');
+
+function show(id){
+  const v = V.find(x => x.id === id) || V[1];
+  for (const b of tabs.children) b.setAttribute('aria-selected', b.dataset.id === v.id);
+  view.innerHTML = `<div class="about"><b>${v.name}</b>${v.about}</div>
+    <p class="meta">${words(v.html)} palavras</p><article>${v.html}</article>`;
+  document.getElementById('t-' + v.id).scrollIntoView({block:'nearest', inline:'nearest'});
+  if (location.hash.slice(1) !== v.id) history.replaceState(null, '', '#' + v.id);
+}
+tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { show(b.dataset.id); window.scrollTo({top:0}); } });
+window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+show(location.hash.slice(1) || 'e');
+}
+</script>
+</body>
+</html>
