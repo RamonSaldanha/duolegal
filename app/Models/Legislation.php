@@ -17,6 +17,7 @@ class Legislation extends Model
         'uuid',
         'legal_reference_id',
         'title',
+        'slug',
         'source_url',
         'raw_text',
         'status',
@@ -34,7 +35,20 @@ class Legislation extends Model
 
         static::creating(function ($model) {
             $model->uuid = $model->uuid ?? (string) Str::uuid();
+            // Endereço público (/leis/{slug}); fica fixo mesmo se o título mudar depois
+            $model->slug = $model->slug ?? static::uniqueSlug(Str::slug($model->title) ?: 'lei');
         });
+    }
+
+    /** O slug pedido, ou com -2, -3... se outra lei já o usa. */
+    public static function uniqueSlug(string $base, ?int $ignoreId = null): string
+    {
+        $slug = $base;
+        for ($n = 2; static::where('slug', $slug)->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))->exists(); $n++) {
+            $slug = "{$base}-{$n}";
+        }
+
+        return $slug;
     }
 
     public function segments(): HasMany

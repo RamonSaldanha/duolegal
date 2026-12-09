@@ -17,40 +17,34 @@ export interface Option<T> {
     value: T;
     title: string;
     caption: string;
-    /** Nome do ícone (lucide), resolvido na página. */
-    icon: string;
-    /** Cor do quadradinho do ícone. */
-    tint: string;
 }
 
 export const GOALS: Option<Goal>[] = [
-    { value: 'oab', title: 'Passar na OAB', caption: 'Exame de Ordem', icon: 'Scale', tint: 'blue' },
-    { value: 'concurso', title: 'Passar em concurso', caption: 'Carreiras públicas', icon: 'Landmark', tint: 'purple' },
-    { value: 'faculdade', title: 'Ir bem na faculdade', caption: 'Provas e seminários', icon: 'GraduationCap', tint: 'green' },
-    { value: 'profissao', title: 'Me atualizar na profissão', caption: 'Para quem já atua', icon: 'Briefcase', tint: 'orange' },
-    { value: 'pessoal', title: 'Satisfação pessoal', caption: 'Conhecer meus direitos', icon: 'Sparkles', tint: 'pink' },
+    { value: 'oab', title: 'Passar na OAB', caption: 'Exame de Ordem' },
+    { value: 'concurso', title: 'Passar em concurso', caption: 'Carreiras públicas' },
+    { value: 'faculdade', title: 'Ir bem na faculdade', caption: 'Provas e seminários' },
+    { value: 'profissao', title: 'Me atualizar na profissão', caption: 'Para quem já atua' },
+    { value: 'pessoal', title: 'Satisfação pessoal', caption: 'Conhecer meus direitos' },
 ];
 
 export const AREAS: Option<Area>[] = [
-    { value: 'constitucional', title: 'Constitucional', caption: 'Direitos e garantias', icon: 'ScrollText', tint: 'blue' },
-    { value: 'penal', title: 'Penal', caption: 'Crimes, penas e processo', icon: 'Gavel', tint: 'red' },
-    { value: 'civil', title: 'Civil', caption: 'Pessoas, contratos e processo', icon: 'Users', tint: 'green' },
-    { value: 'trabalho', title: 'Trabalho', caption: 'Empregado e empregador', icon: 'HardHat', tint: 'orange' },
+    { value: 'constitucional', title: 'Constitucional', caption: 'Direitos e garantias' },
+    { value: 'penal', title: 'Penal', caption: 'Crimes, penas e processo' },
+    { value: 'civil', title: 'Civil', caption: 'Pessoas, contratos e processo' },
+    { value: 'trabalho', title: 'Trabalho', caption: 'Empregado e empregador' },
     {
         value: 'administrativo',
         title: 'Administrativo e tributário',
         caption: 'Servidores, improbidade, tributos',
-        icon: 'Building2',
-        tint: 'purple',
     },
-    { value: 'indica', title: 'Me indica uma', caption: 'A gente escolhe por você', icon: 'Wand2', tint: 'pink' },
+    { value: 'indica', title: 'Me indica uma', caption: 'A gente escolhe por você' },
 ];
 
 export const MINUTES: (Option<Minutes> & { bars: number })[] = [
-    { value: 5, title: '5 min por dia', caption: 'Leve: cabe no intervalo', icon: 'Coffee', tint: 'green', bars: 1 },
-    { value: 15, title: '15 min por dia', caption: 'Firme: uma rotina de verdade', icon: 'Timer', tint: 'blue', bars: 2 },
-    { value: 30, title: '30 min por dia', caption: 'Puxado: ritmo de prova', icon: 'Flame', tint: 'orange', bars: 3 },
-    { value: 60, title: '1 hora por dia', caption: 'Intenso: modo maratona', icon: 'Rocket', tint: 'red', bars: 4 },
+    { value: 5, title: '5 min por dia', caption: 'Leve: cabe no intervalo', bars: 1 },
+    { value: 15, title: '15 min por dia', caption: 'Firme: uma rotina de verdade', bars: 2 },
+    { value: 30, title: '30 min por dia', caption: 'Puxado: ritmo de prova', bars: 3 },
+    { value: 60, title: '1 hora por dia', caption: 'Intenso: modo maratona', bars: 4 },
 ];
 
 const LAW_PATTERNS: Record<LawKey, RegExp> = {
@@ -180,3 +174,6 @@ const GOAL_CHALLENGE: Record<Goal, Exclude<Area, 'indica'>> = {
 export function challengeFor(goal: Goal, area: Area): ChallengeArticle {
     return CHALLENGES[area === 'indica' ? GOAL_CHALLENGE[goal] : area];
 }
+
+/** O que o desafio do onboarding devolve para a página desenhar a barra de resultado. */
+export type OnboardingChallengeResult = { correct: boolean; answers: import('@/types/legislation-play').SegmentAnswer[] };

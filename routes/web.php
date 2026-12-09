@@ -9,6 +9,8 @@ use App\Http\Controllers\GiftController;
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\PublicProfileController;
+use App\Http\Controllers\PublicQuestionController;
+use App\Http\Controllers\PublicStudyController;
 use App\Http\Controllers\RankingController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\StreakController;
@@ -36,19 +38,47 @@ Route::get('/leis/{lawUuid}/artigo/{articleUuid}', [PublicController::class, 're
     ->where(['lawUuid' => '[0-9a-f-]{36}', 'articleUuid' => '[0-9a-f-]{36}'])
     ->name('public.article.legacy');
 
-// New slug-based routes (preferred)
-Route::get('/leis/{legalReference:slug}', [PublicController::class, 'showLaw'])
+// Leis do mapa (legislations.slug) e artigo pelo número ("5", "121-a"). Endereços do
+// sistema antigo (artigo/art-5-igualdade) redirecionam no controller
+Route::get('/leis/{slug}', [PublicController::class, 'showLaw'])
+    ->where('slug', '[a-z0-9-]+')
     ->name('public.law');
-Route::get('/leis/{legalReference:slug}/artigo/{article:slug}', [PublicController::class, 'showArticle'])
-    ->name('public.article')
-    ->scopeBindings();
+Route::get('/leis/{slug}/artigo/{article}', [PublicController::class, 'showArticle'])
+    ->where(['slug' => '[a-z0-9-]+', 'article' => '[A-Za-z0-9-]+'])
+    ->name('public.article');
+// Cada bloco do artigo, como o jogo os divide ("inciso-i", "paragrafo-2-inciso-iii")
+Route::get('/leis/{slug}/artigo/{article}/{bloco}', [PublicController::class, 'showDispositivo'])
+    ->where(['slug' => '[a-z0-9-]+', 'article' => '[A-Za-z0-9-]+', 'bloco' => '[a-z0-9-]+'])
+    ->name('public.dispositivo');
 Route::get('/buscar', [PublicController::class, 'search'])->name('public.search');
+
+// Área de estudos: as aulas e os fichamentos publicados, como posts (Blade, com limite de
+// leitura para quem não entrou)
+Route::get('/estudos', [PublicStudyController::class, 'index'])->name('public.studies');
+Route::get('/estudos/{law}', [PublicStudyController::class, 'law'])
+    ->where('law', '[a-z0-9-]+')
+    ->name('public.studies.law');
+Route::get('/estudos/{law}/{slug}', [PublicStudyController::class, 'show'])
+    ->where(['law' => '[a-z0-9-]+', 'slug' => '[a-z0-9-]+'])
+    ->name('public.study');
+
+// Cada questão das aulas tem página própria, e cada lei a lista das dela
+Route::get('/questoes', [PublicQuestionController::class, 'index'])->name('public.questions');
+Route::get('/questoes/{law}', [PublicQuestionController::class, 'law'])
+    ->where('law', '[a-z0-9-]+')
+    ->name('public.questions.law');
+Route::get('/questoes/{law}/{slug}', [PublicQuestionController::class, 'show'])
+    ->where(['law' => '[a-z0-9-]+', 'slug' => '[a-z0-9-]+'])
+    ->name('public.question');
 
 // === ROTAS DO SITEMAP PARA SEO ===
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap.index');
 Route::get('/sitemap-main.xml', [SitemapController::class, 'main'])->name('sitemap.main');
 Route::get('/sitemap-laws.xml', [SitemapController::class, 'laws'])->name('sitemap.laws');
 Route::get('/sitemap-articles.xml', [SitemapController::class, 'articles'])->name('sitemap.articles');
+Route::get('/sitemap-dispositivos.xml', [SitemapController::class, 'dispositivos'])->name('sitemap.dispositivos');
+Route::get('/sitemap-studies.xml', [SitemapController::class, 'studies'])->name('sitemap.studies');
+Route::get('/sitemap-questions.xml', [SitemapController::class, 'questions'])->name('sitemap.questions');
 
 // Rotas das páginas legais
 Route::get('/privacy-policy', function () {

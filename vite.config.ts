@@ -8,7 +8,8 @@ import { defineConfig } from 'vite';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/js/app.ts'],
+            // public.css: o único arquivo das páginas públicas em Blade (landing, /leis, /estudos)
+            input: ['resources/js/app.ts', 'resources/css/public.css'],
             refresh: true,
         }),
         vue({

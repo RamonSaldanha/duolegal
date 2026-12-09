@@ -17,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
+            \App\Http\Middleware\LeaveInertiaForBlade::class,
         ]);
         // "Cancelar inscrição" do Gmail/Outlook chega sem token CSRF; a rota é protegida por assinatura.
         $middleware->validateCsrfTokens(except: ['emails/sair/*']);

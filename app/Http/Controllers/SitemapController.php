@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\LawArticle;
-use App\Models\LegalReference;
+use App\Models\Legislation;
+use App\Services\PublicLawService;
+use App\Services\PublicQuestionService;
+use App\Services\PublicStudyService;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 
 class SitemapController extends Controller
 {
@@ -33,6 +37,28 @@ class SitemapController extends Controller
         $sitemap .= '    <lastmod>'.now()->toISOString().'</lastmod>'."\n";
         $sitemap .= '  </sitemap>'."\n";
 
+        // Sitemap dos blocos de cada artigo (incisos, parágrafos, alíneas)
+        $sitemap .= '  <sitemap>'."\n";
+        $sitemap .= '    <loc>'.route('sitemap.dispositivos').'</loc>'."\n";
+        $sitemap .= '    <lastmod>'.now()->toISOString().'</lastmod>'."\n";
+        $sitemap .= '  </sitemap>'."\n";
+
+        // Sitemap das aulas e fichamentos
+        $sitemap .= '  <sitemap>'."\n";
+        $sitemap .= '    <loc>'.route('sitemap.studies').'</loc>'."\n";
+        $sitemap .= '    <lastmod>'.now()->toISOString().'</lastmod>'."\n";
+        $sitemap .= '  </sitemap>'."\n";
+
+        // Sitemap das questões
+        $sitemap .= '  <sitemap>'.'
+';
+        $sitemap .= '    <loc>'.route('sitemap.questions').'</loc>'.'
+';
+        $sitemap .= '    <lastmod>'.now()->toISOString().'</lastmod>'.'
+';
+        $sitemap .= '  </sitemap>'.'
+';
+
         $sitemap .= '</sitemapindex>';
 
         return response($sitemap, 200, [
@@ -54,7 +80,8 @@ class SitemapController extends Controller
 
         // Páginas públicas principais
         $sitemap .= $this->addUrl(route('public.laws'), '0.9', 'daily');
-        $sitemap .= $this->addUrl(route('public.search'), '0.8', 'weekly');
+        $sitemap .= $this->addUrl(route('public.studies'), '0.9', 'daily');
+        $sitemap .= $this->addUrl(route('public.questions'), '0.9', 'daily');
 
         // Páginas legais
         $sitemap .= $this->addUrl(route('privacy-policy'), '0.3', 'monthly');
@@ -70,24 +97,19 @@ class SitemapController extends Controller
     }
 
     /**
-     * Sitemap das leis
+     * Sitemap das leis (as do mapa, legislations publicadas), com as páginas da lista
      */
-    public function laws()
+    public function laws(PublicLawService $service)
     {
         $sitemap = '<?xml version="1.0" encoding="UTF-8"?>'."\n";
         $sitemap .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
 
-        $laws = LegalReference::where('is_active', true)
-            ->orderBy('name')
-            ->get();
-
-        foreach ($laws as $law) {
-            // Usar slug se disponível, senão usar rota legacy com UUID
-            $url = $law->slug
-                ? route('public.law', ['legalReference' => $law->slug])
-                : route('public.law.legacy', ['uuid' => $law->uuid]);
-
-            $sitemap .= $this->addUrl($url, '0.8', 'weekly');
+        foreach ($this->publishedLaws() as $law) {
+            $pages = max(1, (int) ceil(count($service->articles($law)) / PublicLawService::ARTICLES_PER_PAGE));
+            for ($page = 1; $page <= $pages; $page++) {
+                $params = ['slug' => $law->slug] + ($page > 1 ? ['pagina' => $page] : []);
+                $sitemap .= $this->addUrl(route('public.law', $params), $page === 1 ? '0.8' : '0.6', 'weekly', $law->updated_at);
+            }
         }
 
         $sitemap .= '</urlset>';
@@ -99,38 +121,17 @@ class SitemapController extends Controller
     }
 
     /**
-     * Sitemap dos artigos (dividido por partes para evitar sitemaps muito grandes)
+     * Sitemap dos artigos: um endereço por artigo de cada lei do mapa
      */
-    public function articles()
+    public function articles(PublicLawService $service)
     {
         $sitemap = '<?xml version="1.0" encoding="UTF-8"?>'."\n";
         $sitemap .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
 
-        // Buscar artigos com suas respectivas leis, limitando para evitar sitemap muito grande
-        $articles = LawArticle::where('is_active', true)
-            ->with('legalReference')
-            ->whereHas('legalReference', function ($query) {
-                $query->where('is_active', true);
-            })
-            ->orderBy('legal_reference_id')
-            ->orderByRaw('CAST(article_reference AS UNSIGNED) ASC')
-            ->take(5000) // Limitar a 5000 artigos por sitemap
-            ->get();
-
-        foreach ($articles as $article) {
-            if ($article->legalReference) {
-                // Usar slugs se disponíveis, senão usar rota legacy com UUIDs
-                $url = ($article->legalReference->slug && $article->slug)
-                    ? route('public.article', [
-                        'legalReference' => $article->legalReference->slug,
-                        'article' => $article->slug,
-                    ])
-                    : route('public.article.legacy', [
-                        'lawUuid' => $article->legalReference->uuid,
-                        'articleUuid' => $article->uuid,
-                    ]);
-
-                $sitemap .= $this->addUrl($url, '0.7', 'monthly');
+        foreach ($this->publishedLaws() as $law) {
+            foreach ($service->articles($law) as $article) {
+                $url = route('public.article', ['slug' => $law->slug, 'article' => $article['key']]);
+                $sitemap .= $this->addUrl($url, '0.7', 'monthly', $law->updated_at);
             }
         }
 
@@ -143,13 +144,105 @@ class SitemapController extends Controller
     }
 
     /**
+     * Sitemap dos blocos: a página de cada inciso, parágrafo ou alínea, como o jogo os divide
+     * (o caput é a página do artigo, que já está em sitemap-articles). Em cache por um dia.
+     */
+    public function dispositivos(PublicLawService $service)
+    {
+        $sitemap = Cache::remember('sitemap-dispositivos', now()->addDay(), function () use ($service) {
+            $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n";
+            $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
+
+            foreach ($this->publishedLaws() as $law) {
+                foreach ($service->lawDispositivos($law) as [$article, $items]) {
+                    foreach ($items as $item) {
+                        if ($item['key'] !== null) {
+                            $url = route('public.dispositivo', ['slug' => $law->slug, 'article' => $article['key'], 'bloco' => $item['key']]);
+                            $xml .= $this->addUrl($url, '0.5', 'monthly', $law->updated_at);
+                        }
+                    }
+                }
+            }
+
+            return $xml.'</urlset>';
+        });
+
+        return response($sitemap, 200, [
+            'Content-Type' => 'application/xml',
+            'Cache-Control' => 'public, max-age=86400',
+        ]);
+    }
+
+    /**
+     * Sitemap da área de estudos: a página de cada lei (com as páginas da lista) e cada post
+     */
+    public function studies(PublicStudyService $service)
+    {
+        $sitemap = '<?xml version="1.0" encoding="UTF-8"?>'."\n";
+        $sitemap .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
+
+        foreach ($service->posts()->groupBy('law_slug') as $slug => $posts) {
+            $pages = max(1, (int) ceil($posts->count() / PublicStudyService::PER_PAGE));
+            for ($page = 1; $page <= $pages; $page++) {
+                $params = ['law' => $slug] + ($page > 1 ? ['pagina' => $page] : []);
+                $sitemap .= $this->addUrl(route('public.studies.law', $params), $page === 1 ? '0.7' : '0.5', 'weekly');
+            }
+
+            foreach ($posts as $post) {
+                $url = route('public.study', ['law' => $slug, 'slug' => $post['slug']]);
+                $sitemap .= $this->addUrl($url, '0.7', 'monthly', $post['published_at'] ? Carbon::parse($post['published_at']) : null);
+            }
+        }
+
+        $sitemap .= '</urlset>';
+
+        return response($sitemap, 200, [
+            'Content-Type' => 'application/xml',
+            'Cache-Control' => 'public, max-age=3600',
+        ]);
+    }
+
+    /**
+     * Sitemap das questões: a lista de cada lei (com as páginas dela) e cada questão
+     */
+    public function questions(PublicQuestionService $service)
+    {
+        $sitemap = '<?xml version="1.0" encoding="UTF-8"?>'."\n";
+        $sitemap .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
+
+        foreach ($service->all()->groupBy('law_slug') as $slug => $questions) {
+            $pages = max(1, (int) ceil($questions->count() / PublicQuestionController::PER_PAGE));
+            for ($page = 1; $page <= $pages; $page++) {
+                $params = ['law' => $slug] + ($page > 1 ? ['pagina' => $page] : []);
+                $sitemap .= $this->addUrl(route('public.questions.law', $params), $page === 1 ? '0.7' : '0.5', 'weekly');
+            }
+
+            foreach ($questions as $question) {
+                $sitemap .= $this->addUrl(route('public.question', ['law' => $slug, 'slug' => $question['slug']]), '0.6', 'monthly');
+            }
+        }
+
+        $sitemap .= '</urlset>';
+
+        return response($sitemap, 200, [
+            'Content-Type' => 'application/xml',
+            'Cache-Control' => 'public, max-age=3600',
+        ]);
+    }
+
+    private function publishedLaws()
+    {
+        return Legislation::where('status', 'published')->whereNotNull('slug')->orderBy('title')->get();
+    }
+
+    /**
      * Helper para adicionar uma URL ao sitemap
      */
-    private function addUrl(string $url, string $priority = '0.5', string $changefreq = 'monthly'): string
+    private function addUrl(string $url, string $priority = '0.5', string $changefreq = 'monthly', $lastmod = null): string
     {
         $xml = '  <url>'."\n";
         $xml .= '    <loc>'.htmlspecialchars($url).'</loc>'."\n";
-        $xml .= '    <lastmod>'.now()->toISOString().'</lastmod>'."\n";
+        $xml .= '    <lastmod>'.($lastmod ?? now())->toAtomString().'</lastmod>'."\n";
         $xml .= '    <changefreq>'.$changefreq.'</changefreq>'."\n";
         $xml .= '    <priority>'.$priority.'</priority>'."\n";
         $xml .= '  </url>'."\n";

@@ -25,11 +25,18 @@ use Inertia\Response;
  */
 class OnboardingController extends Controller
 {
+    /**
+     * Sessão de quem se cadastrou no limite de leitura e voltou ao texto sem passar
+     * pelo onboarding: o mapa manda para cá na primeira vez que abrir.
+     */
+    public const PENDING = 'onboarding.pendente';
+
     public function __construct(private OnboardingService $onboarding) {}
 
     public function show(Request $request): Response|RedirectResponse
     {
         $user = Auth::user();
+        $request->session()->forget(self::PENDING);
 
         if ($request->boolean('previa') && $user->isAdmin()) {
             return Inertia::render('Onboarding/Index', [
@@ -49,10 +56,13 @@ class OnboardingController extends Controller
         }
 
         return Inertia::render('Onboarding/Index', [
-            'legislations' => $this->onboarding->legislations(),
-            'challengeDone' => $this->onboarding->challengeDone($user),
-            'yearlyPlan' => $this->onboarding->yearlyPlan(),
-            'welcomeOffer' => $this->onboarding->welcomeOffer($user),
+            // Funções: quando a tela da oferta pede só `welcomeOffer` (recarga parcial), o resto
+            // nem é calculado e o prazo volta mais rápido
+            'legislations' => fn () => $this->onboarding->legislations(),
+            'challengeDone' => fn () => $this->onboarding->challengeDone($user),
+            'yearlyPlan' => fn () => $this->onboarding->yearlyPlan(),
+            'welcomeOffer' => fn () => $this->onboarding->welcomeOffer($user),
+            'offerHours' => (int) config('subscription.welcome_offer.hours'),
         ]);
     }
 

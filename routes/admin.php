@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\FichamentoController;
 use App\Http\Controllers\Admin\LawArticleController;
 use App\Http\Controllers\Admin\LawArticleOptionController;
 use App\Http\Controllers\Admin\LegalReferenceController;
+use App\Http\Controllers\Admin\OutlineController;
 use App\Http\Controllers\Admin\StudyMaterialController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
@@ -73,6 +74,11 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::delete('study-materials/tokens/{token}', [StudyMaterialController::class, 'revokeToken'])->whereNumber('token')->name('admin.study-materials.tokens.destroy');
     // Sem ".zip" no endereço: o nginx de produção trata essa extensão como arquivo estático e devolve 404
     Route::get('study-materials/baixar-skill', [StudyMaterialController::class, 'downloadSkill'])->name('admin.study-materials.skill');
+
+    // O sumário do site: o agente cadastra e classifica; aqui se vê, mostra, oculta e apaga cada disciplina
+    Route::get('study-materials/sumario', [OutlineController::class, 'show'])->name('admin.outline.show');
+    Route::post('study-materials/sumario/disciplinas/{discipline}/visibility', [OutlineController::class, 'visibility'])->whereNumber('discipline')->name('admin.outline.visibility');
+    Route::delete('study-materials/sumario/disciplinas/{discipline}', [OutlineController::class, 'destroy'])->whereNumber('discipline')->name('admin.outline.destroy');
 
     // Fichamentos (a bolinha paralela da etapa): revisar, editar, publicar e apagar
     Route::get('study-materials/fichamentos', [FichamentoController::class, 'index'])->name('admin.fichamentos.index');

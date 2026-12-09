@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { DEMO_AVATARS } from '@/components/landing/demoAvatars';
 import OnboardingChallenge from '@/components/onboarding/OnboardingChallenge.vue';
+import ResultBar from '@/components/ResultBar.vue';
 import {
     AREAS,
     GOALS,
@@ -11,78 +12,29 @@ import {
     type Goal,
     type LegislationOption,
     type Minutes,
+    type OnboardingChallengeResult,
 } from '@/components/onboarding/quiz';
 import UserAvatar from '@/components/UserAvatar.vue';
 import { prefersReducedMotion } from '@/composables/useLandingMotion';
 import HighlightMark from '@/components/premium/HighlightMark.vue';
 import PerkList from '@/components/premium/PerkList.vue';
 import { Head, router, usePage } from '@inertiajs/vue3';
-import {
-    ArrowLeft,
-    Briefcase,
-    Building2,
-    Check,
-    Coffee,
-    Flame,
-    Gavel,
-    Gift,
-    Glasses,
-    GraduationCap,
-    HardHat,
-    Landmark,
-    ListChecks,
-    Loader2,
-    Palette,
-    Rocket,
-    Scale,
-    ScrollText,
-    Shirt,
-    Sparkles,
-    Timer,
-    Users,
-    Wand2,
-    Zap,
-} from 'lucide-vue-next';
-import { computed, onBeforeUnmount, onMounted, ref, watch, type Component } from 'vue';
+import { ArrowLeft, Loader2 } from 'lucide-vue-next';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 interface Props {
     legislations: LegislationOption[];
     challengeDone: boolean;
     yearlyPlan: { price: number; monthly_price: number } | null;
     welcomeOffer: { percent_off: number; expires_at: string } | null;
+    /** Duração da oferta de boas-vindas, para o relógio começar antes da resposta do servidor. */
+    offerHours?: number;
     // Prévia do administrador (/boas-vindas?previa=1): o mesmo fluxo, sem gravar nada
     preview?: boolean;
 }
 
 const props = defineProps<Props>();
 const page = usePage();
-
-const ICONS: Record<string, Component> = {
-    Scale,
-    Landmark,
-    GraduationCap,
-    Briefcase,
-    Sparkles,
-    ScrollText,
-    Gavel,
-    Users,
-    HardHat,
-    Building2,
-    Wand2,
-    Coffee,
-    Timer,
-    Flame,
-    Rocket,
-};
-
-const TINTS: Record<string, string> = {
-    blue: 'bg-blue-100 text-blue-600 dark:bg-blue-950/60 dark:text-blue-300',
-    purple: 'bg-purple-100 text-purple-600 dark:bg-purple-950/60 dark:text-purple-300',
-    green: 'bg-green-100 text-green-600 dark:bg-green-950/60 dark:text-green-300',
-    orange: 'bg-orange-100 text-orange-600 dark:bg-orange-950/60 dark:text-orange-300',
-    pink: 'bg-pink-100 text-pink-600 dark:bg-pink-950/60 dark:text-pink-300',
-    red: 'bg-red-100 text-red-600 dark:bg-red-950/60 dark:text-red-300',
-};
 
 const CHALLENGE_XP = 25;
 const OFFER_PERCENT = computed(() => props.welcomeOffer?.percent_off ?? 15);
@@ -115,7 +67,7 @@ const area = ref<Area | null>(null);
 const minutes = ref<Minutes | null>(null);
 const advancing = ref(false);
 
-type QuizOption = { value: Goal | Area | Minutes; title: string; caption: string; icon: string; tint: string; bars?: number };
+type QuizOption = { value: Goal | Area | Minutes; title: string; caption: string; bars?: number };
 
 const quizOptions = computed<QuizOption[]>(() => (step.value === 'goal' ? GOALS : step.value === 'area' ? AREAS : MINUTES));
 const quizAnswer = computed(() => (step.value === 'goal' ? goal.value : step.value === 'area' ? area.value : minutes.value));
@@ -181,6 +133,19 @@ function saveTrail() {
 
 const challenge = computed(() => challengeFor(goal.value ?? 'faculdade', area.value ?? 'indica'));
 const challengeSolved = ref(props.challengeDone);
+// O resultado vai para a ResultBar do rodapé, como na fase do mapa
+const challengeResult = ref<OnboardingChallengeResult | null>(null);
+const challengeRef = ref<InstanceType<typeof OnboardingChallenge> | null>(null);
+const challengeWrong = computed(() => challengeResult.value?.answers.filter((a) => !a.is_correct) ?? []);
+
+watch(step, () => (challengeResult.value = null));
+
+function onResultContinue() {
+    const correct = challengeResult.value?.correct;
+    challengeResult.value = null;
+    if (correct) next();
+    else challengeRef.value?.retry();
+}
 
 function onSolved() {
     challengeSolved.value = true;
@@ -204,19 +169,62 @@ watch(step, (current) => {
 
 // --- Oferta -----------------------------------------------------------------
 
+// O GIF do presente (220 KB) é baixado uma vez só, quando o onboarding abre, e guardado na
+// memória (blob): a imagem da última tela usa essa cópia já decodificada e não volta ao
+// servidor (sem cabeçalho de cache, o navegador pedia de novo e esperava na fila). Se não
+// estiver pronto 4 s depois de chegar lá, a oferta aparece mesmo assim, com o endereço normal.
+const GIFT_GIF = '/img/presente.gif';
+const giftSrc = ref(GIFT_GIF);
+const giftReady = ref(false);
+let giftTimer: ReturnType<typeof setTimeout> | undefined;
+let giftBlobUrl: string | null = null;
+
+async function preloadGift() {
+    try {
+        const response = await fetch(GIFT_GIF);
+        if (!response.ok) throw new Error(String(response.status));
+        giftBlobUrl = URL.createObjectURL(await response.blob());
+        const image = new Image();
+        image.src = giftBlobUrl;
+        await image.decode();
+        giftSrc.value = giftBlobUrl;
+    } catch {
+        // fica o endereço normal
+    } finally {
+        giftReady.value = true;
+    }
+}
+
+watch(step, (current) => {
+    if (current === 'offer' && !giftReady.value) giftTimer = setTimeout(() => (giftReady.value = true), 4000);
+});
+
 const now = ref(Date.now());
 let clock: ReturnType<typeof setInterval> | undefined;
 const finishing = ref<'map' | 'subscription' | null>(null);
 
 watch(step, (current) => {
     if (current === 'offer' && !props.welcomeOffer) {
-        router.post(route('onboarding.offer'), {}, { preserveState: true, preserveScroll: true });
+        // Só a oferta volta do servidor: o resto da página não muda e atrasava o prazo
+        router.post(route('onboarding.offer'), {}, { preserveState: true, preserveScroll: true, only: ['welcomeOffer'] });
     }
 });
 
+// O prazo corre desde que a oferta aparece: enquanto o servidor não responde, conta daqui
+// (ele grava o mesmo prazo, a partir do mesmo instante, e a resposta assume depois)
+const offerShownAt = ref<number | null>(null);
+watch(step, (current) => {
+    if (current === 'offer') offerShownAt.value ??= Date.now();
+});
+
 const remaining = computed(() => {
-    if (!props.welcomeOffer) return null;
-    const ms = Math.max(0, new Date(props.welcomeOffer.expires_at).getTime() - now.value);
+    const expires = props.welcomeOffer
+        ? new Date(props.welcomeOffer.expires_at).getTime()
+        : offerShownAt.value !== null
+          ? offerShownAt.value + (props.offerHours ?? 24) * 3_600_000
+          : null;
+    if (expires === null) return null;
+    const ms = Math.max(0, expires - now.value);
     const h = Math.floor(ms / 3_600_000);
     const m = Math.floor((ms % 3_600_000) / 60_000);
     const s = Math.floor((ms % 60_000) / 1000);
@@ -230,7 +238,59 @@ function finish(nextPage: 'map' | 'subscription') {
     if (finishing.value) return;
     if (props.preview) return router.visit(route(nextPage === 'map' ? 'play.map' : 'subscription.index'));
     finishing.value = nextPage;
-    router.post(route('onboarding.finish'), { next: nextPage }, { onFinish: () => (finishing.value = null) });
+    router.post(
+        route('onboarding.finish'),
+        { next: nextPage },
+        {
+            // O servidor já concluiu e mandou para o mapa. Se o Inertia não conseguir trocar a tela
+            // (o código do mapa falhou ao carregar, por exemplo), a pessoa ficava presa aqui com o
+            // botão parado: então carrega o mapa por inteiro.
+            onFinish: () =>
+                setTimeout(() => {
+                    if (page.component === 'Onboarding/Index') {
+                        window.location.assign(route(nextPage === 'subscription' ? 'subscription.index' : 'play.map'));
+                    }
+                }, 2500),
+        },
+    );
+}
+
+// --- Conversa de boas-vindas ------------------------------------------------
+// O guia escreve uma mensagem de cada vez, com o "digitando" antes. Quem aperta o botão
+// antes do fim vê todas de uma vez; o próximo toque segue para a primeira pergunta.
+
+const welcomeMessages = computed(() => [
+    `Oi, ${firstName.value}! Que bom ter você aqui.`,
+    'Eu vou montar a sua trilha de lei seca, do seu jeito.',
+    'Me conta um pouco sobre você: o seu objetivo, a área que quer dominar primeiro e quanto tempo tem por dia.',
+    'Depois você joga um desafio de 30 segundos. E no final tem um presente.',
+]);
+const welcomeShown = ref(0);
+const welcomeTyping = ref(false);
+const welcomeDone = computed(() => welcomeShown.value >= welcomeMessages.value.length);
+let welcomeTimer: ReturnType<typeof setTimeout> | undefined;
+
+function typeNextMessage() {
+    if (welcomeDone.value) return;
+    welcomeTyping.value = true;
+    // Mais longa, mais tempo digitando (entre 0,7 e 1,6 s)
+    const typing = Math.min(1600, 700 + welcomeMessages.value[welcomeShown.value].length * 8);
+    welcomeTimer = setTimeout(() => {
+        welcomeTyping.value = false;
+        welcomeShown.value++;
+        welcomeTimer = setTimeout(typeNextMessage, 350);
+    }, typing);
+}
+
+function showAllMessages() {
+    clearTimeout(welcomeTimer);
+    welcomeTyping.value = false;
+    welcomeShown.value = welcomeMessages.value.length;
+}
+
+function welcomeAction() {
+    if (welcomeDone.value) next();
+    else showAllMessages();
 }
 
 // --- Pular ------------------------------------------------------------------
@@ -244,10 +304,18 @@ function onKeydown(e: KeyboardEvent) {
 onMounted(() => {
     clock = setInterval(() => (now.value = Date.now()), 1000);
     window.addEventListener('keydown', onKeydown);
+    // A conversa roda mesmo com "reduzir movimento" (comum no Windows com os efeitos de
+    // animação desligados): mensagem chegando aos poucos não é movimento. Lá, só o balão
+    // não salta e os pontinhos apenas piscam (CSS no fim do arquivo).
+    welcomeTimer = setTimeout(typeNextMessage, 400);
+    preloadGift();
 });
 
 onBeforeUnmount(() => {
     clearInterval(clock);
+    clearTimeout(giftTimer);
+    if (giftBlobUrl) URL.revokeObjectURL(giftBlobUrl);
+    clearTimeout(welcomeTimer);
     clearInterval(avatarTimer);
     window.removeEventListener('keydown', onKeydown);
 });
@@ -296,53 +364,29 @@ onBeforeUnmount(() => {
         <main class="relative mx-auto flex w-full max-w-xl flex-1 flex-col overflow-x-clip px-4 pb-8 pt-2">
             <Transition :name="direction === 1 ? 'ob-next' : 'ob-prev'" mode="out-in">
                 <!-- 1. Boas-vindas -->
-                <section v-if="step === 'welcome'" key="welcome" class="flex flex-1 flex-col items-center justify-center py-6 text-center">
-                    <div class="relative mb-8">
-                        <div class="ob-bob">
-                            <UserAvatar
-                                :config="DEMO_AVATARS['Você']"
-                                name="Guia"
-                                class="h-36 w-36 rounded-full ring-8 ring-gray-50 dark:ring-gray-800"
-                            />
-                        </div>
-                        <span
-                            class="ob-float absolute -right-14 top-3 rounded-full bg-brand-soft px-3 py-1 text-sm font-extrabold text-brand-soft-ink"
-                            style="--d: 0.5s"
-                        >
-                            +25 XP
-                        </span>
-                        <span
-                            class="ob-float absolute -left-14 bottom-4 flex items-center gap-1 rounded-full border-2 border-orange-200 bg-white px-3 py-1 text-sm font-extrabold text-orange-500 shadow-[0_4px_0_#fed7aa] dark:border-orange-900 dark:bg-gray-800 dark:shadow-[0_4px_0_theme(colors.purple.900)]"
-                            style="--d: 0.75s"
-                        >
-                            <Flame class="h-4 w-4 fill-current" /> 1 dia
-                        </span>
+                <!-- 1. Boas-vindas: a conversa com o guia (as perguntas seguem no mesmo balão) -->
+                <section v-if="step === 'welcome'" key="welcome" class="py-4">
+                    <h1 class="sr-only">Boas-vindas ao Memorize Direito</h1>
+                    <div class="flex items-end gap-3">
+                        <UserAvatar :config="DEMO_AVATARS['Você']" name="Guia" class="h-14 w-14 shrink-0 rounded-full" />
+                        <ol class="flex min-w-0 flex-1 flex-col items-start gap-2" aria-live="polite">
+                            <li
+                                v-for="(message, i) in welcomeMessages.slice(0, welcomeShown)"
+                                :key="i"
+                                class="ob-bubble max-w-[34ch] rounded-2xl border-2 border-gray-200 bg-white px-4 py-3 text-lg font-bold leading-snug dark:border-gray-700 dark:bg-gray-800"
+                                :class="i === welcomeShown - 1 && !welcomeTyping ? 'rounded-bl-md' : ''"
+                            >
+                                {{ message }}
+                            </li>
+                            <li
+                                v-if="welcomeTyping"
+                                class="ob-bubble flex h-[3.25rem] items-center gap-1.5 rounded-2xl rounded-bl-md border-2 border-gray-200 bg-white px-5 dark:border-gray-700 dark:bg-gray-800"
+                                aria-label="Digitando"
+                            >
+                                <i v-for="d in 3" :key="d" class="ob-dot block h-2 w-2 rounded-full bg-gray-400" :style="{ '--d': `${d * 0.15}s` }" />
+                            </li>
+                        </ol>
                     </div>
-
-                    <h1 class="ob-rise text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl" style="--i: 1">
-                        Oi, {{ firstName }}! Vamos montar sua trilha.
-                    </h1>
-                    <p class="ob-rise mt-3 max-w-sm text-base text-gray-500 dark:text-gray-400" style="--i: 2">
-                        Três perguntas rápidas, um desafio de 30 segundos e você já sai jogando.
-                    </p>
-
-                    <ul class="mt-8 w-full max-w-sm space-y-2.5 text-left">
-                        <li
-                            v-for="(item, i) in [
-                                { icon: ListChecks, text: 'Conte seu objetivo', tint: TINTS.blue },
-                                { icon: Zap, text: 'Jogue seu primeiro desafio', tint: TINTS.green },
-                                { icon: Gift, text: 'Ganhe um presente no final', tint: TINTS.pink },
-                            ]"
-                            :key="item.text"
-                            class="ob-rise flex items-center gap-3 rounded-2xl border-2 border-gray-100 px-4 py-3 font-semibold dark:border-gray-800"
-                            :style="{ '--i': i + 3 }"
-                        >
-                            <span class="flex h-9 w-9 items-center justify-center rounded-xl" :class="item.tint">
-                                <component :is="item.icon" class="h-5 w-5" />
-                            </span>
-                            {{ item.text }}
-                        </li>
-                    </ul>
                 </section>
 
                 <!-- 2-4. Perguntas -->
@@ -370,9 +414,6 @@ onBeforeUnmount(() => {
                             :style="{ '--i': i }"
                             @click="choose(opt.value)"
                         >
-                            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" :class="TINTS[opt.tint]">
-                                <component :is="ICONS[opt.icon]" class="h-6 w-6" />
-                            </span>
                             <span class="min-w-0 flex-1">
                                 <span class="block font-bold">{{ opt.title }}</span>
                                 <span class="block text-sm text-gray-500 dark:text-gray-400">{{ opt.caption }}</span>
@@ -386,12 +427,6 @@ onBeforeUnmount(() => {
                                     :class="b <= opt.bars ? 'bg-current text-orange-400' : 'bg-gray-200 dark:bg-gray-700'"
                                     :style="{ height: `${b * 25}%` }"
                                 />
-                            </span>
-                            <span
-                                v-if="quizAnswer === opt.value"
-                                class="ob-check flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-choice-ink text-white dark:text-gray-900"
-                            >
-                                <Check class="h-4 w-4" stroke-width="3" />
                             </span>
                         </button>
                     </div>
@@ -425,7 +460,6 @@ onBeforeUnmount(() => {
                                     {{ i + 1 }}
                                 </span>
                                 <span class="flex-1 font-bold">{{ law.title }}</span>
-                                <Check class="h-5 w-5 text-choice-ink" stroke-width="3" />
                             </button>
                         </li>
                     </TransitionGroup>
@@ -472,11 +506,12 @@ onBeforeUnmount(() => {
                         </div>
                     </div>
                     <OnboardingChallenge
+                        ref="challengeRef"
                         :article="challenge"
                         :solved-before="challengeSolved"
-                        :xp-reward="CHALLENGE_XP"
                         controls-target="#onboarding-play-controls"
                         @solved="onSolved"
+                        @result="challengeResult = $event"
                     />
                 </section>
 
@@ -497,20 +532,6 @@ onBeforeUnmount(() => {
                         >
                             <UserAvatar :config="DEMO_AVATARS[avatarName]" :name="avatarName" class="h-full w-full rounded-full" />
                         </div>
-                        <span
-                            v-for="(piece, i) in [
-                                { icon: Shirt, cls: '-left-6 top-6', tint: TINTS.blue },
-                                { icon: Glasses, cls: '-right-7 top-14', tint: TINTS.purple },
-                                { icon: Palette, cls: '-left-4 bottom-4', tint: TINTS.orange },
-                                { icon: Sparkles, cls: '-right-3 bottom-0', tint: TINTS.pink },
-                            ]"
-                            :key="i"
-                            class="ob-float absolute flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-white shadow-[0_4px_0_#e5e5e5] dark:border-gray-900 dark:shadow-[0_4px_0_theme(colors.gray.900)]"
-                            :class="[piece.cls, piece.tint]"
-                            :style="{ '--d': `${0.2 + i * 0.15}s` }"
-                        >
-                            <component :is="piece.icon" class="h-5 w-5" />
-                        </span>
                     </div>
 
                     <h2 class="ob-rise text-3xl font-extrabold leading-tight tracking-tight" style="--i: 1">Seu avatar te espera</h2>
@@ -521,9 +542,14 @@ onBeforeUnmount(() => {
 
                 <!-- 8. Oferta: o mesmo desenho do convite Premium. A boneca recebendo o presente, o desconto
                      com marca-texto, o preço, o relógio e as vantagens em etiquetas -->
+                <!-- Até o GIF chegar, só a moldura dele pulsando: o resto (e as animações do marca-texto
+                     e das etiquetas) entra junto com a imagem, e não antes dela -->
+                <section v-else-if="!giftReady" key="offer-wait" class="flex flex-col items-center py-2" aria-busy="true">
+                    <div class="gift-gif animate-pulse rounded-3xl bg-gray-100 dark:bg-gray-800" />
+                </section>
                 <section v-else key="offer" class="flex flex-col items-center py-2 text-center">
                     <div class="gift-gif">
-                        <img src="/img/presente.gif" alt="" class="w-full" />
+                        <img :src="giftSrc" alt="" class="w-full" />
                     </div>
                     <p class="text-sm font-bold text-pink-500 dark:text-pink-300">Presente de boas-vindas</p>
                     <h2 class="mt-1 text-[1.75rem] font-bold leading-tight">
@@ -549,8 +575,33 @@ onBeforeUnmount(() => {
         </main>
 
         <!-- Rodapé com a ação da tela -->
+        <!-- Resultado do desafio: a mesma barra da fase do mapa -->
+        <div v-if="step === 'challenge' && challengeResult" class="sticky bottom-0 z-20">
+            <ResultBar
+                :correct="challengeResult.correct"
+                :button-label="challengeResult.correct ? 'Continuar' : 'Tentar de novo'"
+                content-class="max-w-xl"
+                @continue="onResultContinue"
+            >
+                <p>
+                    {{ challengeResult.answers.length - challengeWrong.length }} de {{ challengeResult.answers.length }} corretas
+                    <template v-if="challengeResult.correct && !challengeDone"> · +{{ CHALLENGE_XP }} XP</template>
+                </p>
+                <template v-if="challengeWrong.length > 0">
+                    <p class="mt-2 font-bold">Resposta correta:</p>
+                    <p v-for="answer in challengeWrong" :key="answer.gap_order" class="mt-1">
+                        <span class="line-through opacity-70">{{ answer.user_word }}</span>
+                        <span class="mx-1.5">→</span>
+                        <span class="font-bold">{{ answer.correct_word }}</span>
+                    </p>
+                </template>
+            </ResultBar>
+        </div>
+
+        <!-- Rodapé com a ação da tela (escondido, e não desmontado, sob o resultado: as palavras do desafio moram aqui) -->
         <footer
             v-if="step !== 'goal' && step !== 'area' && step !== 'minutes'"
+            v-show="!(step === 'challenge' && challengeResult) && !(step === 'offer' && !giftReady)"
             class="sticky bottom-0 z-20 border-t-2 border-gray-200 bg-background/95 backdrop-blur dark:border-gray-800"
         >
             <div class="mx-auto flex max-w-xl flex-col gap-2 px-4 py-4">
@@ -565,10 +616,11 @@ onBeforeUnmount(() => {
                     type="button"
                     class="mz-btn mz-lg mz-main w-full"
                     :disabled="step === 'trail' && (!trail.length || savingTrail)"
-                    @click="step === 'trail' ? saveTrail() : next()"
+                    @click="step === 'trail' ? saveTrail() : step === 'welcome' ? welcomeAction() : next()"
                 >
                     <Loader2 v-if="savingTrail" class="h-5 w-5 animate-spin" />
-                    <template v-if="step === 'welcome'">Bora começar</template>
+                    <!-- Enquanto o guia escreve, o botão acelera a conversa -->
+                    <template v-if="step === 'welcome'">{{ welcomeDone ? 'Bora começar' : 'Desembucha logo' }}</template>
                     <template v-else-if="step === 'trail'">Salvar minha trilha</template>
                     <template v-else>Continuar</template>
                 </button>
@@ -598,24 +650,18 @@ onBeforeUnmount(() => {
                     aria-modal="true"
                     aria-labelledby="skip-title"
                 >
-                    <span
-                        class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-pink-100 text-pink-500 dark:bg-pink-950/60 dark:text-pink-300"
-                    >
-                        <Gift class="h-7 w-7" />
-                    </span>
-                    <h2 id="skip-title" class="mt-4 text-xl font-extrabold">Tem certeza que quer pular?</h2>
+                    <h2 id="skip-title" class="text-xl font-extrabold">Tem certeza que quer pular?</h2>
                     <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
                         Se pular agora, você pode perder a oferta especial de boas-vindas e o estudo personalizado para o seu objetivo.
                     </p>
                     <div class="mt-6 flex flex-col gap-2">
-                        <button type="button" class="mz-btn mz-lg mz-main w-full" @click="showSkip = false">Continuar personalizando</button>
-                        <button
-                            type="button"
-                            class="mz-btn mz-sm mz-ghost"
-                            :disabled="!!finishing"
-                            @click="finish('map')"
-                        >
-                            Pular mesmo assim
+                        <button type="button" class="mz-btn mz-lg mz-main w-full" :disabled="!!finishing" @click="showSkip = false">
+                            Continuar personalizando
+                        </button>
+                        <!-- O pedido leva o mapa junto (1 a 3 s): sem o "Abrindo o mapa", parecia que nada acontecia -->
+                        <button type="button" class="mz-btn mz-sm mz-ghost" :disabled="!!finishing" @click="finish('map')">
+                            <Loader2 v-if="finishing === 'map'" class="mr-1 inline h-4 w-4 animate-spin" />
+                            {{ finishing === 'map' ? 'Abrindo o mapa…' : 'Pular mesmo assim' }}
                         </button>
                     </div>
                 </div>
@@ -698,15 +744,6 @@ onBeforeUnmount(() => {
     }
 }
 
-.ob-check {
-    animation: ob-check 0.4s cubic-bezier(0.34, 1.8, 0.64, 1);
-}
-@keyframes ob-check {
-    from {
-        transform: scale(0) rotate(-45deg);
-    }
-}
-
 /* `scale`, não `transform`: a animação apagaria o afundar de quem aperta a opção logo depois de escolher */
 .ob-option[aria-checked='true'] {
     animation: ob-picked 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -717,29 +754,20 @@ onBeforeUnmount(() => {
     }
 }
 
-.ob-bob {
-    animation: ob-bob 3.2s ease-in-out infinite;
+/* "Digitando" do guia: os três pontos sobem um depois do outro */
+.ob-dot {
+    animation: ob-dot 1s ease-in-out infinite var(--d, 0s);
 }
-@keyframes ob-bob {
-    50% {
-        transform: translateY(-8px);
+@keyframes ob-dot {
+    0%,
+    60%,
+    100% {
+        opacity: 0.4;
+        transform: none;
     }
-}
-
-.ob-float {
-    animation:
-        ob-pop 0.5s cubic-bezier(0.34, 1.8, 0.64, 1) backwards var(--d, 0s),
-        ob-hover 3s ease-in-out infinite calc(var(--d, 0s) + 0.5s);
-}
-@keyframes ob-pop {
-    from {
-        opacity: 0;
-        transform: scale(0.3);
-    }
-}
-@keyframes ob-hover {
-    50% {
-        transform: translateY(-6px) rotate(-3deg);
+    30% {
+        opacity: 1;
+        transform: translateY(-4px);
     }
 }
 
@@ -781,28 +809,6 @@ onBeforeUnmount(() => {
     transform: none;
 }
 
-.ob-gift {
-    animation:
-        ob-pop 0.5s cubic-bezier(0.34, 1.8, 0.64, 1) backwards 0.2s,
-        ob-wiggle 2.8s ease-in-out infinite 1.2s;
-}
-@keyframes ob-wiggle {
-    0%,
-    80%,
-    100% {
-        transform: rotate(0);
-    }
-    85% {
-        transform: rotate(-10deg);
-    }
-    90% {
-        transform: rotate(8deg);
-    }
-    95% {
-        transform: rotate(-4deg);
-    }
-}
-
 /* Aviso de pular */
 .ob-modal-enter-active,
 .ob-modal-leave-active {
@@ -824,14 +830,24 @@ onBeforeUnmount(() => {
 @media (prefers-reduced-motion: reduce) {
     .ob-rise,
     .ob-bubble,
-    .ob-check,
     .ob-option[aria-checked='true'],
-    .ob-bob,
-    .ob-float,
     .ob-drop,
-    .ob-gift,
     .ob-cta-pulse:not(:disabled) {
         animation: none;
+    }
+    /* "Digitando" sem subir: só acende e apaga */
+    .ob-dot {
+        animation-name: ob-dot-fade;
+    }
+    @keyframes ob-dot-fade {
+        0%,
+        60%,
+        100% {
+            opacity: 0.4;
+        }
+        30% {
+            opacity: 1;
+        }
     }
     .ob-next-enter-active,
     .ob-next-leave-active,

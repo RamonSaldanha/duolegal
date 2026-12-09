@@ -1,11 +1,11 @@
 ---
 name: gerar-material-estudo
-description: Gera material de estudo (um resumo em markdown e até seis questões inéditas e difíceis no estilo Cebraspe, FGV, FCC ou Vunesp) para os dispositivos de uma lei do Memorize Direito, mais os fichamentos (a aula de cada fase, voltada para a prova), e grava no site pelas rotas REST do admin. Use quando o usuário pedir, por exemplo, "faça questões e resumos para a CF88", "gere material de estudo para o Código Penal", "continue o material da Constituição" ou "complete os fichamentos do Código Civil". Não use para criar ou editar lacunas, blocos ou o texto das leis.
+description: Gera material de estudo (um resumo em markdown e até seis questões inéditas e difíceis no estilo Cebraspe, FGV, FCC ou Vunesp) para os dispositivos de uma lei do Memorize Direito, mais os fichamentos (a aula de cada fase, voltada para a prova), e grava no site pelas rotas REST do admin. Use quando o usuário pedir, por exemplo, "faça questões e resumos para a CF88", "gere material de estudo para o Código Penal", "continue o material da Constituição" ou "complete os fichamentos do Código Civil". Também mantém o sumário de assuntos do site (as disciplinas e os assuntos do QConcursos) e classifica nele os artigos, as questões, as Aulas e os fichamentos de uma lei: "cadastre Direito Civil no sumário", "classifique o Código Civil no sumário". Não use para criar ou editar lacunas, blocos ou o texto das leis.
 ---
 
 # Gerar material de estudo
 
-Versão da skill: **4.3.0** (envie este valor em `skill_version`).
+Versão da skill: **4.6.1** (envie este valor em `skill_version`).
 
 Você vai ler os dispositivos de uma lei, um quadrado do mapa por vez (até 40 blocos), escrever
 para cada quadrado um resumo e até seis questões, e gravar tudo no site. No jogo, o material é o
@@ -21,6 +21,9 @@ Cada quadrado tem também **4 fichamentos**, um por fase (10 blocos cada): uma a
 palavras voltada para a prova, que o aluno lê depois de concluir a fase e sobre o qual escreve duas anotações com as
 próprias palavras. Ficam numa bolinha ao lado do mapa. Escreva os 4 fichamentos logo depois de
 gravar o material do quadrado (seção "Fichamentos").
+
+A skill também mantém o **sumário** de assuntos do site (no modelo do QConcursos) e classifica nele o que
+já existe de uma lei. É outro trabalho, com outras rotas: veja a seção "Sumário".
 
 ## Configuração
 
@@ -551,7 +554,7 @@ curl -s -X POST -H "Authorization: Bearer $MEMORIZE_TOKEN" -H "Accept: applicati
   "title": "Nacionalidade: brasileiros natos e naturalizados",
   "summary": "Todo Estado precisa dizer quem são os seus nacionais …\n\n## Brasileiro nato: o sangue e o solo\n\n…",
   "generated_by_model": "nome-do-modelo-que-você-é",
-  "skill_version": "4.3.0",
+  "skill_version": "4.6.1",
   "questions": [
     {
       "board": "cebraspe",
@@ -634,7 +637,7 @@ curl -s -X PUT -H "Authorization: Bearer $MEMORIZE_TOKEN" -H "Accept: applicatio
 ```
 
 ```json
-{ "title": "Cláusulas especiais da compra e venda", "summary": "Imagine vender …", "generated_by_model": "nome-do-modelo-que-você-é", "skill_version": "4.3.0" }
+{ "title": "Cláusulas especiais da compra e venda", "summary": "Imagine vender …", "generated_by_model": "nome-do-modelo-que-você-é", "skill_version": "4.6.1" }
 ```
 
 Resposta `200`: `{ "message": "Aula reescrita. …", "material": { "uuid": "…", "words": 1980, … } }`.
@@ -673,7 +676,7 @@ curl -s -X POST -H "Authorization: Bearer $MEMORIZE_TOKEN" -H "Accept: applicati
 {
   "legislation": "UUID_DA_LEI",
   "generated_by_model": "nome-do-modelo-que-você-é",
-  "skill_version": "4.3.0",
+  "skill_version": "4.6.1",
   "fichamentos": [
     { "first_block_id": 5012, "last_block_id": 5021, "title": "Brasileiro nato", "summary": "**Brasileiro nato** é …\n\n> **Caso.** …" },
     { "first_block_id": 5022, "last_block_id": 5031, "skip_reason": "Só dispositivos revogados" }
@@ -707,11 +710,163 @@ curl -s -X PUT -H "Authorization: Bearer $MEMORIZE_TOKEN" -H "Accept: applicatio
 ```
 
 ```json
-{ "title": "Brasileiro nato", "summary": "**Brasileiro nato** é …", "generated_by_model": "nome-do-modelo-que-você-é", "skill_version": "4.3.0" }
+{ "title": "Brasileiro nato", "summary": "**Brasileiro nato** é …", "generated_by_model": "nome-do-modelo-que-você-é", "skill_version": "4.6.1" }
 ```
 
 Resposta `200`: `{ "message": "Fichamento reescrito.", "fichamento": { "uuid": "…", "words": 248, … } }`.
 Fase pulada não tem resumo para reescrever (`422`).
+
+## Sumário
+
+O site tem **um sumário só**: a árvore de assuntos de todas as disciplinas, no modelo do
+QConcursos. Na raiz fica a disciplina ("Direito Civil"); abaixo, os assuntos numerados
+("4. Contratos em Geral") e os subassuntos ("4.6 Contrato Aleatório e Contrato Preliminar"). Você
+faz duas coisas com ele: **cadastrar** os assuntos de uma disciplina e **classificar** uma lei,
+dizendo a que assuntos pertence cada artigo, questão, Aula e fichamento publicado dela. Cada
+disciplina entra **oculta** para os alunos; só o administrador a vê, no admin (Material de estudo
+→ Sumário), e decide quando mostrar.
+
+Neste trabalho você não escreve material, questão nem fichamento, e não mexe em nada do que já
+existe: só cadastra a árvore e grava as ligações.
+
+### Cadastrar uma disciplina
+
+Pedido típico: "cadastre Direito Civil no sumário", com o texto da página da disciplina no
+QConcursos colado na conversa.
+
+1. **Pegue a lista de assuntos do QConcursos.** Cada disciplina tem uma página como
+   `https://www.qconcursos.com/questoes-de-concursos/disciplinas/direito-direito-civil`. O site
+   bloqueia acesso automático (Cloudflare): não tente contornar. Se o usuário não colou o texto,
+   peça que abra a página no navegador, selecione tudo (Ctrl+A), copie e cole na conversa, ou
+   mande um print ou PDF dela.
+2. **Monte a árvore exatamente como no QConcursos**: a mesma ordem, os mesmos números e os
+   mesmos títulos. Não junte, não divida, não reescreva nem invente assuntos.
+   - Cada linha "4. Contratos em Geral" é um assunto (`number` "4"); cada "4.6 Contrato
+     Aleatório e Contrato Preliminar" é um subassunto dele (`number` "4.6"). Se houver um nível a
+     mais ("4.6.1"), ele fica embaixo do "4.6". No máximo 6 níveis, contando a disciplina.
+   - `number` vai sem o ponto final; `title` vai sem o número.
+   - `incidence` é o **nível de incidência** do assunto: o número de **Questões** que o
+     QConcursos mostra embaixo dele (não o de "Comentadas"), como inteiro, sem o ponto de milhar:
+     "Questões 1.625" vira `1625`. Serve só para ordenar os assuntos pelo que mais cai em prova;
+     não tem nada a ver com as questões do Memorize. O total da disciplina (o "Questões" do topo
+     da página, "20.206") vai no `incidence` da raiz do pedido. Se o texto não traz o número de um
+     assunto, deixe `incidence` de fora nele.
+   - Ignore o resto: "Comentadas", "Aulas", os links, os botões e as chamadas do site
+     ("Cadastre-se grátis", "O QC cobre toda matéria do concurso", "ESTUDE DE GRAÇA", "Hora de
+     praticar!"), o menu, o cabeçalho e o rodapé (Bancas, Concursos, Disciplinas...).
+   - O `title` da disciplina é o nome que o QConcursos dá ("Direito Civil"), e o `source` é o
+     endereço da página.
+3. **Confira** com o texto colado: nenhum assunto esquecido, a numeração em ordem, cada
+   subassunto embaixo do assunto certo, cada nível de incidência no assunto certo.
+4. **Grave** com `PUT /outline/disciplines`. Diga ao usuário quantos assuntos entraram.
+
+Mandar uma disciplina que já existe (achada pelo título, sem diferença de maiúsculas) **atualiza**
+a árvore dela: o assunto que já existe é achado pelo título, debaixo do mesmo pai, e fica com o
+mesmo `id` e com o que foi classificado nele (o número e a ordem passam a ser os novos). O assunto
+novo é criado, e o que não veio é apagado, mas só se nada foi classificado nele. Se algum assunto
+que ficou de fora já tem itens, o site recusa tudo (`422`) e lista quais. Então, para corrigir,
+mande sempre a disciplina inteira, não só o assunto mudado.
+
+### Classificar uma lei no sumário
+
+Pedido típico: "classifique o Código Civil no sumário".
+
+1. `GET /outline` lista as disciplinas, com o `id` de cada uma. Leia a árvore das que tratam da
+   lei com `GET /outline/disciplines/{id}` (para o Código Civil, Direito Civil; se a lei toca outra
+   área, como o consumidor ou o processo, leia essa também). Guarde as árvores: você vai usá-las
+   em todos os quadrados. Se nenhuma disciplina cadastrada trata da lei, avise o usuário e peça
+   para cadastrá-la antes (tudo sairia sem assunto).
+2. Ache a lei em `GET /legislations`.
+3. `GET /outline/next?legislation={uuid}` devolve o próximo quadrado (40 blocos) com item por
+   classificar: os `articles` (o texto de cada artigo que começa no quadrado), as `aulas` (com os
+   temas e o começo do texto), as `questions` (enunciado, alternativas e base legal) e os
+   `fichamentos`. Cada item tem uma `key`. Quando vier sem `square` (com `"complete": true`), a lei
+   terminou.
+4. **Classifique todos os itens do quadrado.** Para cada um, escolha de 1 a 5 assuntos, sempre os
+   **mais específicos** que cabem: o artigo sobre contrato aleatório vai para "4.6 Contrato
+   Aleatório e Contrato Preliminar", não para "Direito Civil" nem para "4. Contratos em Geral".
+   Não marque também os pais (o site já sabe que 4.6 está dentro de 4). Use mais de um assunto só
+   quando o item trata de fato de mais de um tema; pode ser de outra disciplina. Se nada no
+   sumário corresponde ao item, mande `"topics": []`: ele conta como revisado e não volta.
+   - **Artigo:** pelo que a regra diz, não só pelo título do capítulo da lei. O art. 458 (contrato
+     aleatório) fica em "4.6 Contrato Aleatório e Contrato Preliminar" mesmo estando no capítulo
+     das disposições gerais dos contratos.
+   - **Questão:** pelo que ela cobra (o enunciado e a alternativa correta), não pelo artigo citado
+     na base legal.
+   - **Aula e fichamento:** pelos temas que eles ensinam (`topics`, os títulos das seções), até 5.
+5. Grave com `POST /outline/classify` e volte ao passo 3. A resposta traz o andamento
+   (`squares_done` de `squares`).
+
+Ao parar, informe quantos quadrados e itens foram classificados, quantos ficaram sem assunto e
+quantos quadrados ainda faltam. Para refazer um quadrado (o usuário achou uma classificação
+errada, ou cadastrou depois a disciplina que faltava), peça-o com `&square=N`: os itens vêm com
+`"reviewed": true` e o novo envio substitui o anterior.
+
+O que entra na classificação: só o que está publicado e em dia. Aula, questão ou fichamento
+gravado depois volta a aparecer em `next`, no quadrado dele, para você classificar.
+
+### Rotas do sumário
+
+Todas em `$BASE` (`$MEMORIZE_URL/api/v1/admin/study-materials`), com os mesmos cabeçalhos.
+
+```bash
+curl -s -X PUT -H "Authorization: Bearer $MEMORIZE_TOKEN" -H "Accept: application/json" -H "Content-Type: application/json" --data-binary @disciplina.json "$BASE/outline/disciplines"
+```
+
+```json
+{
+  "title": "Direito Civil",
+  "source": "https://www.qconcursos.com/questoes-de-concursos/disciplinas/direito-direito-civil",
+  "skill_version": "4.6.1",
+  "incidence": 20206,
+  "topics": [
+    { "number": "1", "title": "Lei de Introdução às Normas do Direito Brasileiro (LINDB)", "incidence": 1625, "children": [
+      { "number": "1.1", "title": "Princípios Gerais de Direito Civil", "incidence": 403 }
+    ] },
+    { "number": "4", "title": "Contratos em Geral", "incidence": 1546, "children": [
+      { "number": "4.6", "title": "Contrato Aleatório e Contrato Preliminar", "incidence": 57 },
+      { "number": "4.7", "title": "Vícios Redibitórios e Evicção", "incidence": 276 }
+    ] }
+  ]
+}
+```
+
+Resposta `201` (disciplina nova) ou `200` (atualizada): `{ "message": "Disciplina cadastrada (oculta para os alunos): 5 assuntos.", "discipline": { "id": 1, "title": "Direito Civil", "visible": false, "incidence": 20206, "topics_count": 5, "classified_items": 0 }, "topics": [ … ] }`.
+Cada assunto em `topics`: `{ "id": 17, "number": "4.6", "title": "Contrato Aleatório e Contrato Preliminar", "incidence": 57, "path": "Direito Civil › 4. Contratos em Geral › 4.6 Contrato Aleatório e Contrato Preliminar", "children": [] }`.
+
+- `GET /outline`: as disciplinas (`id`, `title`, `source`, `visible`, `incidence`, `topics_count`,
+  `classified_items`), sem a árvore.
+- `GET /outline/disciplines/{id}`: a disciplina e a árvore dela.
+- `GET /outline/status?legislation={uuid}`: `squares`, `squares_done`, `next_square`, `complete`
+  e `items` (`total`, `reviewed`).
+
+```bash
+curl -s -H "Authorization: Bearer $MEMORIZE_TOKEN" -H "Accept: application/json" "$BASE/outline/next?legislation=UUID_DA_LEI"
+```
+
+```json
+{ "square": 12, "squares": 51, "squares_done": 11, "max_topics_per_item": 5,
+  "articles": [ { "key": "article:5012", "article_reference": "458", "text": "Art. 458. Se o contrato for aleatório…", "reviewed": false } ],
+  "aulas": [ { "key": "aula:9b1e…", "title": "Contratos aleatórios", "topics": ["Venda da esperança", "Venda da coisa esperada"], "excerpt": "…", "reviewed": false } ],
+  "questions": [ { "key": "question:4c2d…", "aula": "aula:9b1e…", "statement": "…", "options": { "A": "…" }, "legal_basis": "CC, art. 458", "reviewed": false } ],
+  "fichamentos": [ { "key": "fichamento:77aa…", "title": "…", "topics": ["…"], "excerpt": "…", "reviewed": false } ] }
+```
+
+```bash
+curl -s -X POST -H "Authorization: Bearer $MEMORIZE_TOKEN" -H "Accept: application/json" -H "Content-Type: application/json" --data-binary @classificacao.json "$BASE/outline/classify"
+```
+
+```json
+{ "legislation": "UUID_DA_LEI", "square": 12,
+  "items": [
+    { "key": "article:5012", "topics": [17] },
+    { "key": "question:4c2d…", "topics": [17, 18] },
+    { "key": "aula:9b1e…", "topics": [17] },
+    { "key": "fichamento:77aa…", "topics": [] }
+  ] }
+```
+
+Resposta `200`: `{ "message": "Quadrado 12 classificado: 4 itens, 4 ligações a assuntos.", "squares_done": 12, … }`.
 
 ## Erros comuns e como corrigir
 
@@ -728,3 +883,17 @@ Fase pulada não tem resumo para reescrever (`422`).
   fichamento cobre a fase inteira. Use os ids de `GET /fichamentos/next`.
 - **"já tem fichamento"**: outro agente gravou antes. Chame `GET /fichamentos/next` de novo.
 - **"O resumo do fichamento tem N palavras"**: reescreva entre 700 e 900 palavras (o site aceita de 450 a 1100).
+- **"não é um item do quadrado N"** (em `items.N.key`): use só as chaves que `GET /outline/next`
+  devolveu para aquele quadrado, e mande o `square` que veio com elas.
+- **"Faltam itens do quadrado"**: mande todos os itens do quadrado de uma vez, com `[]` nos que não
+  cabem em nenhum assunto.
+- **"Estes assuntos não existem no sumário"**: use os `id` de `GET /outline/disciplines/{id}`, não
+  os números do QConcursos ("4.6").
+- **"no máximo 5 assuntos"**: fique com os mais específicos.
+- **"aparece duas vezes no mesmo nível"**: dois irmãos com o mesmo título. Confira o texto colado;
+  se o QConcursos repete mesmo, deixe só um.
+- **"incidence" é o nível de incidência** (em `topics.N.incidence` ou `incidence`): mande um
+  inteiro (`1625`), não texto ("1.625 questões").
+- **"Estes assuntos já têm itens classificados e não vieram na lista"**: você mandou a disciplina
+  sem um assunto que já tem itens (ou mudou o título dele). Mande-o de novo com o mesmo título; se
+  o usuário quer mesmo tirá-lo, reclassifique antes os quadrados que o usam, sem ele.

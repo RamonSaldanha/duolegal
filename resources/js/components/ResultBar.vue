@@ -12,8 +12,10 @@ const props = withDefaults(
         correct: boolean;
         title?: string;
         buttonLabel?: string;
+        /** Largura do conteúdo, para acompanhar a coluna da tela (o padrão é a da fase). */
+        contentClass?: string;
     }>(),
-    { title: undefined, buttonLabel: 'Continuar' },
+    { title: undefined, buttonLabel: 'Continuar', contentClass: 'sm:w-[95%] lg:w-[50rem]' },
 );
 
 defineEmits<{ continue: [] }>();
@@ -32,7 +34,7 @@ onMounted(() => {
         "
         role="status"
     >
-        <div class="mx-auto w-full sm:w-[95%] lg:w-[50rem]">
+        <div class="mx-auto w-full" :class="contentClass">
             <div class="flex items-center gap-2.5">
                 <span
                     class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white"

@@ -53,6 +53,13 @@ class PhaseFichamento extends Model
         static::creating(function ($model) {
             $model->uuid = $model->uuid ?? (string) Str::uuid();
         });
+
+        // Endereço público (/estudos/{lei}/{slug}): nasce com o título e fica fixo depois
+        static::saving(function ($model) {
+            if (! $model->slug && $model->title) {
+                $model->slug = \App\Services\PublicStudyService::uniqueSlug($model->title);
+            }
+        });
     }
 
     public function legislation(): BelongsTo

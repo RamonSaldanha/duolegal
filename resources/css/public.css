@@ -1,0 +1,615 @@
+/* CSS das páginas públicas em Blade (landing, /leis, /estudos). Traz o tom papel e a família de
+   botões do app.css, mas compilado com tailwind.public.config.js, que só lê as views públicas. */
+@import './app.css';
+@config '../../tailwind.public.config.js';
+
+body {
+    font-family: theme('fontFamily.sans');
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+/* Âncoras (#como-funciona) param abaixo do cabeçalho fixo */
+html {
+    scroll-padding-top: 5rem;
+}
+
+/* ---------- Texto de lei (corrido, como no Planalto) ---------- */
+.lei p {
+    margin: 0 0 0.8em;
+    text-align: justify;
+    hyphens: auto;
+}
+.lei .is-gone {
+    color: theme('colors.gray.400');
+}
+.lei .rubrica {
+    margin: 2em 0 1em;
+    text-align: center;
+    font-family: theme('fontFamily.display');
+    font-weight: 700;
+    font-size: 0.95em;
+    line-height: 1.5;
+    text-transform: none;
+    color: theme('colors.gray.900');
+    white-space: pre-line;
+}
+.dark .lei .rubrica {
+    color: theme('colors.gray.100');
+}
+.lei a.dispositivo {
+    color: theme('colors.blue.700');
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    font-weight: 700;
+}
+.dark .lei a.dispositivo {
+    color: theme('colors.blue.400');
+}
+.lei a.dispositivo:hover {
+    text-decoration-thickness: 3px;
+}
+
+/* ---------- Texto das aulas e fichamentos (markdown já convertido em HTML pelo servidor) ---------- */
+.texto {
+    font-size: 1.125rem;
+    line-height: 1.75;
+    color: theme('colors.gray.800');
+}
+.dark .texto {
+    color: theme('colors.gray.200');
+}
+.texto > * + * {
+    margin-top: 1.1em;
+}
+.texto h2,
+.texto h3 {
+    font-family: theme('fontFamily.display');
+    font-weight: 700;
+    color: theme('colors.gray.900');
+    line-height: 1.3;
+    margin-top: 1.8em;
+}
+.dark .texto h2,
+.dark .texto h3,
+.dark .texto strong {
+    color: theme('colors.white');
+}
+.texto h2 {
+    font-size: 1.5rem;
+}
+.texto h3 {
+    font-size: 1.25rem;
+}
+.texto strong {
+    color: theme('colors.gray.900');
+}
+.texto ul,
+.texto ol {
+    padding-left: 1.4em;
+}
+.texto ul {
+    list-style: disc;
+}
+.texto ol {
+    list-style: decimal;
+}
+.texto li + li {
+    margin-top: 0.4em;
+}
+.texto blockquote {
+    border-left: 4px solid hsl(var(--primary));
+    padding: 0.2em 0 0.2em 1em;
+    color: theme('colors.gray.700');
+}
+.dark .texto blockquote {
+    color: theme('colors.gray.300');
+}
+.texto a {
+    text-decoration: underline;
+    text-decoration-color: hsl(var(--primary));
+    text-decoration-thickness: 3px;
+    text-underline-offset: 3px;
+}
+.texto table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 1rem;
+}
+.texto th,
+.texto td {
+    border: 1px solid theme('colors.gray.200');
+    padding: 0.5em 0.75em;
+    text-align: left;
+    vertical-align: top;
+}
+.dark .texto th,
+.dark .texto td {
+    border-color: theme('colors.gray.700');
+}
+.texto th {
+    background: theme('colors.gray.100');
+}
+.dark .texto th {
+    background: theme('colors.gray.800');
+}
+
+/* O fim do trecho liberado para quem não entrou: o texto some no fundo */
+.texto-corte {
+    position: relative;
+}
+.texto-corte::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 9rem;
+    background: linear-gradient(to bottom, rgb(248 246 241 / 0), theme('colors.gray.50'));
+    pointer-events: none;
+}
+.dark .texto-corte::after {
+    background: linear-gradient(to bottom, rgb(27 26 23 / 0), theme('colors.gray.900'));
+}
+
+/* ---------- Questões (partials/questions): a alternativa é um <label> com o rádio escondido,
+   então o escolhido sai do :checked, sem script. O resto (is-right, is-wrong, is-dim) é o
+   mz-choice do jogo. ---------- */
+.questao-opcao {
+    cursor: pointer;
+}
+fieldset:disabled .questao-opcao {
+    cursor: default;
+}
+.questao-opcao:has(input:checked):not(.is-right):not(.is-wrong) {
+    --c: var(--mz-choice);
+    --key: var(--mz-choice-ink);
+    background: var(--mz-choice-soft);
+}
+.questao-opcao:has(input:focus-visible) {
+    outline: 3px solid hsl(var(--ring));
+    outline-offset: 2px;
+}
+@media (hover: hover) {
+    fieldset:not(:disabled) .questao-opcao:not(:has(input:checked)):hover {
+        background: hsl(var(--secondary));
+    }
+}
+fieldset:not(:disabled) .questao-opcao:active {
+    translate: 0 4px;
+    box-shadow:
+        inset 0 0 0 2px var(--c),
+        0 0 0 var(--c);
+}
+
+/* ---------- Menu do celular e perguntas (<details>, sem JavaScript) ---------- */
+.menu-celular > summary,
+.faq > summary {
+    list-style: none;
+    cursor: pointer;
+}
+.menu-celular > summary::-webkit-details-marker,
+.faq > summary::-webkit-details-marker {
+    display: none;
+}
+.faq[open] .faq-sinal {
+    rotate: 180deg;
+}
+
+/* ---------- Landing: as telas do jogo em HTML ---------- */
+
+/* Marca-texto: o grifo do site (HighlightMark.vue), um traço amarelo na metade de baixo da
+   palavra. Feito com o fundo, e não com um ::before, para o grifo acompanhar a quebra de linha.
+   No título de cima o traço passa da esquerda para a direita uma vez, ao abrir. */
+.lp-mark {
+    margin: 0 -4px;
+    padding: 0 4px;
+    background: linear-gradient(var(--mz-brand-mark), var(--mz-brand-mark)) no-repeat 0 calc(100% - 0.3em) / 100% 0.42em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+/* Em fundo sempre escuro (a chamada do fim), o tom escuro do grifo */
+.lp-mark-on-dark {
+    --mz-brand-mark: #7c6522;
+}
+.lp-mark-swipe {
+    animation: lp-mark-swipe 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.3s backwards;
+}
+@keyframes lp-mark-swipe {
+    from {
+        background-size: 0 0.42em;
+    }
+}
+
+/* A fase (BetaPlay/Phase.vue e ActiveChallenge.vue). O estado normal é o do fim, já verificado;
+   as animações mostram os passos antes dele: até 1,4 s a lacuna vazia "(...)", aos 1,4 s a palavra
+   sai do banco e entra nela, aos 2,8 s a pessoa verifica e a barra do resultado sobe. Sem
+   movimento (prefers-reduced-motion), fica o estado do fim. */
+.lp-phase {
+    --chip-bg: #fff;
+    --chip-ink: theme('colors.gray.900');
+    --chip-edge: theme('colors.gray.300');
+    --gap-bg: #fffbcd;
+    --gap-ink: #8e7e26;
+    --ok-bg: rgb(220 252 231 / 0.6);
+    --ok-ink: theme('colors.green.700');
+    --slot: theme('colors.gray.200');
+}
+.dark .lp-phase {
+    --chip-bg: theme('colors.gray.700');
+    --chip-ink: #fff;
+    --chip-edge: theme('colors.gray.600');
+    --gap-bg: #242424;
+    --gap-ink: #fffbcd;
+    --ok-bg: rgb(20 83 45 / 0.3);
+    --ok-ink: theme('colors.green.300');
+    --slot: theme('colors.gray.700');
+}
+.lp-energy {
+    color: var(--mz-brand-edge);
+}
+
+/* Palavra certa de um bloco já feito (CompletedSegment) */
+.lp-done {
+    margin: 0 0.125rem;
+    border-radius: 999px;
+    padding: 0.125rem 0.625rem;
+    background: rgb(220 252 231 / 0.6);
+    color: rgb(21 128 61 / 0.7);
+    font-weight: 700;
+}
+.dark .lp-done {
+    background: rgb(20 83 45 / 0.3);
+    color: rgb(134 239 172 / 0.7);
+}
+
+/* Lacuna: vazia, preenchida (a palavra como botão) e verificada (verde) */
+.lp-slot {
+    display: inline-block;
+    margin: 0 0.125rem;
+    border-radius: 999px;
+    padding: 0.125rem 0.625rem;
+    background: var(--ok-bg);
+    color: var(--ok-ink);
+    font-size: 1em;
+    font-weight: 700;
+    line-height: 1.35;
+}
+.lp-slot-1 {
+    animation: lp-slot-filled 2.8s linear;
+}
+.lp-slot-2 {
+    animation: lp-slot-fill 2.8s linear;
+}
+.lp-slot-dots {
+    font-size: 0;
+    animation: lp-until-half 2.8s linear;
+}
+.lp-slot-word {
+    animation: lp-from-half 2.8s linear;
+}
+@keyframes lp-slot-filled {
+    0%,
+    100% {
+        margin: 0 0.15em;
+        border-radius: 0.5rem;
+        padding: 2px calc(0.45em + 2px);
+        background: var(--chip-bg);
+        color: var(--chip-ink);
+        font-size: 0.85em;
+        box-shadow:
+            inset 0 0 0 2px var(--chip-edge),
+            0 3px 0 var(--chip-edge);
+    }
+}
+@keyframes lp-slot-fill {
+    0%,
+    49.9% {
+        margin: 0 0.125rem;
+        border-radius: 0.375rem;
+        padding: 0.125rem 0.25rem;
+        background: var(--gap-bg);
+        color: var(--gap-ink);
+        font-size: 1em;
+        font-weight: 600;
+        box-shadow: none;
+    }
+    50%,
+    100% {
+        margin: 0 0.15em;
+        border-radius: 0.5rem;
+        padding: 2px calc(0.45em + 2px);
+        background: var(--chip-bg);
+        color: var(--chip-ink);
+        font-size: 0.85em;
+        font-weight: 700;
+        box-shadow:
+            inset 0 0 0 2px var(--chip-edge),
+            0 3px 0 var(--chip-edge);
+    }
+}
+@keyframes lp-until-half {
+    0%,
+    49.9% {
+        font-size: 1em;
+    }
+    50%,
+    100% {
+        font-size: 0;
+    }
+}
+@keyframes lp-from-half {
+    0%,
+    49.9% {
+        font-size: 0;
+    }
+    50%,
+    100% {
+        font-size: 1em;
+    }
+}
+
+/* Banco de palavras: a usada deixa o lugar vazio (cinza) */
+.lp-chip {
+    display: inline-block;
+    border: 2px solid var(--chip-edge);
+    border-radius: 0.5rem;
+    padding: 0.2em 0.6em;
+    background: var(--chip-bg);
+    color: var(--chip-ink);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.35;
+    box-shadow: 0 3px 0 var(--chip-edge);
+}
+.lp-bank-slot {
+    background: var(--slot);
+    animation: lp-slot-open 2.8s linear;
+}
+.lp-bank-word {
+    visibility: hidden;
+    animation: lp-shown-until-half 2.8s linear;
+}
+@keyframes lp-slot-open {
+    0%,
+    49.9% {
+        background: transparent;
+    }
+    50%,
+    100% {
+        background: var(--slot);
+    }
+}
+@keyframes lp-shown-until-half {
+    0%,
+    49.9% {
+        visibility: visible;
+    }
+    50%,
+    100% {
+        visibility: hidden;
+    }
+}
+
+/* Verificar: desligado até a lacuna encher; no fim, afunda (o toque) */
+.lp-verify {
+    animation: lp-verify 2.8s linear;
+}
+@keyframes lp-verify {
+    0%,
+    49.9% {
+        background: var(--mz-off);
+        color: var(--mz-off-ink);
+        box-shadow: 0 3px 0 var(--mz-off-edge);
+        translate: 0 0;
+    }
+    50%,
+    91.9% {
+        background: hsl(var(--primary));
+        color: hsl(var(--primary-foreground));
+        box-shadow: 0 3px 0 var(--mz-brand-edge);
+        translate: 0 0;
+    }
+    92%,
+    100% {
+        background: hsl(var(--primary));
+        color: hsl(var(--primary-foreground));
+        box-shadow: 0 0 0 var(--mz-brand-edge);
+        translate: 0 3px;
+    }
+}
+
+/* Os controles saem e a barra do resultado (ResultBar) sobe no lugar */
+.lp-controls {
+    visibility: hidden;
+    animation: lp-shown 2.8s linear;
+}
+.lp-result {
+    animation:
+        lp-hidden 2.8s linear,
+        lp-bar-in 0.2s ease-out 2.8s backwards;
+}
+.lp-progress {
+    animation: lp-progress 0.5s ease 2.8s backwards;
+}
+@keyframes lp-shown {
+    0%,
+    100% {
+        visibility: visible;
+    }
+}
+@keyframes lp-hidden {
+    0%,
+    100% {
+        visibility: hidden;
+    }
+}
+@keyframes lp-bar-in {
+    from {
+        translate: 0 100%;
+    }
+}
+@keyframes lp-progress {
+    from {
+        width: 40%;
+    }
+}
+
+/* O mapa (BetaPlay/Map.vue), com U = 50 */
+.lp-section-card {
+    box-shadow: 0 4px 0 0 theme('colors.gray.200');
+}
+.dark .lp-section-card {
+    box-shadow: 0 4px 0 0 theme('colors.gray.700');
+}
+.lp-node {
+    position: absolute;
+    z-index: 1;
+    width: 75px;
+    height: 75px;
+    translate: -50% -50%;
+}
+.lp-face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 24%;
+}
+.lp-face-done {
+    background: theme('colors.green.500');
+    color: #fff;
+    box-shadow: 0 6px 0 0 #15803d;
+}
+.lp-face-locked {
+    background: theme('colors.gray.200');
+    color: theme('colors.gray.400');
+    box-shadow: 0 6px 0 0 theme('colors.gray.300');
+}
+.dark .lp-face-locked {
+    background: theme('colors.gray.700');
+    color: theme('colors.gray.500');
+    box-shadow: 0 6px 0 0 theme('colors.gray.800');
+}
+.lp-face-fich {
+    border-radius: 50%;
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+    box-shadow: 0 6px 0 0 var(--mz-brand-edge);
+}
+.lp-fich-track {
+    stroke: var(--mz-brand-edge);
+}
+.lp-fich-ring {
+    stroke: hsl(var(--primary-foreground));
+}
+
+/* Quadrado atual: a face com a moldura que pisca, folga de 10 px e a borda de baixo de 6 px */
+.lp-node-current {
+    width: 95px;
+    height: 101px;
+}
+.lp-frame {
+    position: absolute;
+    inset: 0;
+    border: 4px solid theme('colors.blue.400');
+    border-radius: 28px;
+    background: #fff;
+    animation: lp-frame 1.6s ease-in-out infinite;
+}
+.dark .lp-frame {
+    background: theme('colors.gray.900');
+    animation-name: lp-frame-dark;
+}
+.lp-face-current {
+    inset: 10px 10px 16px;
+    border-radius: 18px;
+    background: theme('colors.blue.500');
+    box-shadow: 0 6px 0 0 #1d4ed8;
+}
+@keyframes lp-frame {
+    0%,
+    100% {
+        border-color: theme('colors.blue.200');
+    }
+    50% {
+        border-color: theme('colors.blue.500');
+    }
+}
+@keyframes lp-frame-dark {
+    0%,
+    100% {
+        border-color: theme('colors.blue.900');
+    }
+    50% {
+        border-color: theme('colors.blue.400');
+    }
+}
+
+/* Leitura guiada: um bloco de palavras acende por vez, em volta */
+.lp-reading span {
+    opacity: 0.2;
+    animation: lp-read 9.6s linear infinite;
+    animation-delay: calc(var(--i) * 0.6s);
+}
+@keyframes lp-read {
+    0%,
+    7% {
+        opacity: 1;
+    }
+    9%,
+    100% {
+        opacity: 0.2;
+    }
+}
+
+/* Anel da pesquisa: enche quando aparece (o script da landing tira o is-waiting) */
+.lp-ring {
+    transition: stroke-dashoffset 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lp-ring.is-waiting {
+    stroke-dashoffset: 565.48;
+}
+
+/* Faixa de leis: duas fileiras correndo em sentidos opostos. Cada fileira
+   tem a lista duas vezes; andar metade da largura (mais meio vão) emenda o
+   fim no começo, sem buraco. Para ao passar o mouse. */
+.lp-marquee {
+    animation: lp-marquee 60s linear infinite;
+    padding-bottom: 6px;
+}
+.lp-marquee-reverse {
+    animation-direction: reverse;
+    animation-duration: 75s;
+}
+.lp-marquee-wrap:hover .lp-marquee {
+    animation-play-state: paused;
+}
+@keyframes lp-marquee {
+    to {
+        transform: translateX(calc(-50% - 6px));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lp-marquee,
+    .lp-mark-swipe,
+    .lp-slot,
+    .lp-slot-dots,
+    .lp-slot-word,
+    .lp-bank-slot,
+    .lp-bank-word,
+    .lp-verify,
+    .lp-controls,
+    .lp-result,
+    .lp-progress,
+    .lp-frame {
+        animation: none;
+    }
+    .lp-reading span {
+        animation: none;
+        opacity: 1;
+    }
+    .lp-ring {
+        transition: none;
+    }
+}

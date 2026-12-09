@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\LegalReferenceController as AdminLegalReferenceController;
 use App\Http\Controllers\Api\LawArticleApiController;
+use App\Http\Controllers\Api\V1\Admin\OutlineController;
 use App\Http\Controllers\Api\V1\Admin\StudyMaterialController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\DisciplineProgressController;
@@ -149,4 +150,13 @@ Route::prefix('v1/admin/study-materials')
         Route::get('/fichamentos', [StudyMaterialController::class, 'listFichamentos']);
         Route::get('/fichamentos/{fichamento}', [StudyMaterialController::class, 'showFichamento'])->whereUuid('fichamento');
         Route::put('/fichamentos/{fichamento}', [StudyMaterialController::class, 'updateFichamento'])->whereUuid('fichamento');
+        // O sumário do site (um só, no modelo do QConcursos): cadastrar os assuntos de cada
+        // disciplina e classificar neles os artigos, as questões, as aulas e os fichamentos,
+        // um quadrado por vez
+        Route::get('/outline', [OutlineController::class, 'index']);
+        Route::put('/outline/disciplines', [OutlineController::class, 'save']);
+        Route::get('/outline/disciplines/{discipline}', [OutlineController::class, 'show'])->whereNumber('discipline');
+        Route::get('/outline/status', [OutlineController::class, 'status']);
+        Route::get('/outline/next', [OutlineController::class, 'next']);
+        Route::post('/outline/classify', [OutlineController::class, 'classify']);
     });

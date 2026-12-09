@@ -55,6 +55,11 @@ class BetaPlayController extends LegislationPlayController
 
     public function betaMap(Request $request)
     {
+        // Cadastrou-se no meio de uma leitura e voltou ao texto: o onboarding vem agora.
+        if ($request->session()->get(OnboardingController::PENDING) && Auth::user()->onboarding_completed_at === null) {
+            return redirect()->route('onboarding.show');
+        }
+
         return Inertia::render('BetaPlay/Map', $this->mapPayload(Auth::user(), $request));
     }
 
