@@ -177,6 +177,27 @@ test('o agente classifica um quadrado por vez, com todos os itens dele', functio
         ->and(OutlineItem::where('outline_topic_id', $penal['Crimes contra a vida'])->count())->toBe(1);
 });
 
+test('o material recém-gravado é classificado na hora, pelo bloco do quadrado', function () {
+    $legislation = studyLegislation(85);
+    $token = outlineToken();
+    saveDiscipline($this, $token);
+    studyMaterial($legislation, 0, 39);
+    $fresh = studyMaterial($legislation, 40, 79);
+    $blocks = App\Models\LegislationSegment::where('legislation_id', $legislation->id)->orderBy('char_start')->pluck('id');
+
+    // O quadrado 1 ainda tem item por classificar, mas o block leva ao quadrado do material novo
+    $this->withToken($token)->getJson(OUTLINE_API."/next?legislation={$legislation->uuid}")->assertJsonPath('square', 1);
+    $this->withToken($token)->getJson(OUTLINE_API."/next?legislation={$legislation->uuid}&block={$fresh->last_block_id}")->assertOk()
+        ->assertJsonPath('square', 2)
+        ->assertJsonPath('aulas.0.key', 'aula:'.$fresh->uuid);
+    $this->withToken($token)->getJson(OUTLINE_API."/next?legislation={$legislation->uuid}&block={$blocks[80]}")->assertJsonPath('square', 3);
+
+    $other = studyLegislation(5, 'Outra lei');
+    $foreign = App\Models\LegislationSegment::where('legislation_id', $other->id)->value('id');
+    $this->withToken($token)->getJson(OUTLINE_API."/next?legislation={$legislation->uuid}&block={$foreign}")
+        ->assertStatus(422)->assertJsonValidationErrors(['block']);
+});
+
 test('rascunho não entra na classificação, e a lei termina quando tudo foi revisado', function () {
     $legislation = studyLegislation(3);
     studyMaterial($legislation, 0, 2, StudyMaterial::STATUS_DRAFT);

@@ -383,6 +383,16 @@ class OutlineService
         return $squares;
     }
 
+    /** O quadrado (a partir de 1) em que fica o bloco da lei, ou null se o bloco não é dela. */
+    public function squareOfBlock(Legislation $law, int $blockId): ?int
+    {
+        $ids = DB::table('legislation_segments')->where('legislation_id', $law->id)->where('is_block', true)
+            ->orderBy('char_start')->orderBy('id')->pluck('id')->all();
+        $index = array_search($blockId, $ids, true);
+
+        return $index === false ? null : intdiv($index, StudyMaterialService::SQUARE_BLOCKS) + 1;
+    }
+
     /** As chaves já revisadas no sumário, para a lei. */
     public function reviewedKeys(Legislation $law): array
     {

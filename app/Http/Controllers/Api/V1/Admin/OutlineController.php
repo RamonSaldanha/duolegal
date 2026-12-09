@@ -83,12 +83,19 @@ class OutlineController extends Controller
         ] + $this->service->status($law));
     }
 
-    /** O próximo quadrado da lei com item por classificar (ou o `square` pedido, para refazer). */
+    /**
+     * O próximo quadrado da lei com item por classificar, o `square` pedido (para refazer) ou o
+     * quadrado do `block` (o last_block_id do material recém-gravado, para classificá-lo na hora).
+     */
     public function next(Request $request): JsonResponse
     {
         $law = $this->findLegislation($request->query('legislation'));
         $status = $this->service->status($law);
         $square = $request->filled('square') ? (int) $request->query('square') : $status['next_square'];
+        if ($request->filled('block')) {
+            $square = $this->service->squareOfBlock($law, (int) $request->query('block'))
+                ?? throw ValidationException::withMessages(['block' => 'Este bloco não é da lei. Use o last_block_id devolvido por GET /next da mesma lei.']);
+        }
 
         $base = ['legislation' => ['uuid' => $law->uuid, 'title' => $law->title]] + $status;
 

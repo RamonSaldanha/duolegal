@@ -5,7 +5,7 @@ description: Gera material de estudo (um resumo em markdown e até seis questõe
 
 # Gerar material de estudo
 
-Versão da skill: **4.6.1** (envie este valor em `skill_version`).
+Versão da skill: **4.7.0** (envie este valor em `skill_version`).
 
 Você vai ler os dispositivos de uma lei, um quadrado do mapa por vez (até 40 blocos), escrever
 para cada quadrado um resumo e até seis questões, e gravar tudo no site. No jogo, o material é o
@@ -22,8 +22,9 @@ palavras voltada para a prova, que o aluno lê depois de concluir a fase e sobre
 próprias palavras. Ficam numa bolinha ao lado do mapa. Escreva os 4 fichamentos logo depois de
 gravar o material do quadrado (seção "Fichamentos").
 
-A skill também mantém o **sumário** de assuntos do site (no modelo do QConcursos) e classifica nele o que
-já existe de uma lei. É outro trabalho, com outras rotas: veja a seção "Sumário".
+A skill também mantém o **sumário** de assuntos do site (no modelo do QConcursos). O conteúdo novo
+entra nele na hora: depois dos fichamentos, você classifica o quadrado que acabou de gravar (passo 10
+do ciclo). O que já existia antes é classificado num pedido à parte: veja a seção "Sumário".
 
 ## Configuração
 
@@ -55,7 +56,10 @@ Accept: application/json
 2. **Identificar a lei pedida** pelo título ("CF88" é a Constituição Federal de 1988). Se houver
    mais de uma candidata, ou nenhuma, pergunte ao usuário qual é.
 3. **Ver o andamento:** `GET /status?legislation={uuid}`. Guarde `questions_by_board` para
-   equilibrar as bancas.
+   equilibrar as bancas. Veja também o sumário: `GET /outline` lista as disciplinas cadastradas.
+   Se alguma trata da lei (para o Código Civil, Direito Civil), leia a árvore dela com
+   `GET /outline/disciplines/{id}` e guarde-a para o passo 10. Se nenhuma trata, pule o passo 10
+   e diga ao usuário, no fim, que o conteúdo ficou sem assunto até a disciplina ser cadastrada.
 4. **Buscar os próximos blocos:** `GET /next?legislation={uuid}`. Se vier `"complete": true`, a
    lei terminou: avise o usuário e pare.
 5. **Ler o trecho inteiro** e decidir o que ele cobre (regras abaixo).
@@ -68,7 +72,14 @@ Accept: application/json
    devolve as fases do quadrado que ainda não têm fichamento. Escreva um para cada fase (seção
    "Fichamentos") e grave todos de uma vez com `POST /fichamentos`. Quadrado pulado também tem
    fases: pule-as em `POST /fichamentos` com `skip_reason`.
-10. **Repetir** a partir do passo 4. Atualize de cabeça a contagem de bancas a cada material; a
+10. **Classificar o quadrado no sumário** (se a disciplina da lei está cadastrada):
+   `GET /outline/next?legislation={uuid}&block={last_block_id}` devolve o quadrado que você acabou
+   de gravar, com os artigos, a Aula, as questões e os fichamentos dele. Classifique todos os itens
+   e grave com `POST /outline/classify`, pelas regras da seção "Classificar uma lei no sumário"
+   (passo 4 dela). Você acabou de ler esses blocos e de escrever esse conteúdo: aproveite para
+   escolher os assuntos mais específicos. Material gravado como rascunho (`"status": "draft"`) não
+   vem para classificar; ele entra quando for publicado, num pedido de classificação à parte.
+11. **Repetir** a partir do passo 4. Atualize de cabeça a contagem de bancas a cada material; a
    cada 10 materiais, chame `GET /status` de novo.
 
 **Só os fichamentos.** Quando o usuário pedir para completar os fichamentos (por exemplo,
@@ -78,6 +89,8 @@ Accept: application/json
 Aula (o material) e ainda tem fase sem fichamento, com o resumo da Aula em `aula.summary` como
 referência. Quando vier `"complete": true`, chame sem `with_aula` para completar o resto da lei.
 Não mexa na Aula, nas questões nem no progresso dos alunos: só os fichamentos são gravados.
+Depois de gravar os fichamentos de cada quadrado, classifique-o no sumário como no passo 10
+(com `&square=` e o `square` que `GET /fichamentos/next` devolveu), se a disciplina da lei está cadastrada.
 
 **Reescrever fichamentos.** Quando o usuário pedir para reescrever, aumentar ou corrigir
 fichamentos já gravados (por exemplo, os curtos demais, gravados antes da 4.3.0), liste-os com
@@ -554,7 +567,7 @@ curl -s -X POST -H "Authorization: Bearer $MEMORIZE_TOKEN" -H "Accept: applicati
   "title": "Nacionalidade: brasileiros natos e naturalizados",
   "summary": "Todo Estado precisa dizer quem são os seus nacionais …\n\n## Brasileiro nato: o sangue e o solo\n\n…",
   "generated_by_model": "nome-do-modelo-que-você-é",
-  "skill_version": "4.6.1",
+  "skill_version": "4.7.0",
   "questions": [
     {
       "board": "cebraspe",
@@ -637,7 +650,7 @@ curl -s -X PUT -H "Authorization: Bearer $MEMORIZE_TOKEN" -H "Accept: applicatio
 ```
 
 ```json
-{ "title": "Cláusulas especiais da compra e venda", "summary": "Imagine vender …", "generated_by_model": "nome-do-modelo-que-você-é", "skill_version": "4.6.1" }
+{ "title": "Cláusulas especiais da compra e venda", "summary": "Imagine vender …", "generated_by_model": "nome-do-modelo-que-você-é", "skill_version": "4.7.0" }
 ```
 
 Resposta `200`: `{ "message": "Aula reescrita. …", "material": { "uuid": "…", "words": 1980, … } }`.
@@ -676,7 +689,7 @@ curl -s -X POST -H "Authorization: Bearer $MEMORIZE_TOKEN" -H "Accept: applicati
 {
   "legislation": "UUID_DA_LEI",
   "generated_by_model": "nome-do-modelo-que-você-é",
-  "skill_version": "4.6.1",
+  "skill_version": "4.7.0",
   "fichamentos": [
     { "first_block_id": 5012, "last_block_id": 5021, "title": "Brasileiro nato", "summary": "**Brasileiro nato** é …\n\n> **Caso.** …" },
     { "first_block_id": 5022, "last_block_id": 5031, "skip_reason": "Só dispositivos revogados" }
@@ -710,7 +723,7 @@ curl -s -X PUT -H "Authorization: Bearer $MEMORIZE_TOKEN" -H "Accept: applicatio
 ```
 
 ```json
-{ "title": "Brasileiro nato", "summary": "**Brasileiro nato** é …", "generated_by_model": "nome-do-modelo-que-você-é", "skill_version": "4.6.1" }
+{ "title": "Brasileiro nato", "summary": "**Brasileiro nato** é …", "generated_by_model": "nome-do-modelo-que-você-é", "skill_version": "4.7.0" }
 ```
 
 Resposta `200`: `{ "message": "Fichamento reescrito.", "fichamento": { "uuid": "…", "words": 248, … } }`.
@@ -769,7 +782,10 @@ mande sempre a disciplina inteira, não só o assunto mudado.
 
 ### Classificar uma lei no sumário
 
-Pedido típico: "classifique o Código Civil no sumário".
+Pedido típico: "classifique o Código Civil no sumário". Serve para o que já existia antes de o
+conteúdo novo passar a ser classificado na hora (passo 10 do ciclo), ou que foi gravado sem a
+disciplina cadastrada: o site devolve só os quadrados que ainda têm item por classificar, então
+o que já foi classificado não volta.
 
 1. `GET /outline` lista as disciplinas, com o `id` de cada uma. Leia a árvore das que tratam da
    lei com `GET /outline/disciplines/{id}` (para o Código Civil, Direito Civil; se a lei toca outra
@@ -817,7 +833,7 @@ curl -s -X PUT -H "Authorization: Bearer $MEMORIZE_TOKEN" -H "Accept: applicatio
 {
   "title": "Direito Civil",
   "source": "https://www.qconcursos.com/questoes-de-concursos/disciplinas/direito-direito-civil",
-  "skill_version": "4.6.1",
+  "skill_version": "4.7.0",
   "incidence": 20206,
   "topics": [
     { "number": "1", "title": "Lei de Introdução às Normas do Direito Brasileiro (LINDB)", "incidence": 1625, "children": [
@@ -839,6 +855,10 @@ Cada assunto em `topics`: `{ "id": 17, "number": "4.6", "title": "Contrato Aleat
 - `GET /outline/disciplines/{id}`: a disciplina e a árvore dela.
 - `GET /outline/status?legislation={uuid}`: `squares`, `squares_done`, `next_square`, `complete`
   e `items` (`total`, `reviewed`).
+- `GET /outline/next?legislation={uuid}`: o próximo quadrado com item por classificar. Com
+  `&block={last_block_id}`, o quadrado desse bloco (o que você acabou de gravar, passo 10 do
+  ciclo); com `&square=N`, o quadrado N (para refazer). Nos dois, os itens já classificados vêm
+  com `"reviewed": true`, e o envio substitui o anterior.
 
 ```bash
 curl -s -H "Authorization: Bearer $MEMORIZE_TOKEN" -H "Accept: application/json" "$BASE/outline/next?legislation=UUID_DA_LEI"
