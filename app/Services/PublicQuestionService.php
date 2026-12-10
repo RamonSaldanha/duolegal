@@ -6,6 +6,7 @@ use App\Models\Legislation;
 use App\Models\OutlineItem;
 use App\Models\StudyMaterial;
 use App\Models\StudyQuestion;
+use App\Services\Concerns\RemembersPerRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -26,6 +27,8 @@ use Illuminate\Support\Str;
  */
 class PublicQuestionService
 {
+    use RemembersPerRequest;
+
     public function __construct(private PublicLawService $laws, private PublicStudyService $studies, private OutlineService $outline) {}
 
     /**
@@ -35,6 +38,11 @@ class PublicQuestionService
      * @return Collection<int, array{uuid: string, slug: string, board: string, type: string, statement: string, options: array<string, string>, material_id: int, material_slug: string, material_title: string, law_id: int, law_slug: string, law_title: string, keys: array<int, string>, articles: array<int, array{key: string, label: string}>}>
      */
     public function all(): Collection
+    {
+        return $this->perRequest('public-questions', fn () => $this->loadAll());
+    }
+
+    private function loadAll(): Collection
     {
         $aulas = $this->studies->posts()->where('type', PublicStudyService::TYPE_AULA)->values();
         if ($aulas->isEmpty()) {

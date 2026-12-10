@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Legislation;
 use App\Models\PhaseFichamento;
 use App\Models\StudyMaterial;
+use App\Services\Concerns\RemembersPerRequest;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -25,6 +26,8 @@ use League\CommonMark\Parser\MarkdownParser;
  */
 class PublicStudyService
 {
+    use RemembersPerRequest;
+
     public const TYPE_AULA = 'aula';
 
     public const TYPE_FICHAMENTO = 'fichamento';
@@ -60,6 +63,11 @@ class PublicStudyService
      * @return Collection<int, array{type: string, id: int, slug: string, title: string, law_id: int, law_slug: string, law_title: string, excerpt: string, minutes: int, from: int, to: int, published_at: ?string}>
      */
     public function posts(): Collection
+    {
+        return $this->perRequest('public-study-posts', fn () => $this->loadPosts());
+    }
+
+    private function loadPosts(): Collection
     {
         $version = collect(['study_materials', 'phase_fichamentos'])
             ->map(fn ($table) => DB::table($table)->selectRaw('count(*) as total, max(updated_at) as changed')->first())

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\LawArticle;
 use App\Models\Legislation;
 use App\Models\LegislationSegment;
+use App\Services\Concerns\RemembersPerRequest;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
@@ -23,6 +24,8 @@ use Illuminate\Support\Facades\Cache;
  */
 class PublicLawService
 {
+    use RemembersPerRequest;
+
     /** Artigos por página na lista de uma lei */
     public const ARTICLES_PER_PAGE = 100;
 
@@ -46,6 +49,11 @@ class PublicLawService
 
     /** Leis publicadas, com o total de artigos, em ordem de título. */
     public function laws(): Collection
+    {
+        return $this->perRequest('public-laws', fn () => $this->loadLaws());
+    }
+
+    private function loadLaws(): Collection
     {
         // Em cache por 10 minutos: o rodapé de toda página pública usa a lista
         return collect(Cache::remember('public-laws', now()->addMinutes(10), fn () => Legislation::where('status', 'published')
@@ -74,6 +82,11 @@ class PublicLawService
      * @return array<int, array{key: string, label: string, start: int, end: ?int, preview: string}>
      */
     public function articles(Legislation $law): array
+    {
+        return $this->perRequest("public-law-articles:{$law->id}", fn () => $this->loadArticles($law));
+    }
+
+    private function loadArticles(Legislation $law): array
     {
         $version = LegislationSegment::where('legislation_id', $law->id)
             ->where('is_block', true)

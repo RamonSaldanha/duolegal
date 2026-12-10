@@ -19,8 +19,17 @@ return Application::configure(basePath: dirname(__DIR__))
             AddLinkHeadersForPreloadedAssets::class,
             \App\Http\Middleware\LeaveInertiaForBlade::class,
         ]);
+        // Páginas públicas sem cookie (robôs, primeira visita) não gravam sessão no banco
+        $middleware->web(replace: [
+            \Illuminate\Session\Middleware\StartSession::class => \App\Http\Middleware\StartSessionUnlessGuestPage::class,
+        ]);
         // "Cancelar inscrição" do Gmail/Outlook chega sem token CSRF; a rota é protegida por assinatura.
         $middleware->validateCsrfTokens(except: ['emails/sair/*']);
+        // Acesso pelo Tailscale Serve (https na frente, http até o artisan serve): confia no proxy local
+        // para o Laravel montar os links com https. Só liga com TAILSCALE_HOST no .env.
+        if (env('TAILSCALE_HOST')) {
+            $middleware->trustProxies(at: '127.0.0.1');
+        }
         $middleware->alias([
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
             'stripe' => \App\Http\Middleware\StripeWebhookMiddleware::class,
