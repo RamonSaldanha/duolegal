@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Nova versão do Memorize Direito (carrossel e imagens do e-mail)</title>
+<link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700" rel="stylesheet">
+<link href="ui.css" rel="stylesheet">
+<style>
+body { background: #d8d3c8; padding: 40px 60px; width: 1200px; }
+.slide { position: relative; width: 1080px; height: 1350px; overflow: hidden; background: var(--paper); margin-bottom: 40px; }
+.slide.y { background: var(--yellow); }
+.mail { position: relative; width: 1200px; overflow: hidden; margin-bottom: 40px; }
+.kick { position: absolute; left: 80px; top: 86px; display: flex; align-items: center; gap: 16px; font-size: 34px; font-weight: 700; color: var(--muted); }
+.kick i { font-style: normal; width: 58px; height: 58px; border-radius: 50%; background: var(--ink); color: var(--yellow); display: grid; place-items: center; font-size: 30px; }
+.h2 { position: absolute; left: 80px; right: 80px; top: 170px; font-size: 84px; line-height: 1.05; font-weight: 700; letter-spacing: -0.03em; }
+.p { position: absolute; left: 80px; right: 90px; font-size: 38px; line-height: 1.4; font-weight: 500; color: var(--ink-2); }
+.pw { position: absolute; transform-origin: 0 0; }
+.pw .phone { position: relative; }
+.page { position: absolute; right: 70px; bottom: 64px; font-size: 30px; font-weight: 700; color: var(--muted); }
+.swipe { position: absolute; right: 70px; bottom: 70px; display: flex; align-items: center; gap: 14px; font-size: 36px; font-weight: 700; }
+.combo-word { font-weight: 700; line-height: 1; white-space: nowrap; letter-spacing: 0.04em; color: var(--yellow); -webkit-text-stroke: 0.09em var(--yellow-edge); paint-order: stroke fill; text-shadow: 0 0.08em 0 var(--yellow-edge); }
+.feat span { display: inline-flex; align-items: center; gap: 20px; background: #fff; border-radius: 999px; padding: 16px 38px 16px 18px; font-size: 42px; font-weight: 700; box-shadow: 0 8px 0 var(--yellow-edge); }
+.feat i { font-style: normal; width: 58px; height: 58px; border-radius: 50%; background: var(--ink); color: var(--yellow); display: grid; place-items: center; font-size: 30px; }
+.rule { position: absolute; left: 80px; width: 920px; height: 112px; background: #fff; border: 3px solid var(--line); box-shadow: 0 7px 0 var(--line); border-radius: 30px; display: flex; align-items: center; gap: 24px; padding: 0 28px; font-size: 38px; font-weight: 700; }
+.rule .ic { width: 68px; height: 68px; border-radius: 20px; display: grid; place-items: center; flex: none; }
+.rcard { position: absolute; background: #fff; border: 3px solid var(--line); box-shadow: 0 8px 0 var(--line); border-radius: 44px; padding: 44px 52px 50px; }
+.round { width: 112px; height: 112px; border-radius: 50%; background: var(--yellow); box-shadow: 0 8px 0 var(--yellow-edge); display: grid; place-items: center; }
+.speed { display: flex; align-items: center; gap: 18px; background: #fff; border: 3px solid var(--line-2); box-shadow: 0 6px 0 var(--line-2); border-radius: 999px; padding: 14px 24px; font-size: 38px; font-weight: 700; }
+.speed small { font-size: 26px; color: var(--muted); font-weight: 600; }
+.seg { display: flex; background: #ebe7df; border-radius: 22px; padding: 6px; font-size: 32px; font-weight: 700; }
+.seg b { padding: 12px 28px; border-radius: 17px; color: var(--muted); }
+.seg b.on { background: #fff; color: var(--ink); box-shadow: 0 4px 0 var(--line-2); }
+.cta { display: inline-grid; place-items: center; height: 130px; padding: 0 80px; border-radius: 36px; background: var(--ink); box-shadow: 0 11px 0 #000; color: #fff; font-size: 54px; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<!-- 1: capa -->
+<section class="slide y" data-name="01-capa">
+    <img class="abs" src="a/logo-ink.svg" style="left:80px;top:80px;width:330px">
+    <h1 class="abs" style="left:76px;top:330px;font-size:168px;line-height:.95;font-weight:700;letter-spacing:-.04em">Nova<br>versão</h1>
+    <p class="abs" style="left:82px;top:680px;font-size:44px;font-weight:600;color:#5e4800">5 novidades para você estudar a lei</p>
+    <div id="feats" class="abs" style="left:80px;top:780px"></div>
+    <div class="swipe">Arraste <span id="arrow"></span></div>
+</section>
+
+<!-- 2: mapa -->
+<section class="slide" data-name="02-mapa">
+    <p class="kick"><i>1</i>Mapa novo</p>
+    <h2 class="h2">Um mapa novo, com <span class="mark full">etapas e quadrados.</span></h2>
+    <p class="p" style="top:370px">Cada quadrado junta as fases de um trecho da lei. No fim de cada etapa, o Dia da prova testa tudo.</p>
+    <div class="pw" style="left:292px;top:540px;transform:scale(.8)"><div class="phone"><div class="screen" id="m-screen"></div></div></div>
+</section>
+
+<!-- 3: desafios -->
+<section class="slide" data-name="03-desafios">
+    <p class="kick"><i>2</i>Desafios</p>
+    <h2 class="h2">Resumos didáticos e <span class="mark full">questões de banca.</span></h2>
+    <p class="p" style="top:370px">O último passo de cada quadrado: um resumo do trecho da lei e até 6 questões inéditas no estilo Cebraspe, FGV, FCC e Vunesp.</p>
+    <div class="pw" style="left:323px;top:560px;transform:scale(.7)"><div class="phone"><div class="screen" id="c-screen"></div></div></div>
+</section>
+
+<!-- 4: leitura -->
+<section class="slide" data-name="04-leitura">
+    <p class="kick"><i>3</i>Leitura dinâmica</p>
+    <h2 class="h2">Aprenda a ler <span class="mark full">de forma dinâmica.</span></h2>
+    <p class="p" style="top:370px">A leitura guiada ilumina o resumo no ritmo que você escolher, em blocos de palavras ou linha a linha.</p>
+    <div class="rcard" style="left:80px;right:80px;top:520px">
+        <p style="font-size:30px;font-weight:700;color:var(--purple-edge);margin-bottom:16px">Inviolabilidade do domicílio</p>
+        <p class="reading" id="reading" style="font-size:40px"></p>
+    </div>
+    <div class="abs" style="left:0;right:0;top:1180px;display:flex;justify-content:center;align-items:center;gap:22px">
+        <div class="round" id="pausebtn"></div>
+        <div class="speed"><span id="minus"></span><span>240 <small>palavras/min</small></span><span id="plusb"></span></div>
+        <div class="seg"><b class="on">Blocos</b><b>Régua</b></div>
+    </div>
+</section>
+
+<!-- 5: energia -->
+<section class="slide" data-name="05-energia">
+    <p class="kick"><i>4</i>Energia</p>
+    <h2 class="h2">Energia que recarrega e <span class="mark full">leva mais longe.</span></h2>
+    <p class="p" style="top:370px">Mesmo sem o Plus. A barra tem 25 e volta sozinha.</p>
+    <div class="abs" id="bat5" style="left:80px;top:500px;transform:scale(.62);transform-origin:0 0"></div>
+    <p class="abs" style="left:450px;top:540px;font-size:72px;font-weight:700">25 <span style="color:var(--muted);font-size:46px">de 25</span></p>
+    <p class="abs" style="left:452px;top:630px;font-size:32px;font-weight:600;color:var(--green-ink)">Cheia de novo, sem pagar nada</p>
+    <div id="rules"></div>
+</section>
+
+<!-- 6: jogabilidade -->
+<section class="slide" data-name="06-jogabilidade">
+    <p class="kick"><i>5</i>Jogabilidade</p>
+    <h2 class="h2">Jogar ficou <span class="mark full">mais gostoso.</span></h2>
+    <p class="p" style="top:370px">Combo de 3 acertos com raio na tela, som de acerto e energia de volta para seguir jogando.</p>
+    <div class="pw" style="left:270px;top:560px;transform:scale(.88)"><div class="phone"><div class="screen" id="p-screen"></div></div></div>
+    <div class="abs" style="left:0;right:0;top:640px;text-align:center;transform:rotate(-6deg)"><span class="combo-word" style="font-size:150px">COMBO x3</span></div>
+</section>
+
+<!-- 7: chamada -->
+<section class="slide y" data-name="07-jogue">
+    <div class="abs" style="left:330px;top:120px;width:420px;height:420px;border-radius:50%;background:#fff6d6;overflow:hidden"><img src="a/vencedora-2.png" style="position:absolute;left:70px;top:0;width:280px;height:420px"></div>
+    <h2 class="abs" style="left:80px;right:80px;top:600px;text-align:center;font-size:92px;line-height:1.04;font-weight:700;letter-spacing:-.03em">A nova versão <span class="mark full" style="--mark:#fff3b8">já está no ar.</span></h2>
+    <p class="abs" style="left:100px;right:100px;top:830px;text-align:center;font-size:40px;line-height:1.4;font-weight:600;color:#5e4800">Jogue no site ou baixe o app Android em memorizedireito.com</p>
+    <div class="abs" style="left:0;right:0;top:1010px;text-align:center"><span class="cta">Jogar agora</span></div>
+    <img class="abs" src="a/logo-ink.svg" style="left:425px;top:1210px;width:230px">
+</section>
+
+<!-- Imagens do e-mail -->
+<section class="mail" data-name="email-topo" style="height:760px;background:var(--yellow)">
+    <div class="pw" style="left:40px;top:150px;transform:scale(.56) rotate(-5deg)"><div class="phone"><div class="screen" id="e-map"></div></div></div>
+    <div class="pw" style="left:426px;top:96px;transform:scale(.56)"><div class="phone"><div class="screen" id="e-ch"></div></div></div>
+    <div class="pw" style="left:812px;top:130px;transform:scale(.56) rotate(5deg)"><div class="phone"><div class="screen" id="e-ph"></div></div></div>
+</section>
+
+<section class="mail" data-name="email-leitura" style="height:620px;background:var(--purple-soft)" id="mail-leitura">
+    <div class="rcard" style="left:80px;right:80px;top:70px">
+        <p style="font-size:30px;font-weight:700;color:var(--purple-edge);margin-bottom:16px">Inviolabilidade do domicílio</p>
+        <p class="reading" id="reading2" style="font-size:38px"></p>
+    </div>
+</section>
+
+<script src="ui.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const FEATS = ['Mapa novo', 'Desafios com resumo e questões', 'Leitura dinâmica', 'Energia que recarrega', 'Jogabilidade melhor'];
+FEATS.forEach((f, i) => $('feats').append(el('div', 'feat', `<span><i>${i + 1}</i>${f}</span>`, `margin-bottom:22px`)));
+$('arrow').innerHTML = '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#2b2925" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+
+function staticMap(screen) {
+    buildTopbar(screen, { energy: '25', streak: 12, xp: '1.240' });
+    const m = buildMap(screen);
+    m.bar.style.width = '40%';
+    setRing(m.ring, 0.4);
+    return m;
+}
+function staticChallenge(screen) {
+    const c = buildChallenge(screen);
+    c.swrap.style.display = 'none';
+    c.errado.className = 'choice ok';
+    c.prog.style.width = '48%';
+    c.result.style.transform = 'translateY(-330px)';
+    return c;
+}
+function staticPhase(screen) {
+    const p = buildPhase(screen, { energy: '18' });
+    const fill = (gap, word) => { gap.textContent = word; gap.style.cssText += ';width:auto;padding:0 14px;background:#fff;color:var(--ink);border:2px solid var(--line-2);box-shadow:0 4px 0 var(--line-2)'; };
+    fill(p.g1, 'lei'); fill(p.g2, 'vida');
+    p.bank[0].chip.style.visibility = 'hidden'; p.bank[2].chip.style.visibility = 'hidden';
+    p.result.style.transform = 'translateY(-300px)';
+    p.prog.style.width = '55%';
+    return p;
+}
+
+function init() {
+    staticMap($('m-screen'));
+    staticChallenge($('c-screen'));
+    const words = buildReading($('reading'));
+    setReading(words, 14);
+    const words2 = buildReading($('reading2'));
+    setReading(words2, 14);
+    $('pausebtn').innerHTML = icon('pause', { size: 50, color: '#2b2925', fill: '#2b2925', sw: 2 });
+    $('minus').innerHTML = icon('minus', { size: 34, color: '#78726a', sw: 3 });
+    $('plusb').innerHTML = icon('plus', { size: 34, color: '#2b2925', sw: 3 });
+    $('bat5').innerHTML = batterySvg('bat');
+    $('bat').querySelector('.bfill').setAttribute('width', 424);
+    const RULES = [
+        ['clock', '+1 de energia por hora', '#eaf2ff', '#3b82f6'],
+        ['zap', '3 acertos seguidos devolvem energia', '#fbf1cf', '#b38c17'],
+        ['video', '+3 assistindo a um anúncio', '#edf5ef', '#2b8a52'],
+        ['timer', 'No Dia da prova, ela chega a 50', '#efe6fa', '#8b5cc7'],
+    ];
+    RULES.forEach(([ic, txt, bg, c], i) => {
+        $('rules').append(el('div', 'rule', `<span class="ic" style="background:${bg}">${icon(ic, { size: 38, color: c, sw: 2.6, fill: ic === 'zap' ? c : 'none' })}</span>${txt}`, `top:${760 + i * 140}px`));
+    });
+    staticPhase($('p-screen'));
+    staticMap($('e-map'));
+    staticChallenge($('e-ch'));
+    staticPhase($('e-ph'));
+}
+window.init = init;
+</script>
+</body>
+</html>

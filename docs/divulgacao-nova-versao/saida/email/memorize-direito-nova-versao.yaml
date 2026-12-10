@@ -1,0 +1,1049 @@
+author: 'Memorize Direito'
+brandUpdateTime: '2025-03-22T10:00:00.000+02:00'
+brevo_settings:
+  category: 'marketing'
+  sender_domain: 'memorizedireito.com'
+  tags:
+    - 'nova-versao'
+    - 'mapa-novo'
+    - 'app'
+  template_id: 'memorize_direito_nova_versao'
+campaignType: 'classic'
+fields: []
+fieldsHistory: []
+firstLoadSocialIcons: false
+fonts:
+  - 'https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;700&display=swap'
+from_email: 'noreply@memorizedireito.com'
+from_name: 'Memorize Direito'
+hideSwapBanner: false
+id: 'dfa0da71-467b-4e6c-8dbe-e68111ff3dee'
+name: 'memorize-direito-nova-versao'
+subject: 'Chegou a nova versão: mapa novo, desafios e energia que recarrega'
+ui:
+  showDeleteOption: false
+  showMoreOption: false
+user-hash: 'c954697b8131a8b8a6eaea560867915c'
+version: '3.0.1'
+body:
+  id: '9af47608-87f4-4c29-8ff6-d2bfe4e20595'
+  type: 'body'
+  layout:
+    320px: []
+    default:
+      background-color: '#FFFFFF'
+      direction: 'ltr'
+      wrapper-width: '600px'
+  content:
+    -
+      content-type: 'wrapper'
+      customBlockId: null
+      isCustomBlock: null
+      moduleName: null
+      sidebarSection: null
+      sync-module-id: null
+      thumbnail: null
+      id: 'a9d72721-e59e-4c71-866d-7c00050c5c41'
+      title: null
+      type: 'rows'
+      layout:
+        320px: []
+        default:
+          align: 'center'
+          valign: 'top'
+      content:
+        -
+          customBlockId: null
+          isCustomBlock: null
+          moduleName: null
+          sidebarSection: null
+          sync-module-id: null
+          thumbnail: null
+          dist: '100'
+          gutter: '0px'
+          id: '5fd2a2e6-1c98-4cb3-bf63-7d9ed605dd83'
+          title: 'Logo'
+          type: 'grid-row'
+          layout:
+            320px:
+              padding-left: '20px'
+              padding-right: '20px'
+            default:
+              align: 'center'
+              background-color: '#FFFFFF'
+              full-width: false
+              padding-bottom: '8px'
+              padding-left: '32px'
+              padding-right: '32px'
+              padding-top: '32px'
+              valign: 'top'
+              width: '100%'
+          content:
+            -
+              customBlockId: null
+              isCustomBlock: null
+              moduleName: null
+              sidebarSection: null
+              sync-module-id: null
+              thumbnail: null
+              id: '64248570-0b27-462a-b363-f8b83e26a74b'
+              isEmpty: false
+              title: null
+              type: 'grid-column'
+              layout:
+                320px: []
+                default:
+                  padding-left: '0px'
+                  padding-right: '0px'
+                  valign: 'top'
+              content:
+                -
+                  customBlockId: null
+                  isCustomBlock: null
+                  moduleName: null
+                  sidebarSection: null
+                  sync-module-id: null
+                  thumbnail: null
+                  id: '1e127454-853c-4089-8403-91b320da5612'
+                  title: null
+                  type: 'image'
+                  layout:
+                    320px:
+                      width: '150px'
+                    default:
+                      align: 'left'
+                      canvas-height: '101px'
+                      dynamic: false
+                      embed: false
+                      img-border-radius: '0px'
+                      imgSize: '7366'
+                      width: '170px'
+                  content:
+                    alt: 'Memorize Direito'
+                    src: 'https://img.mailinblue.com/7793425/images/content_library/original/6892d4d3e0117a2b4eeb50bc.png'
+        -
+          customBlockId: null
+          isCustomBlock: null
+          moduleName: null
+          sidebarSection: null
+          sync-module-id: null
+          thumbnail: null
+          dist: '100'
+          gutter: '0px'
+          id: '7ba501d9-1adb-4d8c-b972-a5ebcb209fe1'
+          title: 'Hero - Artigo'
+          type: 'grid-row'
+          layout:
+            320px:
+              padding-left: '20px'
+              padding-right: '20px'
+            default:
+              align: 'center'
+              background-color: '#FFFFFF'
+              full-width: false
+              padding-bottom: '36px'
+              padding-left: '32px'
+              padding-right: '32px'
+              padding-top: '12px'
+              valign: 'top'
+              width: '100%'
+          content:
+            -
+              customBlockId: null
+              isCustomBlock: null
+              moduleName: null
+              sidebarSection: null
+              sync-module-id: null
+              thumbnail: null
+              id: 'c9753c7b-2ed5-4627-aab8-885613fb4e6b'
+              isEmpty: false
+              title: null
+              type: 'grid-column'
+              layout:
+                320px: []
+                default:
+                  padding-left: '0px'
+                  padding-right: '0px'
+                  valign: 'top'
+              content:
+                -
+                  customBlockId: null
+                  isCustomBlock: null
+                  moduleName: null
+                  sidebarSection: null
+                  sync-module-id: null
+                  thumbnail: null
+                  id: 'a4b24d31-5f6c-4aa0-8b99-d17abfa575af'
+                  title: null
+                  type: 'text'
+                  layout:
+                    320px:
+                      width: '100%'
+                    default:
+                      width: '100%'
+                  content: '<p style="margin:0 0 22px 0;"><span style="display:inline-block; background-color:#EFC12F; color:#2B2925; font-family:''Instrument Sans'',''Trebuchet MS'',Helvetica,Arial,sans-serif; font-size:14px; font-weight:700; line-height:1.2; padding:7px 14px; border-radius:999px;">Nova versão no ar</span></p><p style="margin:0; font-family:''Instrument Sans'',''Trebuchet MS'',Helvetica,Arial,sans-serif; font-size:30px; line-height:1.5; font-weight:700; color:#2B2925;">Art. 1º Estudar a lei ficou mais <span style="display:inline-block; background-color:#FFFFFF; color:#2B2925; padding:0 12px; border-radius:10px; border:2px solid #DCD6CA; border-bottom:4px solid #DCD6CA; line-height:1.3;">leve</span> e bem mais <span style="display:inline-block; background-color:#FFFFFF; color:#2B2925; padding:0 12px; border-radius:10px; border:2px solid #DCD6CA; border-bottom:4px solid #DCD6CA; line-height:1.3;">divertido</span>.</p><p style="margin:0; font-family:''Instrument Sans'',''Trebuchet MS'',Helvetica,Arial,sans-serif; font-size:17px; line-height:1.6; color:#47433C; margin-top:20px;">O Memorize Direito ganhou um mapa novo, desafios com resumo e questões, leitura dinâmica, energia que recarrega e uma jogabilidade bem melhor. Veja o que mudou:</p>'
+                -
+                  customBlockId: null
+                  isCustomBlock: null
+                  moduleName: null
+                  sidebarSection: null
+                  sync-module-id: null
+                  thumbnail: null
+                  id: '12e362f7-f527-45d0-aa8e-534dcce2d1eb'
+                  title: null
+                  type: 'text'
+                  layout:
+                    320px:
+                      width: '100%'
+                    default:
+                      width: '100%'
+                      padding-top: '26px'
+                  content: '<p style="margin:0;"><a href="https://memorizedireito.com/play" style="display:inline-block; background-color:#EFC12F; color:#2B2925; font-family:''Instrument Sans'',''Trebuchet MS'',Helvetica,Arial,sans-serif; font-size:18px; font-weight:700; line-height:1.2; text-decoration:none; padding:16px 30px; border-radius:14px; border-bottom:5px solid #B38C17;">Jogar a nova versão</a></p>'
+        -
+          customBlockId: null
+          isCustomBlock: null
+          moduleName: null
+          sidebarSection: null
+          sync-module-id: null
+          thumbnail: null
+          dist: '100'
+          gutter: '0px'
+          id: '69acd0b2-ad2f-4387-9872-2b4a565cd285'
+          title: 'Imagem - Telas novas'
+          type: 'grid-row'
+          layout:
+            320px:
+              padding-left: '20px'
+              padding-right: '20px'
+            default:
+              align: 'center'
+              background-color: '#F4F1EA'
+              full-width: true
+              padding-bottom: '12px'
+              padding-left: '32px'
+              padding-right: '32px'
+              padding-top: '36px'
+              valign: 'top'
+              width: '100%'
+          content:
+            -
+              customBlockId: null
+              isCustomBlock: null
+              moduleName: null
+              sidebarSection: null
+              sync-module-id: null
+              thumbnail: null
+              id: '109561f6-1743-4d8c-8863-08a775debe8f'
+              isEmpty: false
+              title: null
+              type: 'grid-column'
+              layout:
+                320px: []
+                default:
+                  padding-left: '0px'
+                  padding-right: '0px'
+                  valign: 'top'
+              content:
+                -
+                  customBlockId: null
+                  isCustomBlock: null
+                  moduleName: null
+                  sidebarSection: null
+                  sync-module-id: null
+                  thumbnail: null
+                  id: '60600e5c-da3e-47bc-9166-f63c2b368e94'
+                  title: null
+                  type: 'image'
+                  layout:
+                    320px:
+                      width: '280px'
+                    default:
+                      align: 'center'
+                      canvas-height: '340px'
+                      dynamic: false
+                      embed: false
+                      img-border-radius: '18px'
+                      width: '536px'
+                  content:
+                    alt: 'O mapa novo, um desafio e uma fase do Memorize Direito'
+                    src: 'https://placehold.co/1200x760/EFC12F/2B2925/png?text=email-topo.png+(1200x760)'
+        -
+          customBlockId: null
+          isCustomBlock: null
+          moduleName: null
+          sidebarSection: null
+          sync-module-id: null
+          thumbnail: null
+          dist: '100'
+          gutter: '0px'
+          id: 'bbf24bb2-95ea-441b-b8d2-208eabc1b8cb'
+          title: 'Novidades - Titulo'
+          type: 'grid-row'
+          layout:
+            320px:
+              padding-left: '20px'
+              padding-right: '20px'
+            default:
+              align: 'center'
+              background-color: '#F4F1EA'
+              full-width: true
+              padding-bottom: '8px'
+              padding-left: '32px'
+              padding-right: '32px'
+              padding-top: '24px'
+              valign: 'top'
+              width: '100%'
+          content:
+            -
+              customBlockId: null
+              isCustomBlock: null
+              moduleName: null
+              sidebarSection: null
+              sync-module-id: null
+              thumbnail: null
+              id: 'e9dde58e-761d-4867-8a13-fd1299893be8'
+              isEmpty: false
+              title: null
+              type: 'grid-column'
+              layout:
+                320px: []
+                default:
+                  padding-left: '0px'
+                  padding-right: '0px'
+                  valign: 'top'
+              content:
+                -
+                  customBlockId: null
+                  isCustomBlock: null
+                  moduleName: null
+                  sidebarSection: null
+                  sync-module-id: null
+                  thumbnail: null
+                  id: '82fb85c1-6bff-47dc-ab5c-2ba48c61b14b'
+                  title: null
+                  type: 'text'
+                  layout:
+                    320px:
+                      width: '100%'
+                    default:
+                      width: '100%'
+                  content: '<p style="margin:0; font-family:''Instrument Sans'',''Trebuchet MS'',Helvetica,Arial,sans-serif; font-size:26px; line-height:1.3; font-weight:700; color:#2B2925;">As <span style="background-color:#F3D873; padding:0 4px;">5 novidades</span> desta versão</p>'
+        -
+          customBlockId: null
+          isCustomBlock: null
+          moduleName: null
+          sidebarSection: null
+          sync-module-id: null
+          thumbnail: null
+          dist: '100'
+          gutter: '0px'
+          id: '7e1a9c95-a5fa-4659-abf7-22e380260f08'
+          title: 'Novidade 1'
+          type: 'grid-row'
+          layout:
+            320px:
+              padding-left: '20px'
+              padding-right: '20px'
+            default:
+              align: 'center'
+              background-color: '#F4F1EA'
+              full-width: true
+              padding-bottom: '10px'
+              padding-left: '32px'
+              padding-right: '32px'
+              padding-top: '10px'
+              valign: 'top'
+              width: '100%'
+          content:
+            -
+              customBlockId: null
+              isCustomBlock: null
+              moduleName: null
+              sidebarSection: null
+              sync-module-id: null
+              thumbnail: null
+              id: 'ae8c748d-2a8e-44f1-8d55-6a3ddebfa6b1'
+              isEmpty: false
+              title: null
+              type: 'grid-column'
+              layout:
+                320px: []
+                default:
+                  padding-left: '0px'
+                  padding-right: '0px'
+                  valign: 'top'
+              content:
+                -
+                  customBlockId: null
+                  isCustomBlock: null
+                  moduleName: null
+                  sidebarSection: null
+                  sync-module-id: null
+                  thumbnail: null
+                  id: '5d77d2ae-4add-411a-b72a-f08a454a2bd6'
+                  title: null
+                  type: 'text'
+                  layout:
+                    320px:
+                      width: '100%'
+                    default:
+                      width: '100%'
+                  content: '<div style="background-color:#FFFFFF; border:2px solid #E4DED2; border-bottom:6px solid #2B8A52; border-radius:20px; padding:22px 22px 24px;"><table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;"><tr><td valign="middle" style="width:44px; padding-right:14px;"><span style="display:inline-block; width:40px; height:40px; line-height:40px; text-align:center; border-radius:20px; background-color:#2B2925; color:#EFC12F; font-family:''Instrument Sans'',''Trebuchet MS'',Helvetica,Arial,sans-serif; font-size:19px; font-weight:700;">1</span></td><td valign="middle"><p style="margin:0; font-family:''Instrument Sans'',''Trebuchet MS'',Helvetica,Arial,sans-serif; font-size:21px; line-height:1.3; font-weight:700; color:#2B2925;">Mapa novo</p></td></tr></table><p style="margin:0; font-family:''Instrument Sans'',''Trebuchet MS'',Helvetica,Arial,sans-serif; font-size:16px; line-height:1.6; color:#47433C; margin-top:12px;">Um mapa com etapas e quadrados. Cada quadrado junta as fases de um trecho da lei, e cada etapa termina no Dia da prova, uma prova com tempo para testar tudo o que você estudou.</p></div>'
+        -
+          customBlockId: null
+          isCustomBlock: null
+          moduleName: null
+          sidebarSection: null
+          sync-module-id: null
+          thumbnail: null
+          dist: '100'
+          gutter: '0px'
+          id: 'b1e68a81-c609-444f-b116-d009154965d1'
+          title: 'Novidade 2'
+          type: 'grid-row'
+          layout:
+            320px:
+              padding-left: '20px'
+              padding-right: '20px'
+            default:
+              align: 'center'
+              background-color: '#F4F1EA'
+              full-width: true
+              padding-bottom: '10px'
+              padding-left: '32px'
+              padding-right: '32px'
+              padding-top: '10px'
+              valign: 'top'
+              width: '100%'
+          content:
+            -
+              customBlockId: null
+              isCustomBlock: null
+              moduleName: null
+              sidebarSection: null
+              sync-module-id: null
+              thumbnail: null
+              id: '4074642d-4075-4e7c-a279-2a2451794fe5'
+              isEmpty: false
+              title: null
+              type: 'grid-column'
+              layout:
+                320px: []
+                default:
+                  padding-left: '0px'
+                  padding-right: '0px'
+                  valign: 'top'
+              content:
+                -
+                  customBlockId: null
+                  isCustomBlock: null
+                  moduleName: null
+                  sidebarSection: null
+                  sync-module-id: null
+                  thumbnail: null
+                  id: 'b2eca551-1fee-4445-83fe-aa081e716e5d'
+                  title: null
+                  type: 'text'
+                  layout:
+                    320px:
+                      width: '100%'
+                    default:
+                      width: '100%'
+                  content: '<div style="background-color:#FFFFFF; border:2px solid #E4DED2; border-bottom:6px solid #8B5CC7; border-radius:20px; padding:22px 22px 24px;"><table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;"><tr><td valign="middle" style="width:44px; padding-right:14px;"><span style="display:inline-block; width:40px; height:40px; line-height:40px; text-align:center; border-radius:20px; background-color:#2B2925; color:#EFC12F; font-family:''Instrument Sans'',''Trebuchet MS'',Helvetica,Arial,sans-serif; font-size:19px; font-weight:700;">2</span></td><td valign="middle"><p style="margin:0; font-family:''Instrument Sans'',''Trebuchet MS'',Helvetica,Arial,sans-serif; font-size:21px; line-height:1.3; font-weight:700; color:#2B2925;">Novos desafios</p></td></tr></table><p style="margin:0; font-family:''Instrument Sans'',''Trebuchet MS'',Helvetica,Arial,sans-serif; font-size:16px; line-height:1.6; color:#47433C; margin-top:12px;">O último passo de cada quadrado é um desafio: um resumo didático do trecho da lei e até 6 questões inéditas no estilo Cebraspe, FGV, FCC e Vunesp.</p></div>'
+        -
+          customBlockId: null
+          isCustomBlock: null
+          moduleName: null
+          sidebarSection: null
+          sync-module-id: null
+          thumbnail: null
+          dist: '100'
+          gutter: '0px'
+          id: 'dcecb4b2-ba13-4a9e-9248-ddfbbf2fc394'
+          title: 'Novidade 3'
+          type: 'grid-row'
+          layout:
+            320px:
+              padding-left: '20px'
+              padding-right: '20px'
+            default:
+              align: 'center'
+              background-color: '#F4F1EA'
+              full-width: true
+              padding-bottom: '10px'
+              padding-left: '32px'
+              padding-right: '32px'
+              padding-top: '10px'
+              valign: 'top'
+              width: '100%'
+          content:
+            -
+              customBlockId: null
+              isCustomBlock: null
+              moduleName: null
+              sidebarSection: null
+              sync-module-id: null
+              thumbnail: null
+              id: '947474f4-53b5-4b1c-b6f2-a46fb97732b8'
+              isEmpty: false
+              title: null
+              type: 'grid-column'
+              layout:
+                320px: []
+                default:
+                  padding-left: '0px'
+                  padding-right: '0px'
+                  valign: 'top'
+              content:
+                -
+                  customBlockId: null
+                  isCustomBlock: null
+                  moduleName: null
+                  sidebarSection: null
+                  sync-module-id: null
+                  thumbnail: null
+                  id: 'be1401c2-b9cb-40ff-91ad-cb45237b3eb8'
+                  title: null
+                  type: 'text'
+                  layout:
+                    320px:
+                      width: '100%'
+                    default:
+                      width: '100%'
+                  content: '<div style="background-color:#FFFFFF; border:2px solid #E4DED2; border-bottom:6px solid #3B82F6; border-radius:20px; padding:22px 22px 24px;"><table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;"><tr><td valign="middle" style="width:44px; padding-right:14px;"><span style="display:inline-block; width:40px; height:40px; line-height:40px; text-align:center; border-radius:20px; background-color:#2B2925; color:#EFC12F; font-family:''Instrument Sans'',''Trebuchet MS'',Helvetica,Arial,sans-serif; font-size:19px; font-weight:700;">3</span></td><td valign="middle"><p style="margin:0; font-family:''Instrument Sans'',''Trebuchet MS'',Helvetica,Arial,sans-serif; font-size:21px; line-height:1.3; font-weight:700; color:#2B2925;">Leitura dinâmica</p></td></tr></table><p style="margin:0; font-family:''Instrument Sans'',''Trebuchet MS'',Helvetica,Arial,sans-serif; font-size:16px; line-height:1.6; color:#47433C; margin-top:12px;">A leitura guiada ilumina o resumo no ritmo que você escolher (em blocos de palavras ou linha a linha). Você aprende a ler mais rápido enquanto aprende a lei.</p></div>'
+        -
+          customBlockId: null
+          isCustomBlock: null
+          moduleName: null
+          sidebarSection: null
+          sync-module-id: null
+          thumbnail: null
+          dist: '100'
+          gutter: '0px'
+          id: '5c2ad08b-6705-48c3-b395-8274a4a7edb9'
+          title: 'Imagem - Leitura dinamica'
+          type: 'grid-row'
+          layout:
+            320px:
+              padding-left: '20px'
+              padding-right: '20px'
+            default:
+              align: 'center'
+              background-color: '#F4F1EA'
+              full-width: true
+              padding-bottom: '10px'
+              padding-left: '32px'
+              padding-right: '32px'
+              padding-top: '4px'
+              valign: 'top'
+              width: '100%'
+          content:
+            -
+              customBlockId: null
+              isCustomBlock: null
+              moduleName: null
+              sidebarSection: null
+              sync-module-id: null
+              thumbnail: null
+              id: '59c6d4f1-3f83-42c7-97df-503e248ab9cf'
+              isEmpty: false
+              title: null
+              type: 'grid-column'
+              layout:
+                320px: []
+                default:
+                  padding-left: '0px'
+                  padding-right: '0px'
+                  valign: 'top'
+              content:
+                -
+                  customBlockId: null
+                  isCustomBlock: null
+                  moduleName: null
+                  sidebarSection: null
+                  sync-module-id: null
+                  thumbnail: null
+                  id: '3e53ba11-5493-4704-980a-32ea4e7f21b7'
+                  title: null
+                  type: 'image'
+                  layout:
+                    320px:
+                      width: '280px'
+                    default:
+                      align: 'center'
+                      canvas-height: '277px'
+                      dynamic: false
+                      embed: false
+                      img-border-radius: '18px'
+                      width: '536px'
+                  content:
+                    alt: 'A leitura guiada iluminando o resumo palavra a palavra'
+                    src: 'https://placehold.co/1200x620/EFE6FA/643F96/png?text=email-leitura.png+(1200x620)'
+        -
+          customBlockId: null
+          isCustomBlock: null
+          moduleName: null
+          sidebarSection: null
+          sync-module-id: null
+          thumbnail: null
+          dist: '100'
+          gutter: '0px'
+          id: 'b887987d-2ba5-4a0d-b1db-f27a2db2b8af'
+          title: 'Novidade 4'
+          type: 'grid-row'
+          layout:
+            320px:
+              padding-left: '20px'
+              padding-right: '20px'
+            default:
+              align: 'center'
+              background-color: '#F4F1EA'
+              full-width: true
+              padding-bottom: '10px'
+              padding-left: '32px'
+              padding-right: '32px'
+              padding-top: '10px'
+              valign: 'top'
+              width: '100%'
+          content:
+            -
+              customBlockId: null
+              isCustomBlock: null
+              moduleName: null
+              sidebarSection: null
+              sync-module-id: null
+              thumbnail: null
+              id: 'ab45309d-73de-4b59-b590-38af090995a2'
+              isEmpty: false
+              title: null
+              type: 'grid-column'
+              layout:
+                320px: []
+                default:
+                  padding-left: '0px'
+                  padding-right: '0px'
+                  valign: 'top'
+              content:
+                -
+                  customBlockId: null
+                  isCustomBlock: null
+                  moduleName: null
+                  sidebarSection: null
+                  sync-module-id: null
+                  thumbnail: null
+                  id: '2b2966fd-9149-4ec5-b9b4-ebb0b483c21f'
+                  title: null
+                  type: 'text'
+                  layout:
+                    320px:
+                      width: '100%'
+                    default:
+                      width: '100%'
+                  content: '<div style="background-color:#FFFFFF; border:2px solid #E4DED2; border-bottom:6px solid #B38C17; border-radius:20px; padding:22px 22px 24px;"><table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;"><tr><td valign="middle" style="width:44px; padding-right:14px;"><span style="display:inline-block; width:40px; height:40px; line-height:40px; text-align:center; border-radius:20px; background-color:#2B2925; color:#EFC12F; font-family:''Instrument Sans'',''Trebuchet MS'',Helvetica,Arial,sans-serif; font-size:19px; font-weight:700;">4</span></td><td valign="middle"><p style="margin:0; font-family:''Instrument Sans'',''Trebuchet MS'',Helvetica,Arial,sans-serif; font-size:21px; line-height:1.3; font-weight:700; color:#2B2925;">Energia que recarrega</p></td></tr></table><p style="margin:0; font-family:''Instrument Sans'',''Trebuchet MS'',Helvetica,Arial,sans-serif; font-size:16px; line-height:1.6; color:#47433C; margin-top:12px;">A energia volta sozinha (+1 por hora, até encher os 25) e 3 acertos seguidos devolvem energia. Um anúncio dá +3, e no Dia da prova ela chega a 50. Tudo isso sem o Plus.</p></div>'
+        -
+          customBlockId: null
+          isCustomBlock: null
+          moduleName: null
+          sidebarSection: null
+          sync-module-id: null
+          thumbnail: null
+          dist: '100'
+          gutter: '0px'
+          id: '47bf662c-c9a6-4f8d-b99b-fb1e5c63fe88'
+          title: 'Novidade 5'
+          type: 'grid-row'
+          layout:
+            320px:
+              padding-left: '20px'
+              padding-right: '20px'
+            default:
+              align: 'center'
+              background-color: '#F4F1EA'
+              full-width: true
+              padding-bottom: '10px'
+              padding-left: '32px'
+              padding-right: '32px'
+              padding-top: '10px'
+              valign: 'top'
+              width: '100%'
+          content:
+            -
+              customBlockId: null
+              isCustomBlock: null
+              moduleName: null
+              sidebarSection: null
+              sync-module-id: null
+              thumbnail: null
+              id: '3990e102-e640-4f7b-ab0d-f8f62ead9c8d'
+              isEmpty: false
+              title: null
+              type: 'grid-column'
+              layout:
+                320px: []
+                default:
+                  padding-left: '0px'
+                  padding-right: '0px'
+                  valign: 'top'
+              content:
+                -
+                  customBlockId: null
+                  isCustomBlock: null
+                  moduleName: null
+                  sidebarSection: null
+                  sync-module-id: null
+                  thumbnail: null
+                  id: '7b54f2c8-3de0-4f24-9857-81d7e8a1605d'
+                  title: null
+                  type: 'text'
+                  layout:
+                    320px:
+                      width: '100%'
+                    default:
+                      width: '100%'
+                  content: '<div style="background-color:#FFFFFF; border:2px solid #E4DED2; border-bottom:6px solid #F97316; border-radius:20px; padding:22px 22px 24px;"><table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;"><tr><td valign="middle" style="width:44px; padding-right:14px;"><span style="display:inline-block; width:40px; height:40px; line-height:40px; text-align:center; border-radius:20px; background-color:#2B2925; color:#EFC12F; font-family:''Instrument Sans'',''Trebuchet MS'',Helvetica,Arial,sans-serif; font-size:19px; font-weight:700;">5</span></td><td valign="middle"><p style="margin:0; font-family:''Instrument Sans'',''Trebuchet MS'',Helvetica,Arial,sans-serif; font-size:21px; line-height:1.3; font-weight:700; color:#2B2925;">Jogabilidade melhor</p></td></tr></table><p style="margin:0; font-family:''Instrument Sans'',''Trebuchet MS'',Helvetica,Arial,sans-serif; font-size:16px; line-height:1.6; color:#47433C; margin-top:12px;">Combo com raio na tela, som de acerto e a energia voltando enquanto você joga. Ficou mais rápido (e mais gostoso) seguir de fase em fase.</p></div>'
+        -
+          customBlockId: null
+          isCustomBlock: null
+          moduleName: null
+          sidebarSection: null
+          sync-module-id: null
+          thumbnail: null
+          dist: '100'
+          gutter: '0px'
+          id: 'ce0b59db-e67e-401c-bb53-a3e2c922c193'
+          title: 'Novidades - Botao'
+          type: 'grid-row'
+          layout:
+            320px:
+              padding-left: '20px'
+              padding-right: '20px'
+            default:
+              align: 'center'
+              background-color: '#F4F1EA'
+              full-width: true
+              padding-bottom: '44px'
+              padding-left: '32px'
+              padding-right: '32px'
+              padding-top: '22px'
+              valign: 'top'
+              width: '100%'
+          content:
+            -
+              customBlockId: null
+              isCustomBlock: null
+              moduleName: null
+              sidebarSection: null
+              sync-module-id: null
+              thumbnail: null
+              id: '0d3b8010-b61d-469a-92c1-b4f1b67fbb39'
+              isEmpty: false
+              title: null
+              type: 'grid-column'
+              layout:
+                320px: []
+                default:
+                  padding-left: '0px'
+                  padding-right: '0px'
+                  valign: 'top'
+              content:
+                -
+                  customBlockId: null
+                  isCustomBlock: null
+                  moduleName: null
+                  sidebarSection: null
+                  sync-module-id: null
+                  thumbnail: null
+                  id: '2fb70e4e-56da-43a5-aba7-bfe3b1843e51'
+                  title: null
+                  type: 'text'
+                  layout:
+                    320px:
+                      width: '100%'
+                    default:
+                      width: '100%'
+                  content: '<p style="margin:0; text-align:center;"><a href="https://memorizedireito.com/play" style="display:inline-block; background-color:#EFC12F; color:#2B2925; font-family:''Instrument Sans'',''Trebuchet MS'',Helvetica,Arial,sans-serif; font-size:18px; font-weight:700; line-height:1.2; text-decoration:none; padding:16px 30px; border-radius:14px; border-bottom:5px solid #B38C17;">Abrir o mapa novo</a></p>'
+        -
+          customBlockId: null
+          isCustomBlock: null
+          moduleName: null
+          sidebarSection: null
+          sync-module-id: null
+          thumbnail: null
+          dist: '100'
+          gutter: '0px'
+          id: '8ca9b448-3763-406b-a864-1d9cbb7bb3ca'
+          title: 'Plus'
+          type: 'grid-row'
+          layout:
+            320px:
+              padding-left: '20px'
+              padding-right: '20px'
+            default:
+              align: 'center'
+              background-color: '#2B2925'
+              full-width: true
+              padding-bottom: '44px'
+              padding-left: '32px'
+              padding-right: '32px'
+              padding-top: '40px'
+              valign: 'top'
+              width: '100%'
+          content:
+            -
+              customBlockId: null
+              isCustomBlock: null
+              moduleName: null
+              sidebarSection: null
+              sync-module-id: null
+              thumbnail: null
+              id: 'df859472-08a2-43d5-bbf3-b0ee5550483d'
+              isEmpty: false
+              title: null
+              type: 'grid-column'
+              layout:
+                320px: []
+                default:
+                  padding-left: '0px'
+                  padding-right: '0px'
+                  valign: 'top'
+              content:
+                -
+                  customBlockId: null
+                  isCustomBlock: null
+                  moduleName: null
+                  sidebarSection: null
+                  sync-module-id: null
+                  thumbnail: null
+                  id: '7afcc2ad-249e-40a5-9a13-edbf9af4fc0f'
+                  title: null
+                  type: 'text'
+                  layout:
+                    320px:
+                      width: '100%'
+                    default:
+                      width: '100%'
+                  content: '<p style="margin:0 0 16px 0;"><span style="display:inline-block; background-color:#D6438D; color:#FFFFFF; font-family:''Instrument Sans'',''Trebuchet MS'',Helvetica,Arial,sans-serif; font-size:14px; font-weight:700; line-height:1.2; padding:7px 14px; border-radius:999px;">+ Plus</span></p><p style="margin:0; font-family:''Instrument Sans'',''Trebuchet MS'',Helvetica,Arial,sans-serif; font-size:24px; line-height:1.4; font-weight:700; color:#FFFFFF;">Parágrafo único. Quem assina o Plus joga com energia infinita, e cada combo ainda rende +5 XP.</p><p style="margin:0; font-family:''Instrument Sans'',''Trebuchet MS'',Helvetica,Arial,sans-serif; font-size:17px; line-height:1.6; color:#D8D2C6; margin-top:10px;">Para quem quer estudar sem parar, fase atrás de fase.</p>'
+                -
+                  customBlockId: null
+                  isCustomBlock: null
+                  moduleName: null
+                  sidebarSection: null
+                  sync-module-id: null
+                  thumbnail: null
+                  id: '992ab528-6f27-45fa-b670-1d12d244b0c5'
+                  title: null
+                  type: 'text'
+                  layout:
+                    320px:
+                      width: '100%'
+                    default:
+                      width: '100%'
+                      padding-top: '22px'
+                  content: '<p style="margin:0;"><a href="https://memorizedireito.com/subscription" style="display:inline-block; background-color:#D6438D; color:#FFFFFF; font-family:''Instrument Sans'',''Trebuchet MS'',Helvetica,Arial,sans-serif; font-size:18px; font-weight:700; line-height:1.2; text-decoration:none; padding:16px 30px; border-radius:14px; border-bottom:5px solid #A8306C;">Conhecer o Plus</a></p>'
+        -
+          customBlockId: null
+          isCustomBlock: null
+          moduleName: null
+          sidebarSection: null
+          sync-module-id: null
+          thumbnail: null
+          dist: '100'
+          gutter: '0px'
+          id: 'c7cbfabb-29d7-44d1-8380-8e05a76cf063'
+          title: 'App Android'
+          type: 'grid-row'
+          layout:
+            320px:
+              padding-left: '20px'
+              padding-right: '20px'
+            default:
+              align: 'center'
+              background-color: '#EFC12F'
+              full-width: true
+              padding-bottom: '44px'
+              padding-left: '32px'
+              padding-right: '32px'
+              padding-top: '40px'
+              valign: 'top'
+              width: '100%'
+          content:
+            -
+              customBlockId: null
+              isCustomBlock: null
+              moduleName: null
+              sidebarSection: null
+              sync-module-id: null
+              thumbnail: null
+              id: '8aa97c1c-2fdf-4f08-b6db-3c1c36909a2c'
+              isEmpty: false
+              title: null
+              type: 'grid-column'
+              layout:
+                320px: []
+                default:
+                  padding-left: '0px'
+                  padding-right: '0px'
+                  valign: 'top'
+              content:
+                -
+                  customBlockId: null
+                  isCustomBlock: null
+                  moduleName: null
+                  sidebarSection: null
+                  sync-module-id: null
+                  thumbnail: null
+                  id: '4ca2c21e-6b19-4361-b40b-8d2f60d9d3fa'
+                  title: null
+                  type: 'text'
+                  layout:
+                    320px:
+                      width: '100%'
+                    default:
+                      width: '100%'
+                  content: '<p style="margin:0; font-family:''Instrument Sans'',''Trebuchet MS'',Helvetica,Arial,sans-serif; font-size:26px; line-height:1.3; font-weight:700; color:#2B2925;">Prefere estudar no celular?</p><p style="margin:0; font-family:''Instrument Sans'',''Trebuchet MS'',Helvetica,Arial,sans-serif; font-size:17px; line-height:1.6; color:#2B2925; margin-top:10px;">O app Android novo já tem tudo isso. Baixe direto no site (o arquivo é gratuito) e entre com a mesma conta.</p>'
+                -
+                  customBlockId: null
+                  isCustomBlock: null
+                  moduleName: null
+                  sidebarSection: null
+                  sync-module-id: null
+                  thumbnail: null
+                  id: 'a21f1b08-5e44-4e65-b53d-f891e5904ccb'
+                  title: null
+                  type: 'text'
+                  layout:
+                    320px:
+                      width: '100%'
+                    default:
+                      width: '100%'
+                      padding-top: '22px'
+                  content: '<p style="margin:0;"><a href="https://memorizedireito.com/#app-android" style="display:inline-block; background-color:#2B2925; color:#FFFFFF; font-family:''Instrument Sans'',''Trebuchet MS'',Helvetica,Arial,sans-serif; font-size:18px; font-weight:700; line-height:1.2; text-decoration:none; padding:16px 30px; border-radius:14px; border-bottom:5px solid #000000;">Baixar o app Android</a></p>'
+        -
+          customBlockId: null
+          isCustomBlock: null
+          moduleName: null
+          sidebarSection: null
+          sync-module-id: null
+          thumbnail: null
+          dist: '100'
+          gutter: '0px'
+          id: '8f114261-9587-4782-b59d-eaa2bc6fe1fe'
+          title: 'Rodape'
+          type: 'grid-row'
+          layout:
+            320px:
+              padding-left: '20px'
+              padding-right: '20px'
+            default:
+              align: 'center'
+              background-color: '#1B1A17'
+              full-width: true
+              padding-bottom: '32px'
+              padding-left: '32px'
+              padding-right: '32px'
+              padding-top: '32px'
+              valign: 'top'
+              width: '100%'
+          content:
+            -
+              customBlockId: null
+              isCustomBlock: null
+              moduleName: null
+              sidebarSection: null
+              sync-module-id: null
+              thumbnail: null
+              id: '237488d3-6018-4f8f-bfda-3ebd94ea2ee8'
+              isEmpty: false
+              title: null
+              type: 'grid-column'
+              layout:
+                320px: []
+                default:
+                  padding-left: '0px'
+                  padding-right: '0px'
+                  valign: 'top'
+              content:
+                -
+                  customBlockId: null
+                  isCustomBlock: null
+                  moduleName: null
+                  sidebarSection: null
+                  sync-module-id: null
+                  thumbnail: null
+                  id: '8b48b42a-29d2-46f4-a6ce-9593d9a42a3e'
+                  title: null
+                  type: 'image'
+                  layout:
+                    320px:
+                      width: '120px'
+                    default:
+                      align: 'left'
+                      canvas-height: '78px'
+                      dynamic: false
+                      embed: false
+                      img-border-radius: '0px'
+                      imgSize: '7366'
+                      width: '130px'
+                  content:
+                    alt: 'Memorize Direito'
+                    src: 'https://img.mailinblue.com/7793425/images/content_library/original/689376dde1e72a05477c574b.png'
+                -
+                  customBlockId: null
+                  isCustomBlock: null
+                  moduleName: null
+                  sidebarSection: null
+                  sync-module-id: null
+                  thumbnail: null
+                  id: '67614498-2c5f-43ef-acfa-564385f2d63c'
+                  title: null
+                  type: 'text'
+                  layout:
+                    320px:
+                      width: '100%'
+                    default:
+                      width: '100%'
+                      padding-top: '16px'
+                  content: '<p style="margin:0; font-family:''Instrument Sans'',''Trebuchet MS'',Helvetica,Arial,sans-serif; font-size:14px; line-height:1.6; color:#FFFFFF;"><a href="mailto:contato@memorizedireito.com" style="color:#FFFFFF; text-decoration:none;">contato@memorizedireito.com</a>&nbsp;&nbsp;&nbsp;&nbsp;<a href="https://memorizedireito.com" style="color:#FFFFFF; text-decoration:none;">memorizedireito.com</a>&nbsp;&nbsp;&nbsp;&nbsp;<a href="https://www.instagram.com/memorizedireitoapp" style="color:#FFFFFF; text-decoration:none;">Instagram</a></p><p style="margin:0; font-family:''Instrument Sans'',''Trebuchet MS'',Helvetica,Arial,sans-serif; font-size:13px; line-height:1.6; color:#B5AD9F; margin-top:14px;">Você recebeu este e-mail porque tem uma conta no Memorize Direito.</p><p style="margin:0; font-family:''Instrument Sans'',''Trebuchet MS'',Helvetica,Arial,sans-serif; font-size:13px; line-height:1.6; color:#D8D2C6; margin-top:6px;"><a href="https://memorizedireito.com/privacy-policy" style="color:#D8D2C6; text-decoration:underline;">Política de Privacidade</a>&nbsp;&nbsp;&nbsp;&nbsp;<a href="https://memorizedireito.com/terms" style="color:#D8D2C6; text-decoration:underline;">Termos de Uso</a>&nbsp;&nbsp;&nbsp;&nbsp;<a href="{{ unsubscribe }}" style="color:#D8D2C6; text-decoration:underline;">Descadastrar</a></p>'
+media:
+  320px:
+    max-width: 600
+    min-width: 0
+styles:
+  compact-text:
+    properties:
+      color: '#47433C'
+      font-family: '''Instrument Sans'',''Trebuchet MS'',helvetica,sans-serif'
+      font-size: '15px'
+      line-height: '1.4'
+    title: 'Compact Text'
+  default:
+    properties:
+      color: '#47433C'
+      font-family: '''Instrument Sans'',''Trebuchet MS'',helvetica,sans-serif'
+      font-size: '17px'
+      line-height: '1.6'
+    title: 'Paragraph'
+  default-button:
+    properties:
+      background-color: '#EFC12F'
+      border-radius: '14px'
+      border-width: '0px'
+      color: '#2B2925'
+      font-family: '''Instrument Sans'',''Trebuchet MS'',helvetica,sans-serif'
+      font-size: '18px'
+      font-weight: 700
+      remove-vml-button: 'optional'
+      width: '50%'
+    title: 'Button'
+  default-heading1:
+    properties:
+      color: '#2B2925'
+      font-family: '''Instrument Sans'',''Trebuchet MS'',helvetica,sans-serif'
+      font-size: '30px'
+    title: 'Heading 1'
+  default-heading2:
+    properties:
+      color: '#2B2925'
+      font-family: '''Instrument Sans'',''Trebuchet MS'',helvetica,sans-serif'
+      font-size: '24px'
+    title: 'Heading 2'

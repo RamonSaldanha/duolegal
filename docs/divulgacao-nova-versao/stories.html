@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Nova versão do Memorize Direito (stories)</title>
+<link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700" rel="stylesheet">
+<link href="ui.css" rel="stylesheet">
+<style>
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--paper); }
+.scene { position: absolute; inset: 0; overflow: hidden; display: none; }
+.h { position: absolute; left: 70px; right: 70px; top: 180px; text-align: center; font-weight: 700; font-size: 96px; line-height: 1.04; letter-spacing: -0.03em; }
+.sub { position: absolute; left: 80px; right: 80px; text-align: center; font-size: 46px; line-height: 1.3; font-weight: 600; color: var(--muted); }
+.pw { position: absolute; left: 255px; top: 480px; transform: scale(0.92); transform-origin: 0 0; }
+.pw .phone { position: relative; }
+.tap { position: absolute; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%; z-index: 40; visibility: hidden; }
+.combo-word { font-size: 150px; font-weight: 700; line-height: 1; white-space: nowrap; letter-spacing: 0.04em; color: var(--yellow); -webkit-text-stroke: 0.09em var(--yellow-edge); paint-order: stroke fill; text-shadow: 0 0.08em 0 var(--yellow-edge); }
+.sweep { position: absolute; top: -10px; height: 1940px; width: 1700px; background: var(--yellow); transform-origin: 0 0; z-index: 50; visibility: hidden; }
+.sweep2 { background: var(--mark); width: 160px; }
+
+/* abertura */
+#s1 { background: var(--yellow); }
+.feat { position: absolute; left: 0; right: 0; text-align: center; }
+.feat span { display: inline-flex; align-items: center; gap: 20px; background: #fff; border-radius: 999px; padding: 18px 40px 18px 20px; font-size: 44px; font-weight: 700; box-shadow: 0 8px 0 var(--yellow-edge); }
+.feat i { font-style: normal; width: 60px; height: 60px; border-radius: 50%; background: var(--ink); color: var(--yellow); display: grid; place-items: center; font-size: 32px; }
+
+/* leitura */
+.rcard { position: absolute; left: 70px; width: 940px; top: 500px; background: #fff; border: 3px solid var(--line); box-shadow: 0 8px 0 var(--line); border-radius: 44px; padding: 46px 54px 54px; }
+.ctrl { position: absolute; display: flex; align-items: center; gap: 22px; }
+.round { width: 128px; height: 128px; border-radius: 50%; background: var(--yellow); box-shadow: 0 9px 0 var(--yellow-edge); display: grid; place-items: center; }
+.speed { display: flex; align-items: center; gap: 18px; background: #fff; border: 3px solid var(--line-2); box-shadow: 0 6px 0 var(--line-2); border-radius: 999px; padding: 14px 22px; font-size: 40px; font-weight: 700; }
+.speed small { font-size: 26px; color: var(--muted); font-weight: 600; }
+.seg { display: flex; background: #ebe7df; border-radius: 22px; padding: 6px; font-size: 32px; font-weight: 700; }
+.seg b { padding: 14px 30px; border-radius: 17px; color: var(--muted); display: flex; align-items: center; gap: 10px; }
+.seg b.on { background: #fff; color: var(--ink); box-shadow: 0 4px 0 var(--line-2); }
+
+/* energia */
+.rule { position: absolute; left: 110px; width: 860px; height: 108px; background: #fff; border: 3px solid var(--line); box-shadow: 0 7px 0 var(--line); border-radius: 30px; display: flex; align-items: center; gap: 24px; padding: 0 28px; font-size: 38px; font-weight: 700; }
+.rule .ic { width: 66px; height: 66px; border-radius: 20px; display: grid; place-items: center; flex: none; }
+
+/* fim */
+#s7 { background: var(--yellow); }
+.cta { position: absolute; left: 190px; top: 1330px; width: 700px; height: 150px; border-radius: 40px; background: var(--ink); box-shadow: 0 12px 0 #000; color: #fff; font-size: 62px; font-weight: 700; display: grid; place-items: center; }
+</style>
+</head>
+<body>
+
+<!-- 1: abertura -->
+<section class="scene" id="s1">
+    <img id="logo1" class="abs" src="a/logo-ink.svg" style="left:250px;top:250px;width:580px">
+    <h1 class="h" id="h1" style="top:640px;font-size:150px">Nova versão</h1>
+    <p class="sub" id="sub1" style="top:820px;color:#5e4800">5 novidades para você estudar a lei</p>
+    <div id="feats"></div>
+</section>
+
+<!-- 2: o mapa -->
+<section class="scene" id="s2">
+    <h1 class="h" id="h2">Um mapa <span class="mark">novo.</span></h1>
+    <p class="sub" id="sub2">Etapas, quadrados e o Dia da prova.</p>
+    <div class="pw" id="pw2"><div class="phone" id="phone2"><div class="screen" id="screen2"><div class="tap" id="tap2"></div></div></div></div>
+</section>
+
+<!-- 3: os desafios -->
+<section class="scene" id="s3">
+    <h1 class="h" id="h3">Novos <span class="mark">desafios.</span></h1>
+    <p class="sub" id="sub3">Resumos didáticos da lei e questões no estilo das bancas.</p>
+    <div class="pw" id="pw3"><div class="phone" id="phone3"><div class="screen" id="screen3"><div class="tap" id="tap3"></div></div></div></div>
+</section>
+
+<!-- 4: leitura guiada -->
+<section class="scene" id="s4">
+    <h1 class="h" id="h4">Leia de forma <span class="mark">dinâmica.</span></h1>
+    <p class="sub" id="sub4">A leitura guiada marca o ritmo do resumo.</p>
+    <div class="rcard" id="rcard">
+        <p style="font-size:30px;font-weight:700;color:var(--purple-edge);margin-bottom:18px">Inviolabilidade do domicílio</p>
+        <p class="reading" id="reading"></p>
+    </div>
+    <div class="ctrl" id="ctrl" style="left:0;right:0;justify-content:center;top:1330px">
+        <div class="round" id="playbtn"></div>
+        <div class="speed"><span id="minus"></span><span><span id="wpm">240</span> <small>palavras/min</small></span><span id="plusb"></span></div>
+    </div>
+    <div class="ctrl" id="ctrl2" style="left:0;right:0;justify-content:center;top:1510px">
+        <div class="seg"><b class="on" id="segA">Blocos</b><b id="segB">Régua</b></div>
+        <p style="font-size:32px;font-weight:700;color:var(--muted)">Leitura em <span id="cov" style="color:var(--green-ink)">0%</span></p>
+    </div>
+    <div class="tap" id="tap4"></div>
+</section>
+
+<!-- 5: energia -->
+<section class="scene" id="s5">
+    <h1 class="h" id="h5">Energia que <span class="mark">recarrega.</span></h1>
+    <p class="sub" id="sub5">E vai mais longe, mesmo sem o Plus.</p>
+    <div class="battery" id="batwrap" style="left:270px;top:520px"></div>
+    <p class="abs" id="ecount" style="left:0;right:0;top:820px;text-align:center;font-size:64px;font-weight:700"><span id="evalue">6</span> <span id="eof" style="color:var(--muted)">de 25</span></p>
+    <div class="tag" id="super" style="left:690px;top:500px;font-size:34px;padding:10px 24px">Supercarga</div>
+    <div id="rules"></div>
+    <div id="sparks5"></div>
+</section>
+
+<!-- 6: jogabilidade -->
+<section class="scene" id="s6">
+    <h1 class="h" id="h6">Jogar ficou <span class="mark">mais gostoso.</span></h1>
+    <p class="sub" id="sub6">Combo de acertos devolve energia.</p>
+    <div class="pw" id="pw6"><div class="phone" id="phone6"><div class="screen" id="screen6"><div class="tap" id="tap6"></div></div></div></div>
+    <div class="abs" id="flash6" style="inset:0;background:#fff4c2;opacity:0"></div>
+    <svg id="bolts6" class="abs" style="left:0;top:0" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+    <div id="sparks6"></div>
+    <div class="abs" id="combo" style="left:0;right:0;top:860px;text-align:center"><div class="combo-word">COMBO x3</div></div>
+    <div class="abs" id="mini" style="left:0;top:0;width:44px;height:44px;opacity:0"></div>
+    <p class="abs" id="plus1" style="left:0;top:0;font-size:46px;font-weight:700;color:var(--green-edge);opacity:0">+1</p>
+</section>
+
+<!-- 7: fim -->
+<section class="scene" id="s7">
+    <div class="abs" id="gifwrap" style="left:300px;top:250px;width:480px;height:480px;border-radius:50%;background:#fff6d6;overflow:hidden"><img id="girl" src="a/vencedora-0.png" style="position:absolute;left:80px;top:0;width:320px;height:480px"></div>
+    <img id="logo7" class="abs" src="a/logo-ink.svg" style="left:230px;top:770px;width:620px">
+    <p class="abs" id="tag7" style="left:0;right:0;top:1180px;text-align:center;font-size:56px;font-weight:700">A nova versão já está no ar.</p>
+    <div class="cta" id="cta">Jogar agora</div>
+    <div class="tap" id="tap7"></div>
+    <p class="abs" id="url" style="left:0;right:0;top:1540px;text-align:center;font-size:46px;font-weight:700;color:var(--ink)">memorizedireito.com</p>
+    <p class="abs" id="url2" style="left:0;right:0;top:1604px;text-align:center;font-size:34px;font-weight:600;color:#5e4800">No site e no app Android</p>
+</section>
+
+<div class="sweep" id="sw"></div>
+<div class="sweep sweep2" id="sw2"></div>
+
+<script src="ui.js"></script>
+<script>
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const P = (t, s, d) => clamp((t - s) / d);
+const lerp = (a, b, k) => a + (b - a) * k;
+const E = {
+    out: (x) => 1 - Math.pow(1 - x, 3),
+    in: (x) => x * x * x,
+    io: (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2),
+    back: (x) => { const c1 = 2.0, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); },
+};
+const $ = (id) => document.getElementById(id);
+function tf(node, { x = 0, y = 0, s = 1, sx, sy, r = 0, o } = {}) {
+    node.style.transform = `translate(${x}px,${y}px) rotate(${r}deg) scale(${sx ?? s},${sy ?? s})`;
+    if (o !== undefined) node.style.opacity = o;
+}
+function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+// Títulos entram palavra a palavra
+function split(node) {
+    const walk = (n) => {
+        for (const child of [...n.childNodes]) {
+            if (child.nodeType === 3) {
+                const frag = document.createDocumentFragment();
+                child.textContent.split(/(\s+)/).forEach((part) => {
+                    if (!part) return;
+                    if (/^\s+$/.test(part)) { frag.append(document.createTextNode(' ')); return; }
+                    const s = document.createElement('span'); s.className = 'w'; s.textContent = part; frag.append(s);
+                });
+                child.replaceWith(frag);
+            } else if (child.nodeType === 1) walk(child);
+        }
+    };
+    walk(node);
+    return [...node.querySelectorAll('.w')];
+}
+const heads = {};
+function wordsIn(id, t, start, stagger = 0.07) {
+    heads[id].forEach((w, i) => { const k = P(t, start + i * stagger, 0.45); tf(w, { y: (1 - E.back(k)) * 70, o: clamp(k * 3) }); });
+}
+function mark(node, t, start, dur = 0.45) { if (node) node.style.setProperty('--m', E.io(P(t, start, dur)) * 100 + '%'); }
+function fadeUp(node, t, start, dist = 40) { const k = P(t, start, 0.4); tf(node, { y: (1 - E.out(k)) * dist, o: k }); }
+function title(n, u, start = 0.25) {
+    wordsIn('h' + n, u, start); mark($('h' + n).querySelector('.mark'), u, start + 0.6);
+    const sub = $('sub' + n); if (sub) fadeUp(sub, u, start + 0.55);
+}
+function tapAt(node, t, a, b, x, y, light = false) {
+    const on = t >= a - 0.15 && t < b + 0.28;
+    node.style.visibility = on ? 'visible' : 'hidden';
+    if (!on) return;
+    const k = P(t, a - 0.15, 0.15), r = P(t, b, 0.28);
+    const c = light ? '255,255,255' : '43,41,37';
+    node.style.left = x + 'px'; node.style.top = y + 'px';
+    node.style.background = `rgba(${c},${(light ? 0.5 : 0.28) * k * (1 - r)})`;
+    node.style.boxShadow = `0 0 0 ${r * 44}px rgba(${c},${0.2 * (1 - r)})`;
+    tf(node, { s: t < b ? 1 - 0.15 * P(t, a, b - a) : 1 });
+}
+function tapsAt(node, t, list, light = false) {
+    const hit = list.find(([a, b]) => t >= a - 0.15 && t < b + 0.28);
+    if (!hit) { node.style.visibility = 'hidden'; return; }
+    tapAt(node, t, ...hit, light);
+}
+function phoneIn(id, u, start = 0) { const k = E.back(P(u, start, 0.6)); tf($(id), { y: (1 - k) * 1500 }); }
+
+// Raios e faíscas, como o ComboBurst do jogo (cores chapadas)
+function bolts(svg, n, seed) {
+    const r = rng(seed); const list = [];
+    for (let i = 0; i < n; i++) {
+        const x0 = 1080 * (0.12 + 0.76 * ((i + 0.5) / n)) + (r() - 0.5) * 60;
+        const drift = (i % 2 ? -1 : 1) * 1080 * 0.3;
+        let d = `M ${x0.toFixed(1)} -40`;
+        for (let k = 1; k <= 7; k++) {
+            const y = -40 + (2000 * k) / 7;
+            const x = x0 + (drift * k) / 7 + (k % 2 ? 1 : -1) * (36 + r() * 44);
+            d += ` L ${x.toFixed(1)} ${y.toFixed(1)}`;
+        }
+        list.push(['#b38c17', '#f7d84a'].map((c, j) => {
+            const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            p.setAttribute('d', d); p.setAttribute('pathLength', '1'); p.setAttribute('fill', 'none');
+            p.setAttribute('stroke', c); p.setAttribute('stroke-width', j ? 22 : 36);
+            p.setAttribute('stroke-dasharray', '1'); p.setAttribute('stroke-dashoffset', '1');
+            svg.append(p); return p;
+        }));
+    }
+    return list;
+}
+function drawBolts(list, t, start) {
+    list.forEach((pair, i) => pair.forEach((p, j) => {
+        const k = P(t, start + i * 0.07, 1.0);
+        const peak = j ? 0.95 : 0.35;
+        p.setAttribute('stroke-dashoffset', 1 - E.out(clamp(k / 0.3)));
+        p.setAttribute('opacity', k <= 0 ? 0 : k < 0.3 ? peak : peak * (1 - (k - 0.3) / 0.7));
+    }));
+}
+function sparks(host, n, seed, cx, cy, dist, colors) {
+    const r = rng(seed); const list = [];
+    for (let i = 0; i < n; i++) {
+        const node = document.createElement('i');
+        node.style.cssText = `position:absolute;left:${cx - 9}px;top:${cy - 9}px;width:${16 + r() * 10}px;height:${16 + r() * 10}px;border-radius:4px;background:${colors[i % colors.length]};opacity:0`;
+        host.append(node);
+        list.push({ node, a: (Math.PI * 2 * i) / n + r() * 0.5, d: dist * (0.6 + r() * 0.6), rot: 180 + r() * 220, dur: 0.7 + r() * 0.35 });
+    }
+    return list;
+}
+function drawSparks(list, t, start) {
+    list.forEach((s) => {
+        const k = P(t, start, s.dur);
+        if (k <= 0 || k >= 1) { s.node.style.opacity = 0; return; }
+        const e = 1 - Math.pow(1 - k, 2.4);
+        tf(s.node, { x: Math.cos(s.a) * s.d * e, y: Math.sin(s.a) * s.d * e + k * k * 60, r: s.rot * e, s: 1 - 0.6 * k, o: 1 - k });
+    });
+}
+
+// ---------- montagem
+const FEATS = ['Mapa novo', 'Desafios com resumo e questões', 'Leitura dinâmica', 'Energia que recarrega', 'Jogabilidade melhor'];
+const featEls = FEATS.map((f, i) => { const d = el('div', 'feat', `<span><i>${i + 1}</i>${f}</span>`, `top:${960 + i * 122}px`); $('feats').append(d); return d; });
+
+buildTopbar($('screen2'), { energy: '25', streak: 12, xp: '1.240' });
+const MAP = buildMap($('screen2'));
+const CH = buildChallenge($('screen3'));
+const words = buildReading($('reading'));
+$('playbtn').innerHTML = icon('play', { size: 56, color: '#2b2925', fill: '#2b2925', sw: 2 });
+$('minus').innerHTML = icon('minus', { size: 34, color: '#78726a', sw: 3 });
+$('plusb').innerHTML = icon('plus', { size: 34, color: '#2b2925', sw: 3 });
+$('batwrap').innerHTML = batterySvg('bat');
+const RULES = [
+    ['clock', '+1 de energia por hora', '#eaf2ff', '#3b82f6'],
+    ['zap', '3 acertos seguidos devolvem energia', '#fbf1cf', '#b38c17'],
+    ['video', '+3 assistindo a um anúncio', '#edf5ef', '#2b8a52'],
+    ['timer', 'No Dia da prova, ela chega a 50', '#efe6fa', '#8b5cc7'],
+];
+const ruleEls = RULES.map(([ic, txt, bg, c], i) => {
+    const d = el('div', 'rule', `<span class="ic" style="background:${bg}">${icon(ic, { size: 38, color: c, sw: 2.6, fill: ic === 'zap' ? c : 'none' })}</span>${txt}`, `top:${960 + i * 136}px`);
+    $('rules').append(d); return d;
+});
+const PH = buildPhase($('screen6'), { energy: '17' });
+$('mini').innerHTML = icon('zap', { size: 44, color: '#b38c17', fill: '#efc12f', sw: 1.6 });
+const b6 = bolts($('bolts6'), 3, 11);
+const sp6 = sparks($('sparks6'), 16, 5, 540, 940, 360, ['#f7d84a', '#f59e0b', '#2b8a52']);
+const sp5 = sparks($('sparks5'), 20, 9, 540, 660, 420, ['#f7d84a', '#8b5cc7', '#3fb36b', '#f59e0b']);
+const girlFrames = [...Array(6)].map((_, i) => `a/vencedora-${i}.png`);
+girlFrames.forEach((src) => { const im = new Image(); im.src = src; });
+
+let G1, G2, PILL, PLAYC, PLUSC;
+function init() {
+    const scenes = [...document.querySelectorAll('.scene')];
+    scenes.forEach((sc) => (sc.style.display = 'block'));
+    for (const n of [1, 2, 3, 4, 5, 6]) heads['h' + n] = split($('h' + n));
+    // Subtítulo logo abaixo do título (uma ou duas linhas)
+    for (const n of [2, 3, 4, 5, 6]) $('sub' + n).style.top = $('h' + n).offsetTop + $('h' + n).offsetHeight + 18 + 'px';
+    const scr = $('screen6').getBoundingClientRect();
+    const S = scr.width / 584;
+    const rel = (node) => { const g = node.getBoundingClientRect(); return { x: (g.left - scr.left) / S, y: (g.top - scr.top) / S }; };
+    G1 = rel(PH.g1); G2 = rel(PH.g2);
+    const p = PH.pill.getBoundingClientRect();
+    PILL = { x: p.left + p.width * 0.3, y: p.top + p.height / 2 };
+    const rb = $('rcard').offsetTop + $('rcard').offsetHeight;
+    $('ctrl').style.top = rb + 90 + 'px'; $('ctrl2').style.top = rb + 270 + 'px';
+    const mid = (node) => { const r = node.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+    PLAYC = mid($('playbtn')); PLUSC = mid($('plusb'));
+    scenes.forEach((sc) => (sc.style.display = 'none'));
+}
+
+// ---------- linha do tempo
+const SCENES = { s1: [0, 3.6], s2: [3.6, 9.2], s3: [9.2, 15.4], s4: [15.4, 20.6], s5: [20.6, 25.8], s6: [25.8, 30.8], s7: [30.8, 99] };
+const DURATION = 34.6;
+
+function s1(u) {
+    const lk = P(u, 0.05, 0.5); tf($('logo1'), { s: 0.5 + 0.5 * E.back(lk), r: (1 - lk) * -6, o: clamp(lk * 3) });
+    wordsIn('h1', u, 0.35, 0.12);
+    fadeUp($('sub1'), u, 0.75);
+    featEls.forEach((f, i) => { const k = P(u, 1.0 + i * 0.16, 0.45); tf(f, { y: (1 - E.back(k)) * 90, s: 0.8 + 0.2 * E.back(k), o: clamp(k * 3) }); });
+}
+
+function s2(u) {
+    title(2, u);
+    phoneIn('phone2', u, 0.05);
+    fadeUp(MAP.card, u, 0.6, 30);
+    MAP.bar.style.width = E.io(P(u, 1.0, 1.2)) * 40 + '%';
+    MAP.paths.forEach((p, i) => p.setAttribute('stroke-dashoffset', 1 - E.io(P(u, 0.95 + i * 0.16, 0.3))));
+    MAP.nodes.forEach((n, i) => { const k = P(u, 0.9 + i * 0.16, 0.4); tf(n, { s: 0.3 + 0.7 * E.back(k), o: clamp(k * 3) }); });
+    const ek = P(u, 2.1, 0.45);
+    MAP.dots.style.opacity = P(u, 2.0, 0.3);
+    tf(MAP.exam, { s: 0.3 + 0.7 * E.back(ek), o: clamp(ek * 3) });
+    const tk = P(u, 2.4, 0.4); tf(MAP.tag, { y: (1 - E.back(tk)) * 30, o: tk });
+    setRing(MAP.ring, 0.4 * E.io(P(u, 1.9, 0.7)));
+    // moldura do quadrado atual pisca, e o toque abre o passo
+    const pulse = 1 + 0.06 * Math.sin(u * 7);
+    const press = u > 3.55 && u < 3.75 ? 0.92 : 1;
+    const cur = MAP.cur; const ck = P(u, 0.9 + 2 * 0.16, 0.4);
+    tf(cur, { s: (0.3 + 0.7 * E.back(ck)) * (u > 1.8 ? pulse * press : 1), o: clamp(ck * 3) });
+    cur.querySelector('.frame').style.borderColor = Math.sin(u * 7) > 0 ? '#60a5fa' : '#bfdbfe';
+    tapAt($('tap2'), u, 3.5, 3.7, 413, 680);
+}
+
+function s3(u) {
+    title(3, u);
+    phoneIn('phone3', u, 0.05);
+    // resumo → questões
+    const sw = E.io(P(u, 2.45, 0.5));
+    tf(CH.swrap, { x: -sw * 620 });
+    tf(CH.qwrap, { x: (1 - sw) * 620 });
+    const goPress = u > 2.15 && u < 2.32 ? 6 : 0;
+    CH.go.style.translate = `0 ${goPress}px`; CH.go.style.boxShadow = `0 ${7 - goPress}px 0 var(--yellow-edge)`;
+    CH.prog.style.width = lerp(8, 30, E.io(P(u, 2.5, 0.5))) + lerp(0, 18, E.io(P(u, 4.6, 0.5))) + '%';
+    // escolhe Errado e verifica
+    const picked = u > 3.55;
+    CH.errado.className = 'choice' + (u > 4.6 ? ' ok' : picked ? ' sel' : '');
+    tapsAt($('tap3'), u, [[2.1, 2.3, 292, 942], [3.4, 3.58, 292, 832], [4.2, 4.38, 292, 1122]]);
+    const ready = picked;
+    CH.verify.className = 'btn ' + (ready ? 'btn-main' : 'btn-off');
+    const vp = u > 4.25 && u < 4.42 ? 6 : 0;
+    CH.verify.style.translate = `0 ${vp}px`; if (ready) CH.verify.style.boxShadow = `0 ${7 - vp}px 0 var(--yellow-edge)`;
+    const rk = E.out(P(u, 4.5, 0.4));
+    tf(CH.result, { y: -rk * 330 });
+}
+
+function s4(u) {
+    title(4, u);
+    const ck = E.back(P(u, 0.35, 0.55));
+    tf($('rcard'), { y: (1 - ck) * 900, o: clamp(P(u, 0.35, 0.2) * 3) });
+    fadeUp($('ctrl'), u, 0.7, 60); fadeUp($('ctrl2'), u, 0.85, 60);
+    const start = 1.25;
+    tapsAt($('tap4'), u, [[1.05, 1.22, PLAYC.x, PLAYC.y], [3.0, 3.16, PLUSC.x, PLUSC.y]]);
+    const playing = u > 1.22;
+    $('playbtn').innerHTML = icon(playing ? 'pause' : 'play', { size: 56, color: '#2b2925', fill: '#2b2925', sw: 2 });
+    // velocidade sobe no meio (toque no +)
+    $('wpm').textContent = u > 3.16 ? 260 : 240;
+    const pos = u < start ? -2 : Math.floor((u - start) * 5.2 + Math.max(0, u - 3.16) * 0.6);
+    setReading(words, Math.min(words.length - 1, pos));
+    const cov = clamp((pos + 1) / words.length);
+    $('cov').textContent = Math.max(0, Math.round(cov * 100)) + '%';
+}
+
+function s5(u) {
+    title(5, u);
+    const bk = E.back(P(u, 0.3, 0.55));
+    const pulse = u > 3.55 ? 1 + 0.12 * Math.sin(Math.PI * P(u, 3.6, 0.5)) : 1;
+    tf($('batwrap'), { y: (1 - bk) * -500, s: pulse, o: clamp(P(u, 0.3, 0.2) * 3) });
+    // recarrega de 6 até 25, depois passa a 50 (supercarga)
+    const fillK = E.io(P(u, 0.9, 1.6));
+    const val = Math.round(lerp(6, 25, fillK));
+    const sk = E.out(P(u, 3.6, 0.8));
+    const shown = u < 3.6 ? val : Math.round(lerp(25, 50, sk));
+    $('evalue').textContent = shown;
+    $('eof').textContent = u < 3.6 ? 'de 25' : 'de energia';
+    const fill = $('bat').querySelector('.bfill');
+    fill.setAttribute('width', 424 * (u < 3.6 ? val / 25 : 1));
+    fill.setAttribute('fill', u < 3.6 ? (val < 9 ? '#d9534f' : '#3fb36b') : '#efc12f');
+    fadeUp($('ecount'), u, 0.55, 30);
+    ruleEls.forEach((r, i) => { const k = P(u, 1.1 + i * 0.4, 0.45); tf(r, { x: (1 - E.back(k)) * 1100, o: clamp(k * 3) }); });
+    ruleEls[3].style.borderColor = u > 3.6 ? '#8b5cc7' : '';
+    ruleEls[3].style.boxShadow = u > 3.6 ? '0 7px 0 #643f96' : '';
+    const tk = P(u, 3.75, 0.45); tf($('super'), { s: 0.3 + 0.7 * E.back(tk), r: -8, o: clamp(tk * 3) });
+    drawSparks(sp5, u, 3.6);
+}
+
+function s6(u) {
+    title(6, u);
+    phoneIn('phone6', u, 0.05);
+    const moves = [[2, G1, 1.2, PH.g1], [0, G2, 1.8, PH.g2]];
+    PH.bank.forEach((b, i) => {
+        const m = moves.find((mm) => mm[0] === i);
+        if (!m) return;
+        const k = E.io(P(u, m[2], 0.38));
+        const to = { x: m[1].x + (m[3].offsetWidth - b.chip.offsetWidth) / 2, y: m[1].y - 5 };
+        const arc = Math.sin(Math.PI * k) * -90;
+        tf(b.chip, { x: (to.x - b.x) * k, y: (to.y - 1000) * k + arc, s: 1 + Math.sin(Math.PI * k) * 0.1 });
+    });
+    PH.g1.style.color = u > 1.45 ? 'transparent' : '';
+    PH.g2.style.color = u > 2.05 ? 'transparent' : '';
+    tapsAt($('tap6'), u, [[1.05, 1.2, PH.bank[2].x + 40, 1030], [1.65, 1.8, PH.bank[0].x + 50, 1030], [2.3, 2.45, 440, 1142]]);
+    const ready = u > 2.1;
+    PH.verify.className = 'btn ' + (ready ? 'btn-main' : 'btn-off');
+    const press = u > 2.38 && u < 2.52 ? 6 : 0;
+    PH.verify.style.translate = `0 ${press}px`; if (ready) PH.verify.style.boxShadow = `0 ${7 - press}px 0 var(--yellow-edge)`;
+    const rk = E.out(P(u, 2.52, 0.35)); tf(PH.result, { y: -rk * 300 });
+    // combo de 3: a tela pisca, os raios cruzam e um raiozinho leva +1 de energia
+    const fk = P(u, 2.7, 0.55);
+    $('flash6').style.opacity = fk <= 0 ? 0 : fk < 0.25 ? (fk / 0.25) * 0.85 : 0.85 * (1 - (fk - 0.25) / 0.75);
+    drawBolts(b6, u, 2.7); drawSparks(sp6, u, 2.75);
+    const ck = P(u, 2.75, 0.45), cOut = E.in(P(u, 3.75, 0.3));
+    const cs = ck < 0.6 ? lerp(0.3, 1.18, E.out(ck / 0.6)) : lerp(1.18, 1, (ck - 0.6) / 0.4);
+    tf($('combo'), { s: cs * (1 - 0.08 * cOut), r: lerp(-10, 0, E.out(ck)), y: -cOut * 30, o: clamp(ck * 4) * (1 - cOut) });
+    const fl = P(u, 3.55, 0.55);
+    const from = { x: 540, y: 960 };
+    const mx = lerp(from.x, PILL.x, E.io(fl)) - 22, my = lerp(from.y, PILL.y, E.io(fl)) - 22 - Math.sin(Math.PI * fl) * 160;
+    $('mini').style.left = mx + 'px'; $('mini').style.top = my + 'px';
+    $('mini').style.opacity = fl > 0 && fl < 1 ? 1 : 0;
+    PH.value.textContent = u > 4.1 ? 18 : 17;
+    tf(PH.pill, { s: 1 + 0.3 * Math.sin(Math.PI * P(u, 4.1, 0.35)) });
+    const pk = P(u, 4.1, 0.7);
+    $('plus1').style.left = PILL.x + 40 + 'px'; $('plus1').style.top = PILL.y - 30 - pk * 60 + 'px';
+    $('plus1').style.opacity = pk > 0 && pk < 1 ? 1 - pk * pk : 0;
+    PH.prog.style.width = lerp(30, 55, E.io(P(u, 3.9, 0.5))) + '%';
+}
+
+function s7(u) {
+    $('girl').src = girlFrames[Math.floor((u * 1000) / 180) % 6];
+    const gk = P(u, 0.25, 0.5); tf($('gifwrap'), { s: 0.3 + 0.7 * E.back(gk), o: clamp(gk * 3) });
+    const lk = P(u, 0.45, 0.5); tf($('logo7'), { s: 0.5 + 0.5 * E.back(lk), r: (1 - lk) * -6, o: clamp(lk * 3) });
+    fadeUp($('tag7'), u, 0.8);
+    const bk = P(u, 1.0, 0.45);
+    const press = u > 2.15 && u < 2.32 ? 10 : 0;
+    const beat = 1 + 0.04 * Math.sin(Math.PI * P(u, 2.5, 0.5));
+    tf($('cta'), { y: (1 - E.back(bk)) * 200 + press, s: beat, o: clamp(bk * 3) });
+    $('cta').style.boxShadow = `0 ${12 - press}px 0 #000`;
+    tapAt($('tap7'), u, 2.0, 2.25, 700, 1420, true);
+    fadeUp($('url'), u, 1.2, 20); fadeUp($('url2'), u, 1.35, 20);
+}
+
+function sweep(t, mid) {
+    const k = P(t, mid - 0.32, 0.64);
+    if (!(k > 0 && k < 1)) return false;
+    const x = lerp(-2150, 1500, E.io(k));
+    $('sw').style.transform = `translateX(${x}px) skewX(-12deg)`;
+    $('sw2').style.transform = `translateX(${x + 1760}px) skewX(-12deg)`;
+    return true;
+}
+
+const RUN = { s1, s2, s3, s4, s5, s6, s7 };
+function seek(t) {
+    for (const [id, [a, b]] of Object.entries(SCENES)) {
+        const on = t >= a && t < b;
+        $(id).style.display = on ? 'block' : 'none';
+        if (on) RUN[id](t - a);
+    }
+    let sw = false;
+    for (const [a] of Object.values(SCENES)) if (a > 0) sw = sweep(t, a) || sw;
+    $('sw').style.visibility = $('sw2').style.visibility = sw ? 'visible' : 'hidden';
+}
+window.seek = seek; window.init = init; window.DURATION = DURATION;
+</script>
+</body>
+</html>

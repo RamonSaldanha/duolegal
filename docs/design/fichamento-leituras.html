@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leituras do fichamento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE everyday: um leitor de estudo, calmo, para escolher um texto
+   IDEA a folha do fichamento do Memorize, com o marca-texto amarelo da marca
+   PICTURE o próprio leitor: a folha com o texto e a leitura guiada palavra por palavra
+   COLOUR papel #f8f6f1, tinta #1b1a17, amarelo do logo #efc12f, azul de escolha #3c5f9e
+   TYPE Instrument Sans em tudo, como o site
+   LAYOUT título curto e a barra de fase; a folha no centro; comparando, duas folhas lado a lado; no celular, uma coluna */
+:root{color-scheme:light dark;
+--bg:light-dark(#f8f6f1,#12110f);--sheet:light-dark(#ffffff,#1d1c19);--panel:light-dark(#efebe3,#262420);
+--line:light-dark(#e4ded2,#34312c);--ink:light-dark(#1b1a17,#efebe3);--mute:light-dark(#6f6a62,#a8a297);
+--brand:#efc12f;--brand-edge:#b38c17;--mark:light-dark(#f7dc7a,#7a6012);--brand-soft:light-dark(#f6ecc8,#3a3214);--brand-ink:light-dark(#5e4800,#f1dc95);
+--pick:light-dark(#3c5f9e,#b3c7ea);--pick-soft:light-dark(#edf1f8,#1c2537);--bad:light-dark(#f8e6e2,#3a1d17);--bad-ink:light-dark(#8a2c1c,#f2b5a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wide{max-width:1240px;margin:0 auto}
+h1,h2,h3{margin:0;line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:clamp(24px,3vw,30px)}
+h3{font-size:18px;letter-spacing:-.01em}
+p{margin:0}
+.top{padding-bottom:12px}
+.top .wide{display:grid;gap:14px}
+.lead{color:var(--mute);font-size:17px;max-width:62ch}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;background:var(--panel);border-radius:999px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button,.tog,.tab,.sp,.play{font:inherit;font-weight:600;border:0;cursor:pointer;color:var(--ink);min-height:40px}
+.seg button{background:transparent;border-radius:999px;padding:8px 16px;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--sheet);color:var(--pick);box-shadow:0 0 0 1.5px var(--pick)}
+.tog{background:var(--sheet);border:1.5px solid var(--line);border-radius:999px;padding:8px 16px;font-size:15px}
+.tog[aria-pressed=true]{border-color:var(--pick);color:var(--pick);background:var(--pick-soft)}
+button:focus-visible{outline:2px solid var(--pick);outline-offset:2px}
+.readers{padding-top:12px}
+.grid{display:grid;gap:20px;max-width:800px;margin:0 auto}
+.grid.two{max-width:1240px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:22px;display:grid;align-content:start;overflow:clip}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 12px 0;scrollbar-width:none}
+.tab{flex:none;background:transparent;border-radius:12px 12px 0 0;padding:10px 14px;font-size:15px;color:var(--mute);border-bottom:3px solid transparent}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--brand)}
+.tab b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;background:var(--panel);margin-right:6px;font-size:13px}
+.tab[aria-selected=true] b{background:var(--brand);color:#1b1a17}
+.inner{padding:20px clamp(18px,3.5vw,40px) 34px;display:grid;gap:18px;border-top:1px solid var(--line)}
+.about{background:var(--brand-soft);color:var(--brand-ink);border-radius:14px;padding:12px 14px;font-size:15px}
+.shead{display:grid;gap:6px}
+.meta{font-size:14px;color:var(--mute)}
+.player{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:0;z-index:1;background:var(--sheet);padding-block:8px;margin-block:-8px}
+.play{background:var(--brand);color:#1b1a17;border-radius:14px;padding:8px 18px;font-size:15px;box-shadow:0 4px 0 var(--brand-edge);translate:0 -2px}
+.play:active{box-shadow:0 1px 0 var(--brand-edge);translate:0 1px}
+.sp{background:transparent;border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;font-size:14px;color:var(--mute)}
+.sp[aria-pressed=true]{border-color:var(--pick);color:var(--pick)}
+.prog{flex:1 1 120px;height:8px;background:var(--panel);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--brand);border-radius:99px;transition:width .2s}
+.text{font-size:18px;line-height:1.7;display:grid;gap:16px}
+.text p,.text ul{margin:0}
+.text ul{padding-left:22px;display:grid;gap:6px}
+.text h4{margin:10px 0 -6px;font-size:20px;letter-spacing:-.01em}
+.text blockquote{margin:0;padding:14px 18px;background:var(--panel);border-radius:14px;font-size:17px}
+.text strong{text-decoration:underline;text-decoration-color:var(--mark);text-decoration-thickness:.42em;text-underline-offset:-.22em;text-decoration-skip-ink:none}
+.text .q{font-weight:700;font-size:19px;display:block;margin-bottom:2px}
+.w{cursor:pointer;border-radius:4px;transition:opacity .15s}
+.guided .w{opacity:.32}
+.guided .w.done{opacity:1}
+.guided .w.now{opacity:1;background:var(--brand);color:#1b1a17}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:var(--sheet);border:1px solid var(--line);border-radius:18px;padding:20px;display:grid;gap:10px;align-content:start}
+.card.rec{border:2px solid var(--brand)}
+.tag{justify-self:start;background:var(--brand);color:#1b1a17;font-size:13px;font-weight:700;border-radius:8px;padding:2px 8px}
+dl{margin:0;display:grid;gap:8px;font-size:15px}
+dt{font-weight:700}
+dd{margin:0;color:var(--mute)}
+.sec{display:grid;gap:18px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pair>div{border-radius:14px;padding:14px 16px;font-size:15px}
+.pair .law{background:var(--panel)}
+.pair .now{background:var(--bad);color:var(--bad-ink)}
+.pair b{display:block;margin-bottom:4px}
+ul.plain{margin:0;padding-left:20px;display:grid;gap:10px;max-width:78ch}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 40px;align-items:start}
+@media(max-width:960px){.grid.two{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}.split{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.pair{grid-template-columns:minmax(0,1fr)}.text{font-size:17px}.seg button{padding:8px 12px}}
+@media(prefers-reduced-motion:reduce){.prog i,.w{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <div class="wide">
+    <h1>Leituras do fichamento</h1>
+    <p class="lead">Duas fases reais do Código Civil, cada uma no texto que está no ar hoje e nas três propostas, todas sobre os mesmos blocos. Toque em "Ler" para ver a leitura guiada como o aluno vê.</p>
+    <div class="bar">
+      <div class="seg" role="group" aria-label="Fase">
+        <button id="ph-emanc" data-phase="emanc" aria-pressed="true">Emancipação e morte presumida</button>
+        <button id="ph-conf" data-phase="conf" aria-pressed="false">Confissão e escritura</button>
+      </div>
+      <button class="tog" id="cmp" aria-pressed="false">Comparar dois lado a lado</button>
+    </div>
+  </div>
+</header>
+
+<main class="band readers"><div class="grid" id="grid"></div></main>
+
+<section class="band">
+  <div class="wide sec">
+    <h2>A Aula comentada é a que mais ensina além da lei</h2>
+    <div class="cols">
+      <div class="card rec">
+        <span class="tag">Recomendada</span>
+        <h3>A. Aula comentada</h3>
+        <p>O professor explicando: traduz os termos, dá a razão de cada regra, aponta onde a banca troca as palavras e fecha com uma linha para guardar.</p>
+        <dl>
+          <dt>Tamanho</dt><dd>410 a 420 palavras, cerca de 2 min 10 s</dd>
+          <dt>Para as 2 anotações</dt><dd>Muito bom: "Onde a prova pega" e "Para guardar" já são duas coisas para escrever.</dd>
+          <dt>Fases que são só listas</dt><dd>Funciona: agrupa a lista pela lógica (quando, onde, quem, o quê).</dd>
+          <dt>Risco para o agente</dt><dd>Baixo. Fácil de manter igual em 1.890 fases.</dd>
+        </dl>
+      </div>
+      <div class="card">
+        <h3>B. Perguntas e respostas</h3>
+        <p>As perguntas que o aluno faria, na ordem em que faria, com respostas curtas. As últimas são as pegadinhas.</p>
+        <dl>
+          <dt>Tamanho</dt><dd>300 a 340 palavras, cerca de 1 min 45 s</dd>
+          <dt>Para as 2 anotações</dt><dd>Bom, mas cada resposta é uma anotação pronta, e o aluno pode só copiar.</dd>
+          <dt>Fases que são só listas</dt><dd>Funciona bem: a lista vira "o que precisa ter?".</dd>
+          <dt>Risco para o agente</dt><dd>Baixo. Vira interrogatório se as perguntas forem óbvias.</dd>
+        </dl>
+      </div>
+      <div class="card">
+        <h3>C. Um caso do começo ao fim</h3>
+        <p>Um personagem passa por todos os blocos da fase; cada regra aparece quando a história precisa dela, com o porquê.</p>
+        <dl>
+          <dt>Tamanho</dt><dd>365 a 385 palavras, cerca de 2 min</dd>
+          <dt>Para as 2 anotações</dt><dd>Bom: o aluno escreve a regra que decidiu o caso, mas precisa abstrair.</dd>
+          <dt>Fases que são só listas</dt><dd>Funciona, com a história mais forçada.</dd>
+          <dt>Risco para o agente</dt><dd>Médio. Histórias longas erram mais no direito e ficam parecidas entre si.</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wide sec">
+    <h2>O texto de hoje reconta a lei porque a skill não deixa sair dela</h2>
+    <p class="lead">362 fichamentos publicados, todos do Código Civil, da skill 4.1.0, entre 240 e 285 palavras. A skill proíbe falar de qualquer coisa fora dos 10 blocos, proíbe subtítulos e listas e pede duas ou três ideias em até 300 palavras. Sem poder trazer nada de fora, o texto só tem a própria lei para contar.</p>
+    <div class="pair">
+      <div class="law"><b>A lei (art. 215, § 1º)</b>I - data e local de sua realização; II - reconhecimento da identidade e capacidade das partes...; III - nome, nacionalidade, estado civil, profissão, domicílio e residência...; IV - manifestação clara da vontade.</div>
+      <div class="now"><b>O fichamento no ar</b>"Daí a lista de requisitos que ela deve conter: data e local; reconhecimento da identidade e da capacidade das partes...; a qualificação deles (nome, nacionalidade, estado civil, profissão, domicílio...); e a manifestação clara da vontade."</div>
+    </div>
+    <div class="split">
+      <div class="sec">
+        <h3>O que faltava nos textos que li</h3>
+        <ul class="plain">
+          <li><b>Explicar a palavra difícil.</b> "Instrumento público", "homologação judicial", "economia própria" e "fé pública" aparecem sem explicação.</li>
+          <li><b>O que a prova cobra.</b> Nenhum aponta a troca que a banca faz: dolo no lugar de erro de fato, revogável no lugar de anulável, emancipado que "pode dirigir".</li>
+          <li><b>O limite da regra.</b> Até onde ela vai e o que ela não faz, que é o que separa quem entendeu de quem decorou.</li>
+          <li><b>Uma frase para levar.</b> É dela que a anotação "Sobre o conteúdo, eu aprendi que" se alimenta.</li>
+        </ul>
+      </div>
+      <div class="sec">
+        <h3>O que muda para ir ao ar, em qualquer dos três</h3>
+        <ul class="plain">
+          <li><b>Conteúdo de fora da fase, com limite.</b> Só o que explica ou limita a regra da fase, nunca um assunto novo.</li>
+          <li><b>Tamanho.</b> Hoje o alvo é 200 a 300 e o site recusa mais de 400. A Aula pede 350 a 450, com teto de 500 no `FichamentoService`.</li>
+          <li><b>Formato.</b> A leitura guiada da web e do app já desenha subtítulos e listas; só a skill muda, para a versão 4.2.0, com a cópia em `.agents/skills/`.</li>
+          <li><b>Os 362 publicados.</b> Reescritos pelo `PUT /fichamentos/{uuid}`, sem tirar o fichamento de quem já o fez.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const PHASES = {
+  emanc: { title: 'Emancipação, morte presumida e comoriência', law: 'CC, art. 5º, parágrafo único, a art. 8º' },
+  conf: { title: 'Confissão e escritura pública', law: 'CC, art. 212, V, a art. 215, § 1º' },
+};
+const KINDS = [
+  { id: 'atual', key: '', label: 'No ar hoje', about: 'O texto publicado hoje (skill 4.1.0): conceito, razão, regras e dois casos.' },
+  { id: 'aula', key: 'A', label: 'Aula comentada', about: 'O professor explicando a fase: traduz os termos, dá a razão de cada regra, aponta onde a banca troca as palavras e fecha com uma linha para guardar.' },
+  { id: 'qa', key: 'B', label: 'Perguntas e respostas', about: 'As perguntas que o aluno faria, na ordem em que faria, com respostas curtas. As últimas são as pegadinhas da prova.' },
+  { id: 'caso', key: 'C', label: 'Um caso do começo ao fim', about: 'Uma história do começo ao fim. Cada regra aparece quando a história precisa dela, e o fim junta o que o caso ensinou.' },
+];
+const TEXTS = {
+  emanc: {
+    atual: `**Emancipação** é a antecipação da capacidade plena: o menor passa a praticar sozinho todos os atos da vida civil antes dos 18 anos. A lei a admite porque às vezes a vida do jovem já é de adulto, e mantê-lo dependente de assistência atrapalharia mais do que protegeria.
+
+Ela pode vir da vontade dos pais, por instrumento público e sem precisar de juiz, desde que o menor tenha 16 anos completos; ou de sentença, ouvido o tutor, quando o menor está sob tutela. Pode vir também de fatos que mostram independência: o casamento, o emprego público efetivo, a colação de grau em curso superior, ou o estabelecimento próprio ou a relação de emprego que deem ao jovem de 16 anos **economia própria**.
+
+O fim da pessoa natural é a **morte**. Há casos em que o corpo não aparece, mas a morte é quase certa: quem estava em perigo de vida ou o desaparecido em guerra não encontrado até dois anos depois do fim dela. Nesses casos, cabe a **morte presumida sem ausência**, declarada só depois de esgotadas as buscas, com a sentença fixando a data provável. E quando várias pessoas morrem juntas sem se saber quem morreu primeiro, a lei as presume mortas ao mesmo tempo: é a **comoriência**, que impede que uma herde da outra.
+
+> **Caso.** Pedro, de 16 anos, abre uma loja de bicicletas e passa a viver da renda dela. Ele está emancipado, sem precisar de ato dos pais.
+
+> **Se mudar um fato.** A loja é do tio, e Pedro só ajuda nas férias, sem renda própria. Não há emancipação, porque falta a economia própria.`,
+    aula: `Esta fase junta dois assuntos que parecem distantes, mas respondem à mesma pergunta: **quando a lei deixa a vida real passar na frente da regra geral?** A regra geral diz que se é capaz aos 18 e que a morte se prova com o corpo. As exceções estão aqui.
+
+#### Emancipação: capaz antes da hora
+
+Emancipar é **antecipar a capacidade plena**. O jovem continua com 16 ou 17 anos, mas passa a assinar contratos, vender e comprar sozinho, sem os pais ao lado. A lei faz isso quando manter a assistência seria proteger alguém que já vive como adulto.
+
+Há três caminhos, e vale separar bem:
+
+- **Pelos pais:** os dois (ou um, na falta do outro) concedem por **instrumento público**, que é a escritura feita no cartório de notas. Não passa por juiz: é isso que quer dizer "independentemente de homologação judicial". Exige 16 anos completos.
+- **Pelo juiz:** quando o menor está sob tutela. O tutor é ouvido, mas não decide sozinho, porque cuida de um patrimônio que não é dele.
+- **Pela lei, sozinha:** um fato que mostra vida independente emancipa por si. Casar, tomar posse em cargo público efetivo, colar grau em curso superior, ou ter negócio ou emprego que dê **economia própria** (renda para se sustentar) a partir dos 16.
+
+#### Morte presumida e comoriência
+
+Quando o corpo some, o caminho normal é a **ausência**, um processo longo que só presume a morte anos depois. O art. 7º abre um atalho para quando a morte é quase certa: quem estava em **perigo de vida** (um naufrágio, a queda de um avião) e quem desapareceu na guerra e não foi achado **até dois anos depois do fim dela**. Mesmo assim, o juiz só declara depois de **esgotadas as buscas**, e a sentença fixa a **data provável** da morte.
+
+Se duas pessoas morrem na mesma ocasião e não se sabe a ordem, a lei presume que morreram **juntas**: é a **comoriência**. O efeito é prático: **uma não herda da outra**, e cada herança é dividida como se a outra pessoa já não existisse.
+
+**Onde a prova pega.** A banca troca "instrumento público" por "particular", ou diz que a concessão dos pais precisa de juiz. E diz que o emancipado pode dirigir ou responder como adulto no crime. Não pode: carteira de motorista e maioridade penal dependem dos 18 anos, não da capacidade civil.
+
+**Para guardar:** emancipar antecipa a capacidade, não a idade. Morte presumida sem ausência exige perigo real e buscas esgotadas. Comorientes não herdam um do outro.`,
+    qa: `**O que muda para o menor emancipado?**
+Ele passa a praticar sozinho todos os atos da vida civil: comprar, vender, alugar, assinar contrato. Antes, entre 16 e 18 anos, precisava dos pais ao lado. A emancipação antecipa a **capacidade**, não a idade.
+
+**Os pais podem emancipar um filho de 15 anos?**
+Não. A concessão dos pais exige **16 anos completos**. É feita por **instrumento público** (uma escritura no cartório de notas) e não passa pelo juiz.
+
+**E se o menor estiver sob tutela?**
+Aí o tutor não decide sozinho: a emancipação vem por **sentença**, e o juiz ouve o tutor antes. A lei desconfia de quem administra um patrimônio que não é seu.
+
+**Dá para ficar emancipado sem que ninguém peça?**
+Sim. Alguns fatos emancipam por si: casar, tomar posse em emprego público efetivo, colar grau em curso superior, ou ter negócio próprio ou emprego que dê **economia própria** a partir dos 16. A lógica é a mesma em todos: o jovem já vive como adulto.
+
+**Ter um emprego qualquer basta?**
+Não. O que emancipa é a **economia própria**, ou seja, renda que permita se sustentar. Um bico de férias com uma ajuda de custo não muda nada.
+
+**O emancipado pode tirar carteira de motorista?**
+Não, e essa é uma troca clássica de prova. Carteira e maioridade penal dependem dos 18 anos, não da capacidade civil.
+
+**Dá para declarar a morte de quem nunca foi encontrado?**
+Sim, sem o longo processo de ausência, em dois casos: quando a morte é **extremamente provável** para quem estava em perigo de vida (um naufrágio, por exemplo) e quando o desaparecido na guerra não aparece **até dois anos depois do fim dela**. O juiz só declara depois de **esgotadas as buscas**, e a sentença fixa a **data provável** da morte.
+
+**Pai e filho morrem no mesmo acidente, e ninguém sabe quem morreu antes. E a herança?**
+A lei presume que morreram **ao mesmo tempo**: é a **comoriência**. Por isso um não herda do outro, e cada herança é dividida como se o outro já não existisse.`,
+    caso: `Acompanhe a família de **Bruno** e repare em qual regra decide cada passo.
+
+Bruno tem 16 anos e quer abrir uma conta para receber pelos vídeos que edita. O banco pede a assinatura dos pais. Por quê? Porque, entre 16 e 18, ele é **relativamente incapaz**: pode agir, mas assistido.
+
+Os pais resolvem emancipá-lo. Não vão ao juiz: vão ao **cartório de notas** e fazem uma escritura, o **instrumento público** de que a lei fala. Se Bruno tivesse 15 anos, não poderiam, porque a concessão dos pais exige **16 completos**. Se ele fosse órfão, sob tutela, o caminho seria outro: o juiz decidiria, ouvindo o tutor, porque quem administra patrimônio alheio não pode, sozinho, tirar o menor da proteção.
+
+Agora imagine que os pais não tivessem feito nada. Bruno passa a ganhar com os vídeos o bastante para pagar as próprias contas. Esse negócio com **economia própria** o emancipa por si, a partir dos 16. Casar, colar grau em curso superior ou tomar posse num cargo público efetivo teriam o mesmo efeito. O que une todos os casos é que o jovem já vive como adulto.
+
+Emancipado, Bruno assina contratos sozinho. Mas não vira adulto para tudo: continua sem poder tirar carteira de motorista e continua penalmente inimputável. A emancipação mexe na **capacidade civil**, não na idade.
+
+Anos depois, o pai e o tio de Bruno saem num barco de pesca, e uma tempestade o afunda. Os corpos nunca aparecem. A família não precisa esperar o longo processo de **ausência**: como a morte é **extremamente provável** para quem estava em perigo de vida, cabe a **morte presumida**. O juiz só a declara **depois de esgotadas as buscas**, e a sentença fixa a **data provável** da morte.
+
+Resta uma dúvida: o tio morreu antes ou depois do pai de Bruno? Ninguém sabe. A lei presume que os dois morreram **ao mesmo tempo**: é a **comoriência**. Por isso um não herda do outro, e cada herança é dividida como se o outro já não existisse.
+
+**O que o caso ensinou:**
+- os pais emancipam por escritura, sem juiz, a partir dos 16; o menor sob tutela, só por sentença;
+- economia própria, casamento, cargo efetivo e colação de grau emancipam sozinhos;
+- a morte presumida sem ausência exige perigo real e buscas esgotadas;
+- comorientes não herdam um do outro.`,
+  },
+  conf: {
+    atual: `Além da confissão, do documento, da testemunha e da presunção, a **perícia** também prova o fato jurídico. A fase se dedica a dois meios: a confissão e a escritura pública.
+
+**Confissão** é a admissão, por uma parte, de um fato contrário ao seu interesse e favorável ao adversário. Ela tem peso porque ninguém costuma admitir o que o prejudica sem que seja verdade. Por isso só é eficaz se vier de quem **pode dispor do direito** a que os fatos se referem: confessar é, de certo modo, abrir mão. Feita por representante, vale só nos limites em que ele pode vincular o representado. A confissão é **irrevogável**: não basta se arrepender. Mas pode ser **anulada** se decorreu de **erro de fato** ou de **coação**, porque aí a admissão não foi livre nem consciente.
+
+A **escritura pública** é o documento lavrado pelo tabelião em suas notas. Ela tem **fé pública** e faz **prova plena**, porque um agente do Estado presenciou e registrou o ato. Daí a lista de requisitos que ela deve conter: data e local; reconhecimento da identidade e da capacidade das partes e de todos os comparecentes; a qualificação deles (nome, nacionalidade, estado civil, profissão, domicílio, e, quando necessário, regime de bens e filiação); e a manifestação clara da vontade.
+
+> **Caso.** Num processo, Teo, de 14 anos, "confessa" que vendeu a bicicleta herdada do avô. A confissão não tem eficácia, porque ele não pode dispor do bem.
+
+> **Se mudar um fato.** Teo, adulto, confessa sob ameaça do adversário. A confissão não é revogável por arrependimento, mas pode ser anulada por coação.`,
+    aula: `Esta fase fecha a lista dos **meios de prova** do art. 212 (confissão, documento, testemunha, presunção e **perícia**) e se detém em dois deles: a confissão e a escritura pública. Os dois são provas fortes, e a lei explica de onde vem essa força e onde ela acaba.
+
+#### Confissão: admitir o que prejudica
+
+Confessar é **admitir como verdadeiro um fato contrário ao próprio interesse** e favorável ao adversário. Ela pesa porque ninguém costuma reconhecer o que o prejudica se não for verdade.
+
+Só que confessar tem efeito parecido com abrir mão de um direito. Por isso a confissão só vale se vier de quem **pode dispor do direito** em jogo. O menor que não pode vender o próprio imóvel também não pode confessar fatos que o fariam perdê-lo. Pela mesma razão, ela não serve para direitos de que ninguém pode abrir mão, como o de ser reconhecido filho de alguém. E a do representante vale só **nos limites dos poderes** que ele recebeu: o procurador sem poder para confessar não compromete o cliente.
+
+Feita, a confissão é **irrevogável**: arrependimento não basta. Mas pode ser **anulada** em dois casos, porque neles a admissão não foi livre nem consciente: **erro de fato** (a pessoa se enganou sobre o que aconteceu) e **coação** (foi forçada).
+
+#### Escritura pública: a palavra do tabelião
+
+A escritura é o documento que o **tabelião** escreve no livro de notas do cartório. Tem **fé pública** e faz **prova plena** porque quem a lavra fala em nome do Estado e presenciou o ato. Repare no alcance: ela prova que as partes **compareceram e declararam** aquilo, naquele dia. Se o que declararam era verdade, isso ainda pode ser discutido.
+
+Os requisitos não precisam ser decorados como lista. São as respostas ao que o tabelião certifica: **quando e onde** (data e local), **quem** (identidade e capacidade de todos os presentes, e a qualificação deles: nome, nacionalidade, estado civil, profissão, domicílio e, se importar, regime de bens e filiação) e **o quê** (a vontade das partes, dita com clareza).
+
+**Onde a prova pega.** A banca põe "dolo" ou "erro de direito" entre as causas que anulam a confissão. Não estão lá: só erro de fato e coação. Também troca "anulável" por "revogável".
+
+**Para guardar:** confissão só de quem pode dispor do direito, irrevogável e anulável por erro de fato ou coação. A escritura prova o que o tabelião viu, e por isso diz quando, onde, quem e o quê.`,
+    qa: `**O que é confessar, para a lei?**
+É admitir como verdadeiro um fato que prejudica você e favorece o adversário. Vale como prova forte porque ninguém costuma reconhecer o que o prejudica sem que seja verdade. É um dos meios de prova do art. 212, ao lado do documento, da testemunha, da presunção e da **perícia**.
+
+**Qualquer pessoa pode confessar?**
+Não. Só quem **pode dispor do direito** a que os fatos se referem. Confessar se parece com abrir mão; quem não pode abrir mão do direito também não confessa sobre ele.
+
+**E a confissão feita pelo procurador?**
+Vale só **nos limites em que ele pode vincular** o representado. Se a procuração não dá esse poder, a confissão não obriga o cliente.
+
+**Me arrependi da confissão. Posso voltar atrás?**
+Não: ela é **irrevogável**. Mas pode ser **anulada** se veio de **erro de fato** (a pessoa se enganou sobre o que aconteceu) ou de **coação** (foi forçada), porque aí a admissão não foi livre nem consciente.
+
+**Dolo anula a confissão?**
+Não está no artigo. A lista é só erro de fato e coação, e a banca gosta de incluir o dolo ou o erro de direito para ver se você percebe.
+
+**Por que a escritura pública prova tanto?**
+Porque é lavrada pelo **tabelião**, que tem **fé pública**: quem fala em nome do Estado viu as partes e registrou o que declararam. Por isso faz **prova plena**. Ela prova que a declaração foi feita, não que o conteúdo dela é verdadeiro.
+
+**O que uma escritura precisa ter?**
+O que o tabelião certifica: **quando e onde** (data e local), **quem** (identidade e capacidade de todos os presentes e a qualificação deles, com regime de bens e filiação quando importar) e **o quê** (a vontade das partes, dita com clareza). Outra lei pode exigir mais.`,
+    caso: `Acompanhe a disputa entre **Marta** e **Caio** por um terreno e repare em qual regra decide cada passo.
+
+Marta vendeu o terreno a Caio. Os dois foram ao **cartório de notas**, e o tabelião lavrou a **escritura pública**: anotou a data e o lugar, conferiu os documentos e a capacidade de cada um, escreveu o nome, o estado civil, a profissão e o endereço dos dois (e o regime de bens de Marta, que é casada) e registrou, com clareza, que ela vendia e ele comprava. Cada requisito responde a uma pergunta: quando, onde, quem e o quê.
+
+Um ano depois, Marta diz que nunca vendeu. Caio apresenta a escritura. Ela tem **fé pública** e faz **prova plena**: um agente que fala em nome do Estado viu os dois declararem a venda. Marta pode até tentar provar que a declaração escondia outra coisa, mas não pode dizer que não esteve lá.
+
+No processo, Caio depõe e admite que pagou só metade do preço. Isso é **confissão**: um fato contra ele e a favor de Marta. É uma das provas do art. 212, ao lado do documento, da testemunha, da presunção e da **perícia**. No dia seguinte, arrependido, Caio quer desdizer. Não pode: a confissão é **irrevogável**.
+
+Mas Caio conta que só falou porque o irmão de Marta o ameaçou na porta do fórum. Se provar, a confissão pode ser **anulada**, por **coação**. Valeria o mesmo para um **erro de fato**, se ele tivesse confundido este terreno com outro. Enganar-se sobre o que a lei diz, ser enganado pela outra parte ou mudar de ideia não estão na lista.
+
+Dois desvios da história mudariam tudo. Se Caio tivesse 15 anos, a confissão não teria eficácia: só confessa quem **pode dispor do direito** em jogo. E se quem tivesse confessado fosse o procurador de Caio, valeria só **nos limites dos poderes** que Caio deu a ele.
+
+**O que o caso ensinou:**
+- a escritura prova plenamente o que o tabelião presenciou: quando, onde, quem e o quê;
+- a confissão só vale de quem pode dispor do direito, e a do procurador, nos limites dos poderes dele;
+- é irrevogável, mas anulável por erro de fato ou coação.`,
+  },
+};
+
+const SPEEDS = [['Devagar', 180], ['Normal', 260], ['Rápido', 380]];
+const state = { phase: 'emanc', compare: false, kinds: ['aula', 'atual'] };
+const readers = [];
+
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+function render(md) {
+  return md.trim().split(/\n\s*\n/).map((block) => {
+    const lines = block.split('\n');
+    if (block.startsWith('#### ')) return `<h4>${inline(block.slice(5))}</h4>`;
+    if (block.startsWith('> ')) return `<blockquote>${inline(lines.map((l) => l.replace(/^> ?/, '')).join(' '))}</blockquote>`;
+    const items = lines.filter((l) => l.startsWith('- '));
+    const head = lines.filter((l) => !l.startsWith('- '));
+    const list = items.length ? `<ul>${items.map((l) => `<li>${inline(l.slice(2))}</li>`).join('')}</ul>` : '';
+    if (!head.length) return list;
+    const isQ = head.length > 1 && /^\*\*[^*]+\?\*\*$/.test(head[0]);
+    const p = isQ
+      ? `<p><span class="q">${esc(head[0].slice(2, -2))}</span>${head.slice(1).map(inline).join(' ')}</p>`
+      : `<p>${head.map(inline).join('<br>')}</p>`;
+    return p + list;
+  }).join('');
+}
+function wrapWords(root) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const n of nodes) {
+    const frag = document.createDocumentFragment();
+    for (const part of n.textContent.split(/(\s+)/)) {
+      if (!part) continue;
+      if (/^\s+$/.test(part)) { frag.append(part); continue; }
+      const s = document.createElement('span');
+      s.className = 'w';
+      s.textContent = part;
+      frag.append(s);
+    }
+    n.replaceWith(frag);
+  }
+  return [...root.querySelectorAll('.w')];
+}
+
+function makeReader(slot) {
+  const el = document.createElement('article');
+  el.className = 'sheet';
+  el.innerHTML = `
+    <div class="tabs" role="tablist">${KINDS.map((k) => `<button class="tab" role="tab" data-k="${k.id}">${k.key ? `<b>${k.key}</b>` : ''}${k.label}</button>`).join('')}</div>
+    <div class="inner">
+      <p class="about"></p>
+      <div class="shead"><h2></h2><span class="meta"></span></div>
+      <div class="player">
+        <button class="play">Ler</button>
+        ${SPEEDS.map(([n, v], i) => `<button class="sp" data-v="${v}" aria-pressed="${i === 1}">${n}</button>`).join('')}
+        <div class="prog" aria-hidden="true"><i></i></div>
+      </div>
+      <div class="text"></div>
+    </div>`;
+  const r = { el, slot, words: [], pos: -1, timer: null, wpm: 260 };
+  const text = el.querySelector('.text');
+  const playBtn = el.querySelector('.play');
+  const bar = el.querySelector('.prog i');
+
+  r.stop = () => { clearInterval(r.timer); r.timer = null; playBtn.textContent = r.pos >= 0 && r.pos < r.words.length - 1 ? 'Continuar' : 'Ler'; };
+  r.mark = () => {
+    r.words.forEach((w, i) => { w.classList.toggle('done', i < r.pos); w.classList.toggle('now', i === r.pos); });
+    bar.style.width = r.words.length ? `${Math.max(0, ((r.pos + 1) / r.words.length) * 100)}%` : '0';
+  };
+  r.tick = () => {
+    if (r.pos >= r.words.length - 1) { r.pos = r.words.length; r.mark(); r.stop(); text.classList.remove('guided'); playBtn.textContent = 'Ler de novo'; return; }
+    r.pos += 1;
+    r.mark();
+    const w = r.words[r.pos];
+    const box = w.getBoundingClientRect();
+    if (box.bottom > innerHeight - 60 || box.top < 90) w.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+  r.play = () => {
+    if (r.timer) { r.stop(); return; }
+    if (r.pos >= r.words.length - 1) r.pos = -1;
+    text.classList.add('guided');
+    r.timer = setInterval(r.tick, 60000 / r.wpm);
+    playBtn.textContent = 'Pausar';
+    r.tick();
+  };
+  r.draw = () => {
+    clearInterval(r.timer); r.timer = null; r.pos = -1;
+    const kind = state.kinds[slot];
+    const k = KINDS.find((x) => x.id === kind);
+    const md = TEXTS[state.phase][kind];
+    el.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.k === kind)));
+    el.querySelector('.about').textContent = k.about;
+    el.querySelector('h2').textContent = PHASES[state.phase].title;
+    text.classList.remove('guided');
+    text.innerHTML = render(md);
+    r.words = wrapWords(text);
+    const min = r.words.length / 190;
+    el.querySelector('.meta').textContent = `${PHASES[state.phase].law}. ${r.words.length} palavras, cerca de ${Math.floor(min)} min ${String(Math.round((min % 1) * 60)).padStart(2, '0')} s de leitura.`;
+    playBtn.textContent = 'Ler';
+    r.mark();
+  };
+
+  el.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => { state.kinds[slot] = t.dataset.k; r.draw(); }));
+  playBtn.addEventListener('click', r.play);
+  el.querySelectorAll('.sp').forEach((b) => b.addEventListener('click', () => {
+    r.wpm = Number(b.dataset.v);
+    el.querySelectorAll('.sp').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    if (r.timer) { clearInterval(r.timer); r.timer = setInterval(r.tick, 60000 / r.wpm); }
+  }));
+  text.addEventListener('click', (e) => {
+    const i = r.words.indexOf(e.target);
+    if (i < 0 || !text.classList.contains('guided')) return;
+    r.pos = i; r.mark();
+  });
+  return r;
+}
+
+const grid = document.getElementById('grid');
+function layout() {
+  readers.forEach((r) => r.stop());
+  readers.length = 0;
+  grid.innerHTML = '';
+  grid.classList.toggle('two', state.compare);
+  const n = state.compare ? 2 : 1;
+  for (let i = 0; i < n; i++) {
+    const r = makeReader(i);
+    readers.push(r);
+    grid.append(r.el);
+    r.draw();
+  }
+}
+document.querySelectorAll('[data-phase]').forEach((b) => b.addEventListener('click', () => {
+  state.phase = b.dataset.phase;
+  document.querySelectorAll('[data-phase]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  readers.forEach((r) => r.draw());
+}));
+const cmp = document.getElementById('cmp');
+cmp.addEventListener('click', () => {
+  state.compare = !state.compare;
+  cmp.setAttribute('aria-pressed', String(state.compare));
+  layout();
+});
+layout();
+}
+</script>
+</body>
+</html>
