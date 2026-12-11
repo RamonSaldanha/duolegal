@@ -19,4 +19,12 @@ Disallow: /telescope
 Disallow: /storage
 Disallow: /*.json$
 
+# Robôs de IA: fora do site inteiro (pediam ~2 páginas por segundo e derrubavam a VPS em
+# 10/12/2026). O Google segue liberado.
+User-agent: ClaudeBot
+User-agent: GPTBot
+User-agent: PerplexityBot
+User-agent: CCBot
+Disallow: /
+
 Sitemap: https://memorizedireito.com/sitemap.xml
