@@ -100,8 +100,8 @@
                                 <p class="font-display text-lg font-bold">Crie sua conta para ver o resultado</p>
                                 <p class="mt-1 leading-relaxed text-gray-700 dark:text-gray-200">É grátis. Você volta para esta questão com a sua resposta já corrigida, e o comentário do gabarito.</p>
                                 <div class="mt-4 flex flex-col items-center gap-4 sm:flex-row">
-                                    <a href="{{ route('register', ['voltar' => $back]) }}" class="mz-btn mz-md mz-main w-full px-8 sm:w-auto" data-cadastro>Criar conta grátis</a>
-                                    <a href="{{ route('login', ['voltar' => $back]) }}" class="mz-mark font-semibold" data-entrar>Já tenho conta</a>
+                                    <a href="{{ route('register', ['voltar' => $back]) }}" rel="nofollow" class="mz-btn mz-md mz-main w-full px-8 sm:w-auto" data-cadastro>Criar conta grátis</a>
+                                    <a href="{{ route('login', ['voltar' => $back]) }}" rel="nofollow" class="mz-mark font-semibold" data-entrar>Já tenho conta</a>
                                 </div>
                             </div>
                         @endif

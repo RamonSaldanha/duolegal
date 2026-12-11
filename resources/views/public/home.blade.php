@@ -27,8 +27,8 @@
                 </p>
 
                 <div class="mt-9 flex flex-col items-center gap-4 sm:flex-row sm:justify-center lg:justify-start">
-                    <a href="{{ route('register') }}" class="mz-btn mz-lg mz-main px-9 text-lg">Começar grátis</a>
-                    <a href="{{ route('login') }}" class="px-2 py-2 font-semibold text-gray-600 underline-offset-4 transition-colors hover:text-gray-900 hover:underline dark:text-gray-300 dark:hover:text-white">Já tenho conta</a>
+                    <a href="{{ route('register') }}" rel="nofollow" class="mz-btn mz-lg mz-main px-9 text-lg">Começar grátis</a>
+                    <a href="{{ route('login') }}" rel="nofollow" class="px-2 py-2 font-semibold text-gray-600 underline-offset-4 transition-colors hover:text-gray-900 hover:underline dark:text-gray-300 dark:hover:text-white">Já tenho conta</a>
                 </div>
 
                 <div class="mt-10 flex items-center justify-center gap-3 lg:justify-start">
@@ -411,7 +411,7 @@
             </h2>
             <p class="mx-auto mt-6 max-w-2xl text-xl leading-relaxed text-gray-300">Junte-se aos estudantes que já descobriram uma nova forma de aprender a lei seca.</p>
             <div class="mt-10">
-                <a href="{{ route('register') }}" class="mz-btn mz-lg mz-main px-10 text-xl">Começar gratuitamente</a>
+                <a href="{{ route('register') }}" rel="nofollow" class="mz-btn mz-lg mz-main px-10 text-xl">Começar gratuitamente</a>
             </div>
             <ul class="mt-10 flex flex-wrap justify-center gap-8 text-sm text-gray-300">
                 @foreach (['Acesso gratuito', 'Sem compromisso', 'No celular e no computador'] as $item)

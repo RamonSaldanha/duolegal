@@ -30,8 +30,8 @@
                             Crie sua conta para ler {{ $isAula ? 'a aula inteira' : 'o fichamento inteiro' }} e praticar os artigos que {{ $isAula ? 'ela comenta' : 'ele comenta' }} no jogo.
                         </p>
                         <div class="mt-6 flex flex-col items-center justify-center gap-4 sm:flex-row">
-                            <a href="{{ route('register', ['voltar' => $back]) }}" class="mz-btn mz-lg mz-main px-8">Criar conta grátis</a>
-                            <a href="{{ route('login', ['voltar' => $back]) }}" class="font-semibold text-gray-700 dark:text-gray-200 underline decoration-brand decoration-2 underline-offset-4 hover:decoration-4">Já tenho conta</a>
+                            <a href="{{ route('register', ['voltar' => $back]) }}" rel="nofollow" class="mz-btn mz-lg mz-main px-8">Criar conta grátis</a>
+                            <a href="{{ route('login', ['voltar' => $back]) }}" rel="nofollow" class="font-semibold text-gray-700 dark:text-gray-200 underline decoration-brand decoration-2 underline-offset-4 hover:decoration-4">Já tenho conta</a>
                         </div>
                     </section>
                 @endif
@@ -93,7 +93,7 @@
                     @auth
                         <a href="{{ route('play.map') }}" class="mz-btn mz-md mz-main mt-5 w-full">Continuar estudando</a>
                     @else
-                        <a href="{{ route('register') }}" class="mz-btn mz-md mz-main mt-5 w-full">Começar grátis</a>
+                        <a href="{{ route('register') }}" rel="nofollow" class="mz-btn mz-md mz-main mt-5 w-full">Começar grátis</a>
                     @endauth
                 </section>
             </aside>

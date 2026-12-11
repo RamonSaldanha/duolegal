@@ -1,17 +1,22 @@
 User-agent: *
 Allow: /
-Allow: /leis
-Allow: /buscar
 
-# Permitir páginas públicas importantes para SEO
-Allow: /leis/*
-Allow: /buscar*
+# Login e cadastro: cada página pública tem "Entrar" com ?voltar=<a página>, e os robôs
+# pediam um login para cada artigo (quase 40% do tráfego deles em 10/12/2026), gravando sessão.
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
 
-# Bloquear arquivos temporários e de sistema
+# Área logada e administração
+Disallow: /play
+Disallow: /admin
+Disallow: /api/
+
+# Arquivos temporários e de sistema
 Disallow: /_ignition
 Disallow: /telescope
 Disallow: /storage
 Disallow: /*.json$
 
-# Sitemap
-Sitemap: /sitemap.xml
+Sitemap: https://memorizedireito.com/sitemap.xml

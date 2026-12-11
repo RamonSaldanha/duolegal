@@ -7,8 +7,8 @@
             @auth
                 <a href="{{ route('play.map') }}" class="mz-btn mz-lg mz-main px-8">Continuar estudando</a>
             @else
-                <a href="{{ route('register') }}" class="mz-btn mz-lg mz-main px-8">Criar conta grátis</a>
-                <a href="{{ route('login') }}" class="font-semibold text-gray-300 underline-offset-4 hover:text-white hover:underline">Já tenho conta</a>
+                <a href="{{ route('register') }}" rel="nofollow" class="mz-btn mz-lg mz-main px-8">Criar conta grátis</a>
+                <a href="{{ route('login') }}" rel="nofollow" class="font-semibold text-gray-300 underline-offset-4 hover:text-white hover:underline">Já tenho conta</a>
             @endauth
         </div>
     </div>

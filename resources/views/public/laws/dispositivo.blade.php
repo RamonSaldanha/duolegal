@@ -87,7 +87,7 @@
                     @auth
                         <a href="{{ route('play.map') }}" class="mz-btn mz-md mz-main mt-5 w-full">Continuar estudando</a>
                     @else
-                        <a href="{{ route('register') }}" class="mz-btn mz-md mz-main mt-5 w-full">Começar grátis</a>
+                        <a href="{{ route('register') }}" rel="nofollow" class="mz-btn mz-md mz-main mt-5 w-full">Começar grátis</a>
                     @endauth
                 </section>
             </aside>

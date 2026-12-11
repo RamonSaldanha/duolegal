@@ -30,8 +30,8 @@
             @auth
                 <a href="{{ route('play.map') }}" class="mz-btn mz-md mz-main">Continuar estudando</a>
             @else
-                <a href="{{ $login }}" class="font-medium text-gray-600 transition-colors hover:text-gray-900 dark:text-gray-300 dark:hover:text-white">Entrar</a>
-                <a href="{{ route('register') }}" class="mz-btn mz-md mz-main">Começar grátis</a>
+                <a href="{{ $login }}" rel="nofollow" class="font-medium text-gray-600 transition-colors hover:text-gray-900 dark:text-gray-300 dark:hover:text-white">Entrar</a>
+                <a href="{{ route('register') }}" rel="nofollow" class="mz-btn mz-md mz-main">Começar grátis</a>
             @endauth
         </nav>
 
@@ -48,8 +48,8 @@
                 @auth
                     <a href="{{ route('play.map') }}" class="mz-btn mz-md mz-main w-full">Continuar estudando</a>
                 @else
-                    <a href="{{ $login }}" class="block rounded-xl px-4 py-3 text-center font-semibold text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">Entrar</a>
-                    <a href="{{ route('register') }}" class="mz-btn mz-md mz-main mt-1 w-full">Começar grátis</a>
+                    <a href="{{ $login }}" rel="nofollow" class="block rounded-xl px-4 py-3 text-center font-semibold text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">Entrar</a>
+                    <a href="{{ route('register') }}" rel="nofollow" class="mz-btn mz-md mz-main mt-1 w-full">Começar grátis</a>
                 @endauth
             </div>
         </details>
